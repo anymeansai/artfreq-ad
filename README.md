@@ -1,1 +1,209 @@
 # artfreq-ad
+
+One paid ad for ArtFreq (AnyMeans Audio): `ad-artfreq-hookA.mp4`, vertical 1080 x 1920, 28 s, for
+Reels and TikTok. Composed with [HyperFrames](https://www.npmjs.com/package/hyperframes).
+
+Every picture of the plug-in in it, and every sound except one drum loop, is the plug-in's own
+output: nothing of the GUI or of a spectrogram is drawn, mocked up or generated.
+
+## What is in the ad
+
+| Time | Section | On screen | Sound |
+| --- | --- | --- | --- |
+| 0 - 3 s | Hook | "This sound is a picture." over ArtFreq's live view: HEAR / THIS, whole on the first picture and written again as it sounds; then the window | those words, played by ArtFreq |
+| 3 - 10 s | Proof | "Type it. Draw it. Drop in a picture. Hear it.": ART / FREQ typed, a star brushed, a picture dropped into the whole window (its thumbnail shows in the Image panel) and dragged out, each cut to its live view | each drawing, played by ArtFreq, over a drum loop |
+| 10 - 20 s | Depth | "Or carve it into audio you already have.": ArtFreq FX on a loop. Each 4 s pass: the loop as it is, then YOUR / NAME: Carve + Draw, then Carve, then Carve + Draw | the loop through ArtFreq FX |
+| 20 - 25 s | Product | "ArtFreq", "VST3 + AU · Mac + Windows" (and a small "ArtFreq FX comes with ArtFreq Pro"); no prices | the loop carries on |
+| 25 - 28 s | End card | AnyMeans Audio, "ArtFreq", "Draw in sound.", anymeansaudio.com | the loop ends its phrase, then the hook's words once more |
+
+Two small labels are not in the brief's copy: the row "Dry / Carve + Draw / Carve" in the depth
+section (the one that is true of the sound at that moment is lit) and "ArtFreq FX comes with
+ArtFreq Pro" at 20 - 25 s. The ad shows no prices; the one amber accent is the website on the end card.
+
+## Ad B: `ad-artfreq-hookB.mp4`, "Hidden in this beat" (Instagram Reel)
+
+1080 x 1920, 16 s (8 bars at 120 BPM, so the Reel loops in time), made in `hookB/`. One take
+filmed from ArtFreq FX is on screen at any moment, and the sound is that take's own output: the
+plug-in repository's test loop, with the name or logo carved into it (Carve, Depth -80 dB).
+`ad-artfreq-hookB-cover.jpg` is the frame to use as the Reel's cover.
+
+| Time | On screen | Why it is there |
+| --- | --- | --- |
+| 0 - 2 s | "Hidden in this beat:" over the loop's live view; YOUR NAME carves itself into it | an open question the picture answers (curiosity gap), the beat from the first frame |
+| 2 - 4 s | "Only a spectrogram shows it." over ArtFreq FX's window | the promise, and the product on screen |
+| 4 - 8 s | "Type your name." (typed into the plug-in) / "Press play." (carved into the beat) | two steps: it looks easy because it is |
+| 8 - 12 s | "Or drop in your logo." (a logo file dropped on the canvas and dragged out, then carved) | a second use, and the picture feature |
+| 12 - 13.5 s | "Hide yours." | the call that answers the hook, addressed to the viewer |
+| 13.5 - 16 s | AnyMeans Audio, "ArtFreq", "Draw in sound.", "anymeansaudio.com", "VST3 + AU · Mac + Windows", "ArtFreq FX comes with ArtFreq Pro" | one action, and what it runs on |
+
+How it was made:
+
+- `tools/adreel` films four takes of ArtFreq FX on one clock (`--takes b-type,b-hook,b-drop,b-logo
+  --logo <png>`): the loop plays from two bars before the ad, and ad time t is the same picture,
+  and the same place in the loop, in every take, so cutting between takes keeps the music going.
+  b-hook carves the drawing b-type ends with (the typed name), b-logo the one b-drop ends with
+  (the dropped logo, the AnyMeans mark cropped to its shape). Before the hook the loop passes
+  through untouched (Depth 0 dB: the output equals the input, sample for sample).
+- `python3 tools/cut_shots.py <takes> edit_hookB` and `python3 tools/mix_audio.py <takes> edit_hookB`
+  cut the shots and the sound (`tools/edit_hookB.py` holds the numbers); `npm run render:hookB`.
+- The carve changes the loop little to the ear: -0.9 LU over a bar, nothing below 300 Hz.
+- No prices, no discounts, no reviews or user counts: nothing in the ad that is not shown real.
+
+## Ad C: `ad-artfreq-hookC.mp4`, "This beat is talking" (Instagram Reel)
+
+1080 x 1920, 16 s, made in `hookC/`. One take of ArtFreq FX (Carve + Draw, Depth -80 dB) on the
+plug-in repository's test loop. The live view is turned on its side and fills the screen, so the
+words the plug-in plays rise up it as they sound: there is no text layer until the end card.
+`ad-artfreq-hookC-cover.jpg` is the cover.
+
+| Time | On screen (drawn into the beat) | Sound |
+| --- | --- | --- |
+| 0 - 4 s | HEY / THIS / BEAT / IS / TALKING | each word, carved and drawn into the loop on the beat |
+| 4 - 8 s | TYPE / ANYTHING / DRAW / IT | the same |
+| 8 - 11 s | a brushed bolt, IN / ANY / TRACK | the same |
+| 11 - 12.5 s | the view turns and shrinks into ArtFreq FX's window, TRACK still riding it | the loop |
+| 12.5 - 16 s | AnyMeans Audio, "ArtFreq", "Draw in sound.", anymeansaudio.com, "VST3 + AU · Mac + Windows", "ArtFreq FX comes with ArtFreq Pro" | the loop |
+
+- The words are three pictures (`tools/make_strips_hookC.py`) placed on the canvas as image
+  objects (300 Hz - 12 kHz, one 2-bar pass each); the take swaps the drawing a few pictures before
+  each pass (`--takes c-wf`). The last pass ends on the word "ArtFreq" the window then shows.
+- The shot is the live view between 268 Hz and 13.4 kHz. The view scrolls by whole 256-sample
+  columns (6, 6, 6, 7 a picture); the crop moves by the fraction not yet shown, so the scroll is
+  steady. Nothing is drawn on it.
+- `python3 tools/cut_shots.py <takes> edit_hookC`, `python3 tools/mix_audio.py <takes> edit_hookC`,
+  `npm run render:hookC`.
+
+## Ad D: `ad-artfreq-hookD.mp4`, "Resolve" (Reels / TikTok)
+
+1080 x 1920, 16 s (8 bars at 120 BPM, so it loops in time), made in `hookD/`. The ArtFreq
+instrument, not FX: one take of its real editor playing one drawing of a night sky (a ringed
+planet, a moon over waves, a spiral galaxy in Outline mode, a comet, stars on the 16ths) over
+4 bars, Repeat on, in its Live view. Density is turned up on the footer's own knob between the
+pictures, so the same sky goes from 64 glowing lines to a solid picture at 1024.
+`ad-artfreq-hookD-cover.jpg` is the cover.
+
+| Time | On screen | Sound |
+| --- | --- | --- |
+| 0 - 1.5 s | the planet printing in as 64 lines; "An instrument / that plays pictures." | the planet's sines, a kick and a pickup |
+| 1.5 - 3 s | moon and waves at 128 lines, then closer; "Each glowing line / is a sine wave." | the moon, half time, the stars' sparkle |
+| 3 - 6.5 s | the galaxy at 256 ("Add more lines."), the comet at 512 ("More.") | the galaxy, the comet rising; four on the floor, a clap roll |
+| 6.5 - 7 s | the real Density knob turned towards 1024 | silence (the drawing's empty last beat) |
+| 7 - 11 s | "1024 LINES"; the same planet at 1024 lines printing in up close, pulling back; "Same planet. / 16× the lines."; moon and waves | the drop |
+| 11 - 13 s | the galaxy at 1024, the window with its layer list of pictures; "Type it, draw it, / drop in a picture." | |
+| 13 - 16 s | AnyMeans Audio, "ArtFreq", "Draw in sound.", "Get it at anymeansaudio.com", "Instrument · VST3 + AU · Mac + Windows" over the live view | the comet; then the planet alone, into the loop |
+
+- The read-out ("ARTFREQ · 64 LINES", and the big "1024" at the drop) is the knob's own value at each picture, logged by the take
+  (`d-orbit-density.json` -> `hookD/assets/data/hud.json`).
+- `tools/make_pictures_hookD.py` draws the pictures (code, no photos, no faces). `tools/adreel`
+  films `--takes d-orbit --scale 2` with three cameras at once: the live view's plot (newest
+  3.3 s, 140 Hz - 12.4 kHz) at 14 px a point, part of the window at 4, the knob at 12.
+- `python3 tools/cut_hookD.py <takes>` cuts the shots: crops of the cameras with Lanczos at
+  sub-pixel boxes, the crop following the view's scroll by the column fraction it has not shown
+  yet (it steps 6, 6, 6, 7 columns a picture), or holding still on what was just drawn.
+- `python3 tools/mix_audio.py <takes> edit_hookD`: ArtFreq's output from the take, uncut, only its
+  level ridden (the Outline galaxy +12 dB, as it plays much quieter; the stars' sparkle up in the
+  first bars' gaps; the moon down and the drop up a little), and drums made from sines and noise
+  (`DRUM_EVENTS`). `npm run render:hookD`.
+
+## How it is made
+
+```
+ArtFreq plug-in checkout (read only)
+        |  tools/adreel            films the real editor on the real processor
+        v
+takes: <take>.mkv (every picture of the window, lossless), .wav (the plug-in's output), .json
+        |  tools/cut_shots.py      crops the takes into the shots      -> assets/video, assets/img
+        |  tools/mix_audio.py      cuts the takes' sound, adds the drums -> assets/audio/ad-mix.wav
+        v
+index.html + compositions/*.html   the HyperFrames film: shots, words, sound
+        |  hyperframes render
+        v
+ad-artfreq-hookA.mp4
+```
+
+`tools/edit.py` holds the edit's numbers (which pictures of which take go where) for both scripts.
+
+### 1. Filming the plug-in (`tools/adreel`)
+
+`ArtFreqAdReel` compiles the plug-in's own sources from a checkout of the plug-in and opens its
+real editor on its real processor, as the plug-in's `tools/DemoReel.cpp` does for the clips on
+anymeansaudio.com. It plays the "DAW" itself (48 kHz, 30 pictures a second, 1600 samples of sound
+per picture) and after each picture's sound takes a snapshot of the window. So a take's picture
+`i` always belongs to its samples `[1600 i, 1600 (i + 1))`, and what the live view shows is what
+was just heard.
+
+- Drawings are made through the plug-in's own interface: text typed into the text box, the brush
+  dragged over the canvas, a PNG dropped on the canvas and dragged out by its corner handles.
+  The input is scripted (keys and mouse events sent to the window), so it is faster and
+  steadier than a hand; it is not a screen recording of someone using it.
+- Every take runs with Repeat on. A live shot in the ad starts where a later pass starts: the
+  pass before is whole in the live view, and the sound of the same drawing starts on the cut.
+  So the first picture of such a shot was drawn by the pass just before the one being heard
+  (the same drawing, the same sound).
+- ArtFreq FX's "dry" stretches are the rest at the start of each pass of the drawing: the loop
+  passes through the plug-in untouched there, its output equal to its input sample for sample
+  (delayed by the plug-in's latency). Mode is changed on the first picture of a pass, as a
+  host's automation would change it.
+- The loop ArtFreq FX works on is the plug-in repository's own test song (`makeSong` in
+  `tools/DemoReel.cpp`, a synthetic 120 BPM loop), not a record.
+- The plug-in's sources stay in its own checkout. `AdReel.cpp` includes `DemoReel.cpp` where
+  it lies there, for the test song, the sunset picture and its helpers; the way a take is
+  filmed follows that file, and a few helper lines are adapted from it and from
+  `tools/Snapshot.cpp`.
+- The still of ArtFreq's window in the offer shows the drawing a new instance opens with (the
+  word "ArtFreq"), drawn with the view settings below.
+
+Settings that differ from a fresh instance, all of them the plug-in's own controls:
+
+| Setting | Here | Default | What it changes |
+| --- | --- | --- | --- |
+| Settings > FFT | 4096 | 8192 | how the live view and canvas draw: sharper in time for short passes |
+| Settings > Levels, brightest | -30 dBFS (ArtFreq), -20 dBFS (ArtFreq FX) | 0 dBFS | the colours of the picture only: brighter, as in the demo clips on the site |
+| Density | 512 lines | 256 | solid letters |
+| Length, Repeat, Tempo | 1 bar (ArtFreq), 2 bars (ArtFreq FX), Repeat on, host at 120 or 160 BPM | 4 bars, off | how long a pass is |
+
+Build and run (Linux; needs the plug-in's build dependencies, ffmpeg and a virtual display):
+
+```sh
+git clone --depth 1 --branch 8.0.15 https://github.com/juce-framework/JUCE.git <juce>
+cmake -S tools/adreel -B <build> -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DADREEL_ARTFREQ_DIR=<ArtFreq-plug-in checkout> -DADREEL_JUCE_DIR=<juce>
+cmake --build <build> --target ArtFreqAdReel
+xvfb-run -a -s "-screen 0 2400x1600x24" <build>/ArtFreqAdReel_artefacts/Release/ArtFreqAdReel <takes>
+```
+
+The takes are large (about 300 MB) and are not kept in this repository; the shots cut from them are.
+
+### 2. Shots and sound
+
+```sh
+python3 tools/cut_shots.py <takes>   # assets/video/*.mp4, assets/img/artfreq-window.png
+python3 tools/mix_audio.py <takes>   # assets/audio/ad-mix.wav  (needs numpy)
+```
+
+- A shot is a crop of a take, scaled down with Lanczos to the size it is shown at. Nothing is
+  retimed, recoloured or drawn on.
+- The sound of the plug-in is only cut (on the same pictures as the shots), levelled and given
+  a few milliseconds of fade at each cut. No EQ, reverb, pitch or time change.
+- The drum loop under the proof is made in `mix_audio.py` from sines and noise (no samples).
+- The mix is levelled to -14 LUFS with peaks under -1 dBTP.
+
+### 3. The film
+
+```sh
+npm install
+npx hyperframes lint
+npx hyperframes check --no-cache
+npm run render                       # ad-artfreq-hookA.mp4
+```
+
+The render carries HyperFrames' container tags; the file in this repository has them removed
+without re-encoding: `ffmpeg -i in.mp4 -map 0 -map_metadata -1 -c copy -movflags +faststart out.mp4`.
+
+`index.html` holds the shots and the sound; `compositions/` holds the words of each section.
+Fonts (Inter, DM Mono) and the AnyMeans lockup are the website's own files, in `assets/`.
+
+## Licences
+
+ArtFreq is AGPL-3.0; `tools/adreel` builds on its sources. Inter and DM Mono are under the SIL
+Open Font License (`assets/fonts/OFL-*.txt`).
