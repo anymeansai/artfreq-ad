@@ -3,3 +3,6 @@ node_modules/
 tools/adreel/build/
 __pycache__/
 *.pyc
+
+# The demo's mix is the licensed track on its own (music only): rebuilt by tools/mix_audio.py, not kept here
+demo/assets/audio/

@@ -1,0 +1,60 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+    }
+    /* The words sit under the drawing, in the band it leaves empty (about 1 kHz and below),
+       inside the apps' safe area. */
+    .copy {
+      position: absolute;
+      left: 120px;
+      top: 1108px;
+      width: 840px;
+    }
+    .copy .l {
+      display: block;
+      height: 68px;          /* the descenders' room; the lines stay 64 px apart */
+      margin-bottom: -4px;
+      overflow: hidden;
+    }
+    .copy .l span {
+      display: block;
+      font-family: "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 60px;
+      line-height: 64px;
+      letter-spacing: -0.025em;
+      color: #f4f5f8;
+      white-space: nowrap;
+    }
+  </style>
+  <div id="root" data-composition-id="copy-b" data-width="1080" data-height="1920">
+    <div id="c3" class="clip copy" data-start="5.0" data-duration="2.45" data-track-index="1">
+      <div class="l"><span>Now it’s in the mix.</span></div>
+    </div>
+    <div id="c4" class="clip copy" data-start="7.75" data-duration="1.6" data-track-index="1">
+      <div class="l"><span>Type a name.</span></div>
+      <div class="l"><span>Carve it in.</span></div>
+    </div>
+    <div id="c5" class="clip copy" data-start="9.55" data-duration="1.7" data-track-index="1">
+      <div class="l"><span>Any picture.</span></div>
+      <div class="l"><span>Any track.</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const IN = { yPercent: 0, duration: 0.45, ease: "expo.out", stagger: 0.08, immediateRender: false };
+    const OUT = { yPercent: -110, duration: 0.2, ease: "power3.in", immediateRender: false };
+    tl.set("#c3 .l span", { yPercent: 110 }, 5.0);
+    tl.to("#c3 .l span", { ...IN, stagger: 0.08 }, 5.0);
+    tl.to("#c3 .l span", { ...OUT, stagger: 0.03 }, 7.25);
+    tl.set("#c4 .l span", { yPercent: 110 }, 7.75);
+    tl.to("#c4 .l span", { ...IN, stagger: 0.25 }, 7.75);
+    tl.to("#c4 .l span", { ...OUT, stagger: 0.03 }, 9.15);
+    tl.set("#c5 .l span", { yPercent: 110 }, 9.55);
+    tl.to("#c5 .l span", { ...IN, stagger: 0.25 }, 9.55);
+    tl.to("#c5 .l span", { ...OUT, stagger: 0.03 }, 11.05);
+    window.__timelines["copy-b"] = tl;
+  </script>
+</template>

@@ -51,6 +51,7 @@ namespace
 
 float shotScale = 4.0f;   // pixels of the picture per point of the window
 float hookDCeiling = -30.0f; // ad D: the Levels ceiling (dBFS) of the analyser view
+float demoPlotScale = 16.0f; // the demo: the plot camera's pixels a point
 
 //==============================================================================
 /** The DAW's transport, as a take sets it for each block. */
@@ -1255,6 +1256,208 @@ void filmHookD (const juce::File& outputDir, const juce::String& takeName, float
     outputDir.getChildFile (takeName + "-density.json").replaceWithText (juce::JSON::toString (juce::var (extra.get())));
 }
 
+
+//==============================================================================
+// The demo (demo/): ArtFreq FX on a real track, "Golden Storm" by Diego Nava (Mixkit, Mixkit
+// Stock Music Free License), 127 BPM, read from <takes>/song.f32 (48 kHz stereo float, trimmed so
+// its first beat is sample 0: its bars are the host's bars). The ad is the song's bars 6 - 14;
+// the drop is bar 8. Two takes on one clock: g-win (the window, a picture dropped on the canvas
+// during the build) and g-live (the live view: the song as it is, then, one drawing a 2-bar pass
+// in Carve + Draw from the drop: the planet, YOUR NAME, the AnyMeans mark).
+
+constexpr double demoBpm = 127.0;
+float demoLevelDb = -12.0f;                                   // the drawing's sines (Carve + Draw)
+ArtDocument demoDroppedDrawing;                               // what g-win ends with
+
+Stereo loadSong (const juce::File& file)
+{
+    Stereo song;
+    juce::MemoryBlock data;
+    check (file.loadFileAsData (data), "read " + file.getFileName());
+    const auto* samples = static_cast<const float*> (data.getData());
+    const auto frames = data.getSize() / (2 * sizeof (float));
+
+    for (size_t channel = 0; channel < 2; ++channel)
+    {
+        song[channel].resize (frames);
+
+        for (size_t i = 0; i < frames; ++i)
+            song[channel][i] = samples[2 * i + channel];
+    }
+
+    return song;
+}
+
+int demoFrameOfBar (const Take& take, double bar)
+{
+    // the picture whose sound holds that bar's first sample as it comes out of the plug-in
+    return take.marks.at ("sound") + juce::roundToInt (bar * 4.0 * 60.0 / demoBpm * framesPerSecond - 0.5);
+}
+
+std::unique_ptr<Take> startDemo (const juce::String& name, const ArtDocument& drawing, bool live, const juce::File& outputDir)
+{
+    auto take = std::make_unique<Take> (name, true, [] (ArtFreqProcessor& p)
+    {
+        setParameter (p, params::id::length, 3.0f);    // 2 bars: 3.78 s at 127 BPM (the live view shows 5 s)
+        setParameter (p, params::id::repeat, 1.0f);
+        setParameter (p, params::id::mode, static_cast<float> (static_cast<int> (EffectMode::carveDraw)));
+        setParameter (p, params::id::depth, -80.0f);
+        setParameter (p, params::id::density, 512.0f);
+        setParameter (p, params::id::level, demoLevelDb);
+        setView (p, hookDCeiling);
+    }, outputDir, drawing);
+
+    take->bpm = demoBpm;
+    take->input = loadSong (outputDir.getChildFile ("song.f32"));
+
+    if (live)
+        take->showLive();
+
+    take->noteRects (live ? "live/" : "canvas/");
+
+    const auto latency = take->processor->getLatencySamples();
+    const auto leadFrames = (latency + samplesPerFrame - 1) / samplesPerFrame;
+    take->pressPlay (leadFrames * samplesPerFrame - latency);
+    take->advance (leadFrames);
+    take->mark ("sound");
+    take->marks["ad0"] = take->marks["sound"] + juce::roundToInt (6.0 * 4.0 * 60.0 / demoBpm * framesPerSecond);
+    return take;
+}
+
+/** Plays (unfilmed) or films, picture by picture, up to (not including) take picture `end`. */
+void demoUntil (Take& take, int end, int filmFrom)
+{
+    while (take.frames < end && take.editor != nullptr)
+    {
+        if (take.frames < filmFrom)
+            take.advance (1);
+        else
+            take.film();
+    }
+}
+
+void filmDemoWindow (const juce::File& outputDir)
+{
+    auto take = startDemo ("g-win", ArtDocument(), false, outputDir);
+    const auto ad0 = take->marks["ad0"];
+    // The editor turns this on once it has been on screen a moment; this window is filmed off
+    // screen, so it is turned on here: the canvas then carves the track's own last pass.
+    take->processor->enableSongCapture();
+    const auto at = [ad0] (double seconds) { return ad0 + juce::roundToInt (seconds * framesPerSecond); };
+
+    const auto file = outputDir.getChildFile ("planet.png");
+    const juce::StringArray files { file.getFullPathName() };
+    check (take->canvas->isInterestedInFileDrag (files), "g-win: the canvas takes the picture");
+
+    // the canvas shows the real output on the song's last pass: a few passes before the ad
+    demoUntil (*take, at (-0.4), at (-0.4));
+    take->settle();
+    demoUntil (*take, at (0.10), at (-0.4));
+
+    const auto area0 = take->canvas->getDrawingArea();
+    const auto x = juce::roundToInt (area0.getX() + 0.30f * area0.getWidth()), y = juce::roundToInt (area0.getY() + 0.40f * area0.getHeight());
+    take->mark ("drag");
+    take->canvas->fileDragEnter (files, x, y);   // "Drop to add the picture here"
+    demoUntil (*take, at (0.35), 0);
+    take->mark ("drop");
+    take->canvas->filesDropped (files, x, y);    // lands under the mouse, selected
+    pump (30);
+    take->film (2);
+
+    const auto selected = take->editor->getSelectedObject();
+    check (! selected.isNull(), "g-win: the dropped picture is selected");
+    const auto scale = take->processor->getScale();
+    const auto place = [&] (double time, double hz)
+    {
+        const auto area = take->canvas->getDrawingArea();
+        return juce::Point<float> (area.getX() + static_cast<float> (time) * area.getWidth(),
+                                   area.getY() + static_cast<float> (1.0 - scale.toNorm (hz)) * area.getHeight());
+    };
+    const auto dragHandle = [&] (bool right, bool top, double time, double hz, int pictures)
+    {
+        const auto box = take->canvas->getObjectBounds (selected).reduced (ui::CanvasView::handleReach);
+        const juce::Point<float> from (right ? box.getRight() : box.getX(), top ? box.getY() : box.getBottom());
+        const auto held = juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier);
+        take->canvas->mouseDown (mouseEventAt (*take->canvas, from, from, held));
+
+        for (int i = 1; i <= pictures; ++i)
+        {
+            const auto to = place (time, hz);
+            take->canvas->mouseDrag (mouseEventAt (*take->canvas, from + (to - from) * (static_cast<float> (i) / pictures), from, held, true));
+            take->film();
+        }
+
+        take->canvas->mouseUp (mouseEventAt (*take->canvas, place (time, hz), from, {}, true));
+    };
+
+    // to the pass's first 18 % (0.68 s), 750 Hz - 7.3 kHz: round in ArtFreq FX's live view (5 s
+    // across 652 points, 3 decades across 268), and under its LIVE badge (which reaches 9.2 kHz)
+    take->mark ("resize");
+    dragHandle (false, true, 0.0, 7300.0, 4);
+    dragHandle (true, false, 0.18, 750.0, 4);
+    take->mark ("resized");
+    take->processor->rebuildPlanIfNeeded();
+    pump (40);
+    take->noteRects ("dropped/");
+    demoUntil (*take, at (1.4), 0);
+    take->settle();
+    take->mark ("settled");
+    demoUntil (*take, at (1.9), 0);
+    take->editor->selectObject (juce::Uuid::null());   // as a click on empty canvas: the settings close
+    take->mark ("deselected");
+    demoUntil (*take, at (4.0), 0);
+
+    demoDroppedDrawing = take->processor->getDocument();
+    check (demoDroppedDrawing.objects.size() == 1, "g-win: the drawing is the dropped picture");
+}
+
+void filmDemoLive (const juce::File& outputDir, float plotScale)
+{
+    check (! demoDroppedDrawing.objects.empty(), "g-live: film g-win first (its drawing is the first pass's)");
+    auto take = startDemo ("g-live", ArtDocument(), true, outputDir);
+    const auto ad0 = take->marks["ad0"];
+    const auto end = ad0 + 454;
+
+    // the plot camera: the newest 3.6 s of the live view, 8.7 kHz (under its LIVE badge) - 95 Hz
+    const auto plot = take->editor->getLocalArea (take->liveView, ui::axes::plotArea (take->liveView->getLocalBounds(),
+                                                                                      ui::CanvasView::axisWidth, ui::CanvasView::axisHeight));
+    const auto yOf = [&plot] (double hz) { return plot.getY() + juce::roundToInt (plot.getHeight() * std::log10 (20000.0 / hz) / 3.0); };
+    const auto plotWidth = juce::roundToInt (plot.getWidth() * 3.6 / take->liveView->getVisibleSeconds());
+    take->addCamera ("plot", { plot.getRight() - plotWidth, yOf (8700.0), plotWidth, yOf (95.0) - yOf (8700.0) }, plotScale, ad0 - 6, end + 6);
+    take->rects["plot-pt"] = plot;
+
+    ArtDocument name;
+    name.objects.push_back (makeWord ("YOUR\nNAME", 750.0f, 6000.0f, 0.0f, 0.18f));   // where the song is bright
+
+    ArtDocument emblem;
+    {
+        const auto image = juce::ImageFileFormat::loadFrom (outputDir.getChildFile ("mark.png"));
+        check (image.isValid(), "g-live: mark.png");
+        auto o = ArtDocument::makeImageObject (prepareImportedImage (image), 750.0f, 7300.0f);
+        o.fileName = "mark.png";
+        o.startTime = 0.0f;
+        o.endTime = 0.18f;
+        emblem.objects.push_back (o);
+    }
+
+    struct Pass { double bar; const ArtDocument* drawing; EffectMode mode; const char* mark; };
+    const Pass passes[] = { { 8.0, &demoDroppedDrawing, EffectMode::carveDraw, "pass1" },
+                            { 10.0, &name, EffectMode::carveDraw, "pass2" },
+                            { 12.0, &emblem, EffectMode::carveDraw, "pass3" } };   // the AnyMeans mark
+
+    for (const auto& pass : passes)
+    {
+        demoUntil (*take, demoFrameOfBar (*take, pass.bar) - 4, ad0 - 6);
+        // no message loop here (see filmHookC)
+        take->processor->setDocument (*pass.drawing);
+        setParameter (*take->processor, params::id::mode, static_cast<float> (static_cast<int> (pass.mode)));
+        take->processor->rebuildPlanIfNeeded();
+        take->mark (pass.mark);
+    }
+
+    demoUntil (*take, end + 7, ad0 - 6);
+}
+
 } // namespace
 
 int main (int argc, char* argv[])
@@ -1289,6 +1492,10 @@ int main (int argc, char* argv[])
             shotScale = value.getFloatValue();
         else if (option == "--ceiling")
             hookDCeiling = value.getFloatValue();
+        else if (option == "--level")
+            demoLevelDb = value.getFloatValue();
+        else if (option == "--plot-scale")
+            demoPlotScale = value.getFloatValue();
         else if (option == "--logo")
             logoFile = cwd.getChildFile (value);
         else
@@ -1327,6 +1534,10 @@ int main (int argc, char* argv[])
     const juce::Rectangle<int> hookDUiArea { 560, 44, 560, 446 };
     if (wanted.contains ("d-test"))   filmHookD (outputDir, "d-test", 4.0f, 2.0f, 4.0f, hookDCeiling, hookDUiArea);
     if (wanted.contains ("d-orbit"))  filmHookD (outputDir, "d-orbit", 14.0f, 4.0f, 12.0f, hookDCeiling, hookDUiArea);
+
+    // The demo on a real track: g-win then g-live (g-live uses g-win's drawing).
+    if (wanted.contains ("g-win") || wanted.contains ("g-live"))   filmDemoWindow (outputDir);
+    if (wanted.contains ("g-live"))   filmDemoLive (outputDir, demoPlotScale);
 
     pump (50);
     licensetest::removeRunnerLicensing();

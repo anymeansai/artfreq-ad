@@ -105,6 +105,32 @@ pictures, so the same sky goes from 64 glowing lines to a solid picture at 1024.
   first bars' gaps; the moon down and the drop up a little), and drums made from sines and noise
   (`DRUM_EVENTS`). `npm run render:hookD`.
 
+## The 15 s demo: `artfreq-demo-15s.mp4` (Reels / TikTok)
+
+1080 x 1920, 15.1 s (8 bars at 127 BPM, so it loops on the bar), made in `demo/`. The sound is a
+real track, "Golden Storm" by Diego Nava (Mixkit, [Mixkit Stock Music Free License](https://mixkit.co/license/):
+social media posts and online ads allowed, no attribution needed), as it came out of ArtFreq FX:
+nothing synthetic is added. Outside the drawings ArtFreq FX passes the song through untouched.
+
+| Time | On screen | Sound |
+| --- | --- | --- |
+| 0 - 3.8 s | ArtFreq FX's window on the track; a planet picture dropped on its canvas; "Put a picture / in your drop.", "Wait for it…" | the song's build and break |
+| 3.8 - 7.5 s | the drop: the planet prints into the song's live spectrogram (Carve + Draw), then the window; "Now it's in the mix." | the drop |
+| 7.5 - 11.3 s | YOUR NAME prints in, then the window; "Type a name. / Carve it in.", "Any picture. / Any track." | |
+| 11.3 - 15.1 s | the AnyMeans mark prints in; end card: AnyMeans Audio, "ArtFreq", "Draw in sound.", "Get it at anymeansaudio.com", "VST3 + AU · Mac + Windows", "ArtFreq FX comes with ArtFreq Pro" | |
+
+- The track: `assets.mixkit.co/music/470/470.mp3`, resampled to 48 kHz and trimmed 17.3 ms so its
+  first beat is sample 0 (`<takes>/song.f32`); the ad is its bars 6 - 14 (11.35 - 26.47 s), the drop
+  is bar 8.
+- `tools/adreel --takes g-live --scale 4 --plot-scale 16 --ceiling -10 --level -12` films g-win
+  (the window: the picture dropped and dragged out by its corners) and g-live (the live view, with
+  a camera on its plot under its LIVE badge) on one clock. ArtFreq FX's canvas carves the track's
+  own last pass (its song capture is turned on, as the editor does once on screen).
+- `python3 tools/cut_demo.py <takes>`, `python3 tools/mix_audio.py <takes> edit_demo` (only a -1 dB
+  gain and the limiter for -1 dBTP; the track keeps its own loudness), `npm run render:demo`.
+- `demo/assets/audio/ad-mix.wav` is the track on its own, so it is not kept in this repository
+  (the licence does not allow passing the music around by itself); the mix script rebuilds it.
+
 ## How it is made
 
 ```

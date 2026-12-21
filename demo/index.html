@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ArtFreq demo: a picture in the drop (Reels / TikTok, 9:16, 15 s)</title>
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: block; src: url("assets/fonts/inter-latin.woff2") format("woff2"); }
+      @font-face { font-family: "DM Mono"; font-style: normal; font-weight: 500; font-display: block; src: url("assets/fonts/dm-mono-500.woff2") format("woff2"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #07080c; -webkit-font-smoothing: antialiased; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #07080c; color: #f4f5f8; font-family: "Inter", sans-serif; }
+
+      /* The shots (tools/cut_demo.py): ArtFreq FX's window (1080 x 660, under the words' band
+         above it), its live view full frame (140 Hz - 12 kHz, the newest 0.75 s), and, under the
+         end card, the live view from 797 Hz to 12 kHz. */
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+      .win { position: absolute; left: 0; top: 420px; width: 1080px; height: 660px; display: block; }
+      #v-end { position: absolute; left: 0; top: 750px; width: 1080px; height: 1170px; display: block;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 140px); mask-image: linear-gradient(to bottom, transparent 0, #000 140px); }
+      /* Under the words, over the live view: the song is everywhere there */
+      .scrim { position: absolute; left: 0; top: 1020px; width: 1080px; height: 300px;
+        background: linear-gradient(to bottom, rgba(7, 8, 12, 0) 0, rgba(7, 8, 12, 0.86) 60px, rgba(7, 8, 12, 0.86) 240px, rgba(7, 8, 12, 0) 300px); z-index: 5; }
+      .scene { z-index: 20; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15.13333" data-width="1080" data-height="1920" data-fps="30">
+      <video id="v-w1" class="clip win" src="assets/video/w1.mp4" data-start="0" data-duration="3.76667" data-track-index="0" muted playsinline></video>
+      <video id="v-l1" class="clip full" src="assets/video/l1.mp4" data-start="3.76667" data-duration="1.90000" data-track-index="0" muted playsinline></video>
+      <video id="v-l1w" class="clip win" src="assets/video/l1w.mp4" data-start="5.66667" data-duration="1.86667" data-track-index="0" muted playsinline></video>
+      <video id="v-l2" class="clip full" src="assets/video/l2.mp4" data-start="7.53333" data-duration="1.90000" data-track-index="0" muted playsinline></video>
+      <video id="v-l2w" class="clip win" src="assets/video/l2w.mp4" data-start="9.43333" data-duration="1.90000" data-track-index="0" muted playsinline></video>
+      <video id="v-l3" class="clip full" src="assets/video/l3.mp4" data-start="11.33333" data-duration="1.16667" data-track-index="0" muted playsinline></video>
+      <video id="v-end" class="clip" src="assets/video/end.mp4" data-start="12.5" data-duration="2.63333" data-track-index="0" muted playsinline></video>
+
+      <div id="sc1" class="clip scrim" data-start="3.76667" data-duration="1.90000" data-track-index="1"></div>
+      <div id="sc2" class="clip scrim" data-start="7.53333" data-duration="1.90000" data-track-index="1"></div>
+
+      <div id="readout" class="scene" data-composition-id="readout" data-composition-src="compositions/readout.html" data-start="0" data-duration="12.5" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="copy-a" class="scene" data-composition-id="copy-a" data-composition-src="compositions/copy-a.html" data-start="0" data-duration="4" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="copy-b" class="scene" data-composition-id="copy-b" data-composition-src="compositions/copy-b.html" data-start="0" data-duration="12.5" data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="close" class="scene" data-composition-id="close" data-composition-src="compositions/close.html" data-start="12.5" data-duration="2.63333" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- The sound: "Golden Storm" (Diego Nava, Mixkit) as it came out of ArtFreq FX in the take -->
+      <audio id="mix" src="assets/audio/ad-mix.wav" data-start="0" data-duration="15.13333" data-volume="1" data-track-index="6"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      // The moves are in the shots (tools/cut_demo.py); the words are in compositions/.
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

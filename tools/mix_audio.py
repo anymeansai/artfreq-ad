@@ -256,9 +256,12 @@ def main():
         mix += bed[:, None]
 
     # Level to the target, then catch the peaks; twice, as limiting lowers the loudness a little.
-    for _ in range(3):
-        lufs, _ = loudness(mix)
-        mix *= db(TARGET_LUFS - lufs)
+    # An edit with TARGET_LUFS = None keeps its own loudness (only the peaks are caught).
+    target = getattr(edit, "TARGET_LUFS", TARGET_LUFS)
+    for _ in range(3 if target is not None else 1):
+        if target is not None:
+            lufs, _ = loudness(mix)
+            mix *= db(target - lufs)
         mix, reduction = limit(mix, db(CEILING_DB))
 
     lufs, true_peak = loudness(mix)
