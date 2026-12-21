@@ -17,6 +17,7 @@
          above it), its live view full frame (140 Hz - 12 kHz, the newest 0.75 s), and, under the
          end card, the live view from 797 Hz to 12 kHz. */
       .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+      #v-w1 { position: absolute; left: 0; top: 180px; width: 1080px; height: 880px; display: block; }
       .win { position: absolute; left: 0; top: 420px; width: 1080px; height: 660px; display: block; }
       #v-end { position: absolute; left: 0; top: 750px; width: 1080px; height: 1170px; display: block;
         -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 140px); mask-image: linear-gradient(to bottom, transparent 0, #000 140px); }
@@ -28,15 +29,15 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="15.13333" data-width="1080" data-height="1920" data-fps="30">
-      <video id="v-w1" class="clip win" src="assets/video/w1.mp4" data-start="0" data-duration="3.76667" data-track-index="0" muted playsinline></video>
-      <video id="v-l1" class="clip full" src="assets/video/l1.mp4" data-start="3.76667" data-duration="1.90000" data-track-index="0" muted playsinline></video>
-      <video id="v-l1w" class="clip win" src="assets/video/l1w.mp4" data-start="5.66667" data-duration="1.86667" data-track-index="0" muted playsinline></video>
+      <video id="v-w1" class="clip" src="assets/video/w1.mp4" data-start="0" data-duration="3.76667" data-track-index="0" muted playsinline></video>
+      <video id="v-l1" class="clip full" src="assets/video/l1.mp4" data-start="3.76666" data-duration="1.90000" data-track-index="0" muted playsinline></video>
+      <video id="v-l1w" class="clip win" src="assets/video/l1w.mp4" data-start="5.66666" data-duration="1.86667" data-track-index="0" muted playsinline></video>
       <video id="v-l2" class="clip full" src="assets/video/l2.mp4" data-start="7.53333" data-duration="1.90000" data-track-index="0" muted playsinline></video>
       <video id="v-l2w" class="clip win" src="assets/video/l2w.mp4" data-start="9.43333" data-duration="1.90000" data-track-index="0" muted playsinline></video>
       <video id="v-l3" class="clip full" src="assets/video/l3.mp4" data-start="11.33333" data-duration="1.16667" data-track-index="0" muted playsinline></video>
       <video id="v-end" class="clip" src="assets/video/end.mp4" data-start="12.5" data-duration="2.63333" data-track-index="0" muted playsinline></video>
 
-      <div id="sc1" class="clip scrim" data-start="3.76667" data-duration="1.90000" data-track-index="1"></div>
+      <div id="sc1" class="clip scrim" data-start="3.76666" data-duration="1.90000" data-track-index="1"></div>
       <div id="sc2" class="clip scrim" data-start="7.53333" data-duration="1.90000" data-track-index="1"></div>
 
       <div id="readout" class="scene" data-composition-id="readout" data-composition-src="compositions/readout.html" data-start="0" data-duration="12.5" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>

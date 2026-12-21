@@ -1418,11 +1418,11 @@ void filmDemoLive (const juce::File& outputDir, float plotScale)
     const auto ad0 = take->marks["ad0"];
     const auto end = ad0 + 454;
 
-    // the plot camera: the newest 3.6 s of the live view, 8.7 kHz (under its LIVE badge) - 95 Hz
+    // the plot camera: the newest 4.8 s of the live view, 8.7 kHz (under its LIVE badge) - 95 Hz
     const auto plot = take->editor->getLocalArea (take->liveView, ui::axes::plotArea (take->liveView->getLocalBounds(),
                                                                                       ui::CanvasView::axisWidth, ui::CanvasView::axisHeight));
     const auto yOf = [&plot] (double hz) { return plot.getY() + juce::roundToInt (plot.getHeight() * std::log10 (20000.0 / hz) / 3.0); };
-    const auto plotWidth = juce::roundToInt (plot.getWidth() * 3.6 / take->liveView->getVisibleSeconds());
+    const auto plotWidth = juce::roundToInt (plot.getWidth() * 4.8 / take->liveView->getVisibleSeconds());
     take->addCamera ("plot", { plot.getRight() - plotWidth, yOf (8700.0), plotWidth, yOf (95.0) - yOf (8700.0) }, plotScale, ad0 - 6, end + 6);
     take->rects["plot-pt"] = plot;
 

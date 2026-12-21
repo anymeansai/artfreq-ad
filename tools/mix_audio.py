@@ -229,7 +229,7 @@ def main():
     for cut in edit.SOUND:
         meta = json.loads((takes / f"{cut['take']}.json").read_text())
         audio = read(takes / f"{cut['take']}.wav")
-        first = (meta["marks"][cut["mark"]] + cut["offset"]) * edit.SAMPLES_PER_FRAME
+        first = int(round((meta["marks"][cut["mark"]] + cut["offset"]) * edit.SAMPLES_PER_FRAME))
         # A cut can run on under the next one for `tail_ms` and fade out across it while the next
         # fades in (when both are the same music, this keeps its level through the cut).
         tail = int(round(cut.get("tail_ms", 0.0) * SR / 1000))
