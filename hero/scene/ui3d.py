@@ -123,7 +123,8 @@ def emission(name, color, strength):
 def led_material(name, color):
     """An LED behind a small smoked lens: `power` 0 = off, 1 = lit."""
     k = N(name); pw = k.n('ShaderNodeValue', name='power', label='power'); pw.outputs[0].default_value = 1.0
-    p = k.n('ShaderNodeBsdfPrincipled', {'Base Color': (.022, .024, .03), 'Roughness': .6, 'Coat Weight': .6, 'Emission Color': color,
+    p = k.n('ShaderNodeBsdfPrincipled', {'Base Color': (.022, .024, .03), 'Roughness': .7, 'Specular IOR Level': .12,   # matte: an unlit one must not catch a lamp and look lit
+                                         'Emission Color': color,
                                          'Emission Strength': k.math('MULTIPLY', pw.outputs[0], 5.0)})
     return k.done(p)
 
