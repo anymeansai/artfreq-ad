@@ -1,0 +1,194 @@
+"""Ad F, the slow one: 929 frames at 30 fps, 64 beats at 124 BPM, two cuts.
+
+    python3 carve.py --passes ../f/passes.npz --out <dir> [--frames 0-928] [--scale 1] [--spp 14] [--no-blur]
+
+Beats (one = 14.516 frames):  0 the face in the song   8 ArtFreq: a line is painted and played   16 a picture is dropped in and played
+24 ArtFreq FX: the song runs through it   32 DROP, Carve: the picture is cut out of the song   40 Carve + Draw: and played in the gap
+48 round the face, up, everything lies flat   56 end card   64 end.
+All that stands up is a recording: how loud each frequency was at each moment (tools/landscapes.py)."""
+import argparse, math, os, sys, time
+import numpy as np, bpy, cv2
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../tools']
+from mathutils import Vector, Quaternion
+from geo import X, Y, link, lathe, plane
+import rig
+from ui3d import Window, N, lin, img, emission, picture_material, PLOT
+from fx_window import FXWindow, PLOT as FXPLOT, fade_nodes
+from ridges import Ridges, spectrum
+from shots import Film, Track, BEAT, fr, clamp, ease, out, into, back, mix, kick, U, V
+from melody import line as melody
+
+C = [0, 116, 232, 348, 465, 581, 697, 813, 929]
+HOOK, LINE, FACE, SONG, CARVE, DRAW, RISE, CARD = range(8); LAST = 928
+Z = 1.35                                                               # how much bigger ArtFreq FX's window is modelled
+def UF(u): return Z * X(FXPLOT[0] + FXPLOT[2] * u)
+def VF(v): return Z * Y(FXPLOT[1] + FXPLOT[3] * (1 - v))
+def B(b): return b * BEAT
+def brush(b): return clamp((b - 8 + .85) / 8, 0, 1.0)
+def head(b): return (b / 8) % 1
+def on_line(u): return (U(u), V(float(melody(u))), .1)
+MID, FMID = (U(.5), V(.5), .2), (UF(.5), VF(.5), .3)
+_hook = Track((-2, (UF(.5), VF(.36), .62), -38, 15, 4.3, 36, 9), (40, (UF(.5), VF(.42), .50), -22, 25, 5.4, 36, 10), (84, (UF(.5), VF(.50), .35), -4, 36, 7.2, 36, 11), (118, (UF(.5), VF(.54), .30), 6, 41, 8.2, 36, 11))
+_main = Track((114, on_line(.07), -34, 34, 3.3, 36, 9), (150, on_line(.34), -30, 37, 3.5, 36, 9), (185, on_line(.62), -24, 40, 3.9, 36, 10), (206, on_line(.78), -20, 43, 4.6, 36, 10), (232, MID, -12, 50, 8.6, 36, 11), (252, (U(.46), V(.5), .2), -10, 47, 7.8, 36, 11), (290, (U(.49), V(.50), .35), 6, 39, 6.4, 36, 11), (348, (U(.5), V(.48), .40), 26, 30, 5.6, 36, 11))
+_fx = Track((346, (UF(.10), VF(.42), .25), -40, 25, 5.2, 36, 11), (380, (UF(.30), VF(.45), .25), -31, 30, 6.4, 36, 11), (425, (UF(.50), VF(.55), .30), -14, 39, 8.8, 36, 12), (462, FMID, -4, 44, 8.6, 36, 12), (500, (UF(.44), VF(.5), .2), -10, 48, 6.9, 36, 11), (535, (UF(.5), VF(.5), .1), -2, 55, 5.6, 36, 10), (568, (UF(.5), VF(.62), .35), 6, 46, 8.0, 36, 12), (592, (UF(.45), VF(.60), .35), 4, 42, 8.0, 36, 12),
+            (632, (UF(.5), VF(.46), .40), 18, 33, 5.6, 36, 11), (690, (UF(.5), VF(.44), .45), 38, 25, 4.9, 36, 10), (735, (UF(.5), VF(.46), .42), 16, 31, 6.0, 36, 11), (775, (UF(.5), VF(.6), .3), 3, 58, 14, 48, 12), (806, (0, 1.55, 0), 0, 88, 42, 85, 16), (813, (0, 1.6, 0), 0, 90, 44.5, 85, 16), (820, (0, 1.6, 0), 0, 90, 45, 85, 16), (929, (0, 1.6, 0), 0, 90, 43.2, 85, 16))
+TRACKS = {HOOK: _hook, LINE: _main, FACE: _main, SONG: _fx, CARVE: _fx, DRAW: _fx, RISE: _fx, CARD: _fx}
+
+
+class Carve(Film):
+    def __init__(s, a):
+        s.sc = sc = rig.reset(); rig.render_setup(sc, a.scale, a.spp, blur=a.blur); sc.cycles_curves.shape = 'THICK_LINEAR'; bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; s.blur = a.blur
+        d = np.load(a.passes); s.p = {k: d[k].astype(np.float32) for k in d.files}; n, m = s.p['hook'].shape; s.uu = (np.arange(m) + .5) / m
+        s.w = w = Window(); w.state('f-line'); s.main = fade_nodes(w.screen_mat, 'screen-f-grid.png'); w.knobs['density'].set(2 / 3); s.fx = FXWindow(scale=Z)
+        s.rm = Ridges(n, m, w.groups['picture'], w.coll, radius=.0085); s.rf = Ridges(n, m, s.fx.groups['relief'], s.fx.coll, radius=.0062, rect=FXPLOT)
+        s.tube = Ridges(24, 700, w.groups['picture'], w.coll, z=-.074, radius=.012, skin=False)
+        s.scan_m, s.scan_f = s.scan(n, w.groups['picture'], w.coll), s.scan(n, s.fx.groups['relief'], s.fx.coll)
+        ring = lathe('ring', [(.066, 0), (.0685, .003), (.071, 0), (.0685, -.003), (.066, 0)], [emission('ring', (1, 1, 1), 2.6)], steps=96, coll=w.coll); ring.parent = w.groups['picture']; s.ring = ring
+        s.photo_m, s.photo_f = s.photo('main', PLOT, w.groups['picture'], w.coll), s.photo('fx', FXPLOT, s.fx.groups['relief'], s.fx.coll)
+        s.mask = cv2.resize(cv2.imread(HERE + '/../assets/tex/pic-fx.png', 0).astype(np.float32) / 255, (m, n), interpolation=cv2.INTER_AREA)[::-1]
+        cam = bpy.data.cameras.new('cam'); s.cam = link(bpy.data.objects.new('cam', cam)); sc.camera = s.cam; s.cam.rotation_mode = 'QUATERNION'
+        cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.clip_start = .01; cam.clip_end = 300; cam.dof.use_dof = True; cam.dof.aperture_blades = 9
+        s.lights = {n: s.softbox(n) for n in ('key', 'rim', 'top', 'fill', 'sheen', 'edge')}; glassy = [w.pane, w.screen, *s.fx.pane.values(), *s.fx.screen.values()]
+        for n, l in s.lights.items():
+            r = bpy.data.collections.new(n + '-on'); l.light_linking.receiver_collection = r
+            for o in glassy: r.objects.link(o)
+            if n != 'sheen': r.objects.link(s.rm.skin); r.objects.link(s.rf.skin)          # what stands up is lit by itself alone
+            for o in r.collection_objects: o.light_linking.link_state = 'INCLUDE' if n == 'sheen' else 'EXCLUDE'
+        s.world(); s.animated = [s.cam, s.cam.data, s.ring, s.scan_m, s.scan_f, s.photo_m[0], s.photo_f[0], *s.fx.groups.values(), *s.fx.modes.values()]
+
+    def scan(s, n, parent, coll):
+        """The playhead: a line of light across the canvas, as high at every frequency as the sound is right now."""
+        cu = bpy.data.hair_curves.new('scan'); cu.add_curves([n]); cu.attributes.new('radius', 'FLOAT', 'POINT'); o = link(bpy.data.objects.new('scan', cu), coll); o.parent = parent; cu.materials.append(emission('scan', lin('fff6dc'), 3.0)); return o
+
+    def scan_set(s, o, r, h, a, rad=.010):
+        P = np.zeros((r.n, 3), np.float32); P[:, 1] = r.y; P[:, 2] = r.z + a * h + .012; o.data.attributes['position'].data.foreach_set('vector', P.ravel()); o.data.attributes['radius'].data.foreach_set('value', np.full(r.n, rad, np.float32)); o.data.update_tag()
+
+    def photo(s, name, rect, parent, coll):
+        """The picture itself, a sheet of light: it falls onto the canvas; the playhead uses it up from the left."""
+        m = picture_material('photo-' + name, img(f'pic-{name}.png'), 1.0); Window.decal(m); f = fade_nodes_emission(m); o = plane('photo-' + name, rect, 0, m, coll, own_uv=True); o.parent = parent; return o, m.node_tree.nodes['power'].outputs[0], f
+
+    def shot(s, t): return max(i for i, a in enumerate(C[:-1]) if t >= a)
+
+    # ---- sound as height ----
+    def terrain(s, t):
+        """(heights, light, playhead 0..1) of ArtFreq FX's canvas: the pass that plays, and what is left of the one before."""
+        b = t / BEAT; p = head(b); u = s.uu; none = 0 * s.p['song']
+        if b < 8: return s.p['hook'], np.ones_like(u), p
+        now, was = {3: ('song', None), 4: ('carve', 'song'), 5: ('draw', 'carve'), 6: ('draw2', 'draw')}.get(int(b // 8), ('draw2', 'draw2')); now = s.p[now]; was = s.p[was] if was else none
+        if b >= 56: return now, np.ones_like(u), p
+        q = np.clip((p - u) / .022, 0, 1) - 1; new = q * q * (2.6 * q + 1.6) + 1; old = np.clip((u - p) / .045, 0, 1); old = old * old * (3 - 2 * old)
+        return now * new * (u < p) + was * old * (u >= p), np.where(u < p, 1., .42 + .4 * np.clip(1 - (b % 8) * 2, 0, 1)), p
+
+    def amp(s, t):
+        b = t / BEAT; a = .74 * (1 + .05 * kick(t) * (b < 8 or 32 <= b < 54)); return a * (1 - ease((b - 52.3) / 2.6))
+
+    def picture_z(s, b, land, top):
+        """Where the falling picture is: it hangs, falls, and lands on the beat."""
+        return top + 2.6 * (1 - into((b - land + 1.5) / 1.5, 2.2)) if b < land else top
+
+    # ---- what moves within a frame ----
+    def move(s, f, t, at):
+        i = s.shot(f); q, pos, lens, fstop, focus = TRACKS[i](t); c = s.cam; b = t / BEAT; key = lambda o, p: o.keyframe_insert(p, frame=at)
+        if i in (HOOK, CARVE, DRAW) or (i == RISE and b < 53): pos = pos + np.array([0, -.03, .012]) * kick(t)
+        c.location = pos; c.rotation_quaternion = q; c.data.lens = lens; c.data.dof.aperture_fstop = fstop / 10; c.data.dof.focus_distance = focus
+        for p in ('location', 'rotation_quaternion'): key(c, p)
+        key(c.data, 'lens'); c.data.dof.keyframe_insert('focus_distance', frame=at)
+        g = s.fx.groups; lay = 1. if i == HOOK or b >= 41 else ease((b - 39.75) / .9); s.fx.layout(lay)
+        for n in ('relief', 'canvas-a', 'canvas-b', 'strip'): key(g[n], 'location'); key(g[n], 'scale')
+        e = 1. if i == HOOK else out((b - 25.2) / 2.2, 3) * (1 - ease((b - 53.2) / 2.5)); e += .02 * kick(t) * (0 < e and b >= 32 and b < 53)          # the bar with the modes stands up behind the canvas
+        g['header'].location = (0, 1.02 * e, -.62 * e); g['header'].rotation_euler = (math.radians(52) * e, 0, 0); g['strip'].location.y += 0
+        for p in ('location', 'rotation_euler'): key(g['header'], p)
+        down = lambda t0: -.05 * (out((t - t0) / 3, 2) if t < t0 + 3 else 1 - out((t - t0 - 3) / 8, 3)); s.fx.modes['draw'].location.z = down(B(39.72)) if b >= 39.72 else 0; key(s.fx.modes['draw'], 'location')
+        u = head(b); s.scan_m.location.x = U(u); s.scan_f.location.x = s.rf.x[0] + (s.rf.x[-1] - s.rf.x[0]) * u; key(s.scan_m, 'location'); key(s.scan_f, 'location')
+        x = brush(b); s.ring.location = (U(x), V(float(melody(x))), .012); key(s.ring, 'location')
+        s.photo_m[0].location.z = s.picture_z(b, 16, -.06); s.photo_f[0].location.z = s.picture_z(b, 32, .80); key(s.photo_m[0], 'location'); key(s.photo_f[0], 'location')
+
+    # ---- what is set once per frame ----
+    def set(s, f):
+        i = s.shot(f); t = float(f); b = t / BEAT; fx = i not in (LINE, FACE); s.w.coll.hide_render = fx; s.fx.coll.hide_render = not fx; k = kick(t); u = s.uu
+        if fx: s.set_fx(i, t, b, k, u)
+        else: s.set_main(i, t, b, k, u)
+        s.lamps(i, t)
+
+    def set_fx(s, i, t, b, k, u):
+        h, light, p = s.terrain(t); a = s.amp(t); v = (s.terrain(t + 1)[0] * s.amp(t + 1) - s.terrain(max(t - 1, C[i] if i in (HOOK, SONG) else 0))[0] * s.amp(max(t - 1, 0))) / 2 * 30; v = np.clip(v, -12, 12); flat = ease((b - 53.2) / 2.0)
+        near = np.exp(-((u - p) / .010) ** 2); trail = np.where(u < p, np.exp(-(p - u) / .05), 0); face = 0.
+        if i in (HOOK, RISE) or b >= 40: face = s.mask > .05; face = cv2.GaussianBlur(face.astype(np.float32), (0, 0), sigmaX=6, sigmaY=1.2) * (1 if i in (HOOK, RISE) else (u < p))
+        glow = np.broadcast_to(light * (1 + 1.0 * near + .7 * trail), h.shape) * (.80 + .75 * face)
+        s.rf.ob.hide_render = s.rf.skin.hide_render = b >= 55.3
+        if b < 55.3: s.rf.set(h, amp=max(a, 1e-3), power=(1.30 + .45 * k * (b < 8 or b >= 32) + 2.2 * math.exp(-max(b - 32, 0) * 1.6) * (b >= 32)) * (1 - flat), vel=v / max(a, 1e-3), taper=.02, thick=np.full(h.shape, 1 - .97 * flat, np.float32), glow=glow.astype(np.float32), light=(-.55, .30, .78))
+        j = min(int(p * len(u)), len(u) - 1); now = {0: 'hook', 3: 'song', 4: 'carve', 5: 'draw'}.get(int(b // 8), 'draw2'); s.scan_set(s.scan_f, s.rf, cv2.GaussianBlur(s.p[now], (0, 0), 1.2)[:, j], a); s.scan_f.hide_render = b >= 53.6
+        for n in 'ab': q = s.fx.nodes[n]; q['fade'].default_value = 0.
+        q = s.fx.nodes['b']; q['fade'].default_value = flat; q['power'].default_value = mix(1.6, 1.35 + 1.6 * math.exp(-(b - 56) * 2.2) * (b >= 56), flat); s.fx.nodes['a']['power'].default_value = 1.6
+        for n in 'ab': s.fx.pane[n].hide_render = s.fx.pane[n].hide_render or b < 55.3
+        up = (1.0 if b >= 32 else .75 * ease((b - 30.4) / .5)); o, power, edge = s.photo_f; o.hide_render = not 30.4 <= b < 38.2; power.default_value = 1.15 * up * (1 + 2.5 * math.exp(-max(b - 32, 0) * 3) * (b >= 32)); edge.default_value = p if b >= 32 else -1
+        for m in (s.fx.a, s.fx.b): m.node_tree.nodes['glow'].outputs[0].default_value = 2.2 if i == CARD else 1.5
+
+    def set_main(s, i, t, b, k, u):
+        w = s.w; w.state('f-line' if b < 15.98 else 'f-face'); x, p = brush(b), head(b); m = s.main; m['second'].image = img('screen-f-grid.png'); m['fade'].default_value = 0; m['soft'].default_value = 60.
+        s.ring.hide_render = b >= 15.2; s.scan_m.hide_render = False; o, power, edge = s.photo_m; o.hide_render = not 14.5 <= b < 16.25; power.default_value = 1.3 * ease((b - 14.5) / .5) * (1 - ease((b - 16) / .25)); edge.default_value = -1
+        def su(q): return (44 + 764 * q) / 824                              # canvas 0..1 -> the screen's picture
+        if i == LINE:                                                         # the paint shows up to the brush: grid everywhere, then what is painted
+            m['first'].image = img('screen-f-grid.png'); m['second'].image = img('screen-f-line.png'); m['edge'].default_value = su(x); m['power'].default_value = 1.7; s.rm.ob.hide_render = s.rm.skin.hide_render = True; s.tube.ob.hide_render = False; s.tube_line(b, x, p, k); s.scan_set(s.scan_m, s.rm, 0 * s.rm.y, 0, .008)
+        else:
+            m['first'].image = img('screen-f-face.png'); m['edge'].default_value = su(p); m['power'].default_value = .62 + 3.4 * math.exp(-(b - 16) * 3.2); s.tube.ob.hide_render = True; s.rm.ob.hide_render = s.rm.skin.hide_render = False; a = .95
+            def H(tt): q = np.clip((head(tt / BEAT) - u) / .03, 0, 1) - 1; return s.p['face'] * (q * q * (2.6 * q + 1.6) + 1) * (u < head(tt / BEAT)) if tt < C[SONG] else s.p['face']
+            h = H(t); v = np.clip((H(t + 1) - H(max(t - 1, C[FACE]))) / 2 * 30, -12, 12); near = np.exp(-((u - p) / .010) ** 2); trail = np.where(u < p, np.exp(-(p - u) / .06), 0)
+            s.rm.set(h, amp=a, power=1.55 + .25 * k, vel=v, taper=.03, glow=np.broadcast_to(1 + 1.1 * near + .8 * trail, h.shape).astype(np.float32), light=(-.55 + .4 * math.sin((t - 232) / 50), .30, .78)); j = min(int(p * len(u)), len(u) - 1); s.scan_set(s.scan_m, s.rm, s.p['face'][:, j], a)
+
+    def tube_line(s, b, x, p, k):
+        """The painted line: flat and dim where it waits, standing and bright where it has sounded, ringing where it sounds now."""
+        r = s.tube; q = np.linspace(0, max(x, 1e-3), r.m); P = np.zeros((r.n, r.m, 3), np.float32); R = np.zeros((r.n, r.m), np.float32); G = np.zeros((r.n, r.m, 3), np.float32); up = np.clip((p - q) / .035, 0, 1); up = up * up * (3 - 2 * up)
+        loud = np.interp(q, s.uu, s.p['line']) / s.p['line'].max(); near = np.exp(-((q - p) / .012) ** 2); trail = np.where(q < p, np.exp(-(p - q) / .16), 0); half = r.n // 2
+        for j in range(5):                                                    # the sines that run through the paint, ringing against each other
+            c = (j - 2) / 2; P[j, :, 0] = U(0) + 7.64 * q; P[j, :, 1] = V(melody(q)) + .021 * c * (1 - .3 * up) + .010 * np.sin(q * 190 + j * 1.9 - b * 5) * trail; P[j, :, 2] = r.z + .34 * up * loud * (1 + .25 * trail) + .014 * np.sin(q * 240 + j * 2.3 - b * 6) * trail
+            R[j] = (.0095 if j == 2 else .0065) * (1 + .5 * near); G[j] = spectrum(np.array(.86 - .10 * abs(c))) * (mix(.9, 1.7, up) + 2.6 * near + 1.1 * trail)[:, None]
+        for j in range(5, r.n):                                               # and the light that falls from it to the canvas
+            d = (j - 4) / (r.n - 4); P[j] = P[2]; P[j, :, 2] = r.z + (P[2, :, 2] - r.z) * (1 - d); R[j] = .0030 * up; G[j] = spectrum(np.array(.62 - .34 * d)) * ((.50 * (1 - d) ** 1.6) * up * (1 + 1.2 * trail))[:, None]
+        for a, v, ty in (('position', P, 'vector'), ('radius', R, 'value'), ('glow', G, 'vector'), ('velocity', 0 * P, 'vector')): r.cu.attributes[a].data.foreach_set(ty, v.astype(np.float32).ravel())
+        r.cu.update_tag()
+
+    def lamps(s, i, t):
+        L = s.light; k = kick(t); cold = (.82, .88, 1); b = t / BEAT
+        for n in s.lights: L(n)
+        v = TRACKS[i].f(clamp(t, TRACKS[i].t[0], TRACKS[i].t[-1])); T, az, el = v[:3], v[3], v[4]
+        def seen(name, daz, el, dist, size, power, color=(1, 1, 1), roll=0):  # a softbox where the camera would see it if the window were a mirror
+            a, e = math.radians(az + daz), math.radians(clamp(el, 4, 88)); L(name, T + dist * np.array([-math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)]), T, size, power, color, roll)
+        z = ease((b - 53) / 3); flash = 1 + 2.2 * math.exp(-max(b - 32, 0) * 1.4) * (32 <= b < 40)
+        if i in (LINE, FACE):
+            seen('key', mix(30, -16, (b - 8) / 16), el, 8, (1.6, 7), 420); seen('rim', -72, el - 12, 8, (1.4, 6), 150, cold); seen('sheen', mix(38, -20, (b - 8) / 16), el - 6, 7, (3.0, 6), 6, roll=22); L('top', (0, 7, 4), (0, 2.5, 0), (9, 1.2), 160)
+        else:
+            q = 1 - z; swing = 9 * math.sin(b / 5)
+            if q > .01: L('key', (-8, 5.5 + swing * .2, 4.5), (-.5, 0, .4), (1.4, 10), 620 * q * flash); L('rim', (8, 4.5, 3), (0, 0, .4), (1.2, 9), 300 * q * flash, cold); L('top', (0, 8.5, 6.5), (0, 2.6, .6), (9, 1.4), 330 * q); L('fill', (UF(.5), -.3, 2.2), (UF(.5), 0, 0), (4.4, 3.2), (55 + 26 * k) * q * flash, (1, .40, .14)); L('sheen', (2, 9, 7), (0, 0, 0), (2, 8), 30 * q)
+            if z > .01:
+                e = ease((b - 56) / 8); g = 1.0 * (1 + 1.6 * math.exp(-(b - 56) * 2.4) * (b >= 56)) * z; L('key', (-9 + 18 * e, 5, 7), (-3 + 6 * e, 0, 0), (1.8, 10), 1050 * g); L('rim', (9, 5, 5), (0, 0, 0), (1.4, 9), 420 * g, cold); L('top', (0, 7, 9), (0, 0, 0), (10, 2.5), 1150 * g); L('sheen', (-7 + 14 * e, 3, 24), (0, 0, 0), (3, 9), 160 * z); L('fill', (0, -6, 3.2), (0, -2.2, 0), (9, 1.2), 230 * g); L('edge', (0, 8, .6), (0, 2.6, -.1), (10, .8), 380 * g, cold)
+        a = math.radians(az); warm = (.060 + .05 * k * (b < 8 or b >= 32)) * (1 + 1.5 * math.exp(-max(b - 32, 0)) * (b >= 32))
+        if z < .98: s.glow((-math.sin(a), math.cos(a), -math.tan(math.radians(max(el - 14, 0))) * .8), warm * (1 - z), (.44, .15, .26), 8)
+        else: s.glow((0, .05, -1), .10, (.44, .15, .28), 55)
+
+    def frame(s, f):
+        for o in s.animated: o.animation_data_clear()
+        s.sc.frame_set(f); hidden = None
+        for at in ((f - .25, f + .25) if s.blur else (f,)): s.move(f, at, at)
+        s.move(f, f, f); s.set(f); s.sc.frame_set(f)
+
+
+def fade_nodes_emission(m):
+    """A sheet's light, switched off left of an edge (0..1 across it)."""
+    t = m.node_tree; n, l = t.nodes, t.links; e = next(x for x in n if x.type == 'EMISSION'); v = n.new('ShaderNodeValue'); v.outputs[0].default_value = -1; uv = n['picture'].inputs[0].links[0].from_socket; sx = n.new('ShaderNodeSeparateXYZ'); l.new(uv, sx.inputs[0])
+    a = n.new('ShaderNodeMath'); a.operation = 'SUBTRACT'; l.new(sx.outputs[0], a.inputs[0]); l.new(v.outputs[0], a.inputs[1]); b = n.new('ShaderNodeMath'); b.operation = 'MULTIPLY'; b.use_clamp = True; b.inputs[1].default_value = 50; l.new(a.outputs[0], b.inputs[0])
+    c = n.new('ShaderNodeMath'); c.operation = 'MULTIPLY'; l.new(b.outputs[0], c.inputs[0]); l.new(n['power'].outputs[0], c.inputs[1]); l.new(c.outputs[0], e.inputs[1]); return v.outputs[0]
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(); p.add_argument('--passes', default=HERE + '/../f/passes.npz'); p.add_argument('--out', required=True); p.add_argument('--frames', default=f'0-{LAST}'); p.add_argument('--scale', type=float, default=1); p.add_argument('--spp', type=int, default=14); p.add_argument('--no-blur', dest='blur', action='store_false'); p.add_argument('--redo', action='store_true')
+    a = p.parse_args(); os.makedirs(a.out, exist_ok=True); fs = []
+    for part in a.frames.split(','):
+        r = part.split('-'); step = 1
+        if ':' in r[-1]: r[-1], step = r[-1].split(':')
+        fs += range(int(r[0]), int(r[-1]) + 1, int(step))
+    film = Carve(a)
+    for f in fs:
+        path = f'{a.out}/{f:04d}.exr'
+        if os.path.exists(path) and not a.redo: continue
+        t0 = time.time(); film.frame(f); film.sc.render.filepath = path[:-4] + '.part.exr'; bpy.ops.render.render(write_still=True); os.replace(path[:-4] + '.part.exr', path); print('FRAME', f, round(time.time() - t0, 1), flush=True)

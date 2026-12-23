@@ -1310,6 +1310,8 @@ int main (int argc, char* argv[])
             carvePlan.song = cwd.getChildFile (value);
         else if (option == "--name")
             carvePlan.name = value;
+        else if (option == "--curve")
+            carvePlan.curve = cwd.getChildFile (value);
         else if (option == "--mode")
             carvePlan.modes = juce::StringArray::fromTokens (value, ",", {});
         else if (option == "--pic")
@@ -1318,13 +1320,13 @@ int main (int argc, char* argv[])
         else if (option == "--at")
             for (const auto& one : juce::StringArray::fromTokens (value, ",", {}))
                 carvePlan.beats.add (one.getDoubleValue());
-        else if (option == "--fx")   // ad F: start,end,lowHz,highHz,density,length choice,depth,contrast,level (the last three may be left out)
+        else if (option == "--fx")   // ad F: start,end,lowHz,highHz,density,length choice,depth,contrast,level,range low,range high (the last five may be left out)
         {
             const auto v = juce::StringArray::fromTokens (value, ",", {});
             check (v.size() >= 6, "--fx takes six numbers or more");
-            float* to[] = { &carvePlan.start, &carvePlan.end, &carvePlan.lowHz, &carvePlan.highHz, &carvePlan.density, &carvePlan.lengthChoice, &carvePlan.depth, &carvePlan.contrast, &carvePlan.level };
+            float* to[] = { &carvePlan.start, &carvePlan.end, &carvePlan.lowHz, &carvePlan.highHz, &carvePlan.density, &carvePlan.lengthChoice, &carvePlan.depth, &carvePlan.contrast, &carvePlan.level, &carvePlan.rangeLow, &carvePlan.rangeHigh };
 
-            for (int k = 0; k < juce::jmin (v.size(), 9); ++k)
+            for (int k = 0; k < juce::jmin (v.size(), 11); ++k)
                 *to[k] = v[k].getFloatValue();
         }
         else if (option == "--logo")
@@ -1375,6 +1377,8 @@ int main (int argc, char* argv[])
 
     // Ad F (CarveTakes.h): a song through ArtFreq FX.
     if (wanted.contains ("f-carve"))     filmCarve (outputDir);
+    if (wanted.contains ("f-ui"))        filmCarveWindow (outputDir);
+    if (wanted.contains ("f-main"))      filmMainWindow (outputDir);
 
     pump (50);
     licensetest::removeRunnerLicensing();
