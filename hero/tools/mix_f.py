@@ -54,7 +54,8 @@ def build(d, sfx):
     b.put('low', boom, at(32), -17, peak=.155); b.put('low', thud, at(32), -12, peak=.012); b.put('fx', hz(boom), at(32), -2, peak=.155); b.put('fx', norm(fx(677, 0, 3.)), at(32), -19)
     b.put('fx', click, at(39.86), -11); b.put('fx', pitch(tap, -7), at(39.86), -12); b.put('fx', pitch(lock, -2), at(40.3), -10, peak=.22)
     b.put('fx', norm(fx(2636)), at(56), -17, peak=.72); b.put('fx', sw, at(56) - .02, -13, peak=1.07); b.put('fx', pitch(lock, -3), at(56), -4, peak=.26); b.put('low', boom, at(56), -16, peak=.155); b.put('fx', hz(boom), at(56), 1, peak=.155); b.put('fx', norm(fx(677, 0, 3.)), at(56), -16)
-    b['fx'] = b['fx'] + room(b['fx'], 1.0) * .22; b['low'] = filt(b['low'], 'high', 32); end = curve([(0, 1), (63.45, 1), (63.97, 0), (64, 0)]) * db(1) ** curve([(0, 0), (8, 0), (8.06, 2), (15.5, 2), (15.9, 0), (16.1, 0), (16.4, 1.5), (23.9, 1.5), (24.05, 0), (64, 0)])          # ArtFreq alone, a little up; return {k: v * end for k, v in b.items()}
+    b['fx'] = b['fx'] + room(b['fx'], 1.0) * .22; b['low'] = filt(b['low'], 'high', 32); end = curve([(0, 1), (63.45, 1), (63.97, 0), (64, 0)]) * db(1) ** curve([(0, 0), (8, 0), (8.06, 2), (15.5, 2), (15.9, 0), (16.1, 0), (16.4, 1.5), (23.9, 1.5), (24.05, 0), (64, 0)])          # ArtFreq alone, a little up
+    return {k: v * end for k, v in b.items()}
 
 
 if __name__ == '__main__':

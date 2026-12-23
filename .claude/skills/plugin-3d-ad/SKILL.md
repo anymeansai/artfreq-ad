@@ -80,6 +80,12 @@ shown plainly before it turns into 3D, every label on it readable, hard cuts for
 - **A depth picture ends in a wall.** Round the edges, and close gaps (lips, eyelids) before it goes to the plug-in.
 - **Low frequencies** need a longer look (FFT 8192) or neighbouring lines melt into steps.
 - **Paint in ArtFreq** always runs from 20 Hz to 20 kHz, whatever range the canvas shows.
+- **The key moment stays whole in the frame**: solve the camera for it (project the corners with `world_to_camera_view`),
+  so that the subject and the lit button that names the mode are both in view while the thing happens.
+- **Cross-fading a flat picture into 3D goes muddy.** Wipe it from the left instead, the way the playhead moves.
+- **A black surface under glowing lines must be matte**, or a passing light shows up as grey shards.
+- **Never render into a folder that already has frames**: they are skipped, and old ones end up in the film. Use `mkdir` without `-p`.
+- **Shots without words** are good for two seconds, not for four, unless something new happens in them.
 - **Nothing may switch on in one frame** unless the cut or the beat hides it (floors, sheets, lamps). Look at consecutive frames.
 - **Loudness**: -14 LUFS, true peak below -1 dBTP. The plug-in's own sound must be heard: duck the music under it.
 - **GitHub** refuses files over 100 MB. Never commit the music.
