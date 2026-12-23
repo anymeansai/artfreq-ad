@@ -148,14 +148,14 @@ The slow one: 31 seconds, 1080x1920, eight shots of four seconds. It shows what 
 
 | Beats | Picture | Words |
 |---|---|---|
-| 0 to 8 | A song standing up as a landscape, with a sleeping face in it | We put a face in this song / Recorded from ArtFreq FX, shown in 3D |
-| 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw / Instrument plug-in for VST3 and AU |
-| 16 to 24 | face.png falls onto the canvas and is played | You can drop in a picture too |
+| 0 to 8 | A song standing up as a landscape, with a sleeping face in it | We put a face in this song / 3D spectrogram of the song after ArtFreq FX |
+| 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw / VST3 and AU instrument |
+| 16 to 24 | face_depth.png falls onto the canvas and is played | You can drop in a picture too |
 | 24 to 32 | ArtFreq FX, the plain window, a song running through it; then the picture stands up into hills | ArtFreq FX goes on your mix / The effect that comes with ArtFreq Pro |
 | 32 to 40 | The drop. Carve: the picture is cut out of the song | It mutes the song where the face is |
-| 40 to 48 | Carve + Draw: ArtFreq plays the picture in the gap | This mode also plays the face |
-| 48 to 56 | Round the face, then everything lies flat: the real window | (none) |
-| 56 to 64 | The window, whole and still | ArtFreq. Put a picture in your song. Plug-ins for VST3 and AU, ArtFreq FX comes with ArtFreq Pro |
+| 40 to 48 | Carve + Draw: ArtFreq plays the picture in the gap | Carve + Draw also plays the face |
+| 48 to 56 | Round the face, then everything lies flat: the real window | (none for two seconds), This is how it looks in the plug-in |
+| 56 to 64 | The window, whole and still | ArtFreq. Put a picture in your song. VST3 and AU plug-ins, ArtFreq FX comes with ArtFreq Pro |
 
 What is real:
 

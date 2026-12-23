@@ -28,12 +28,13 @@ SIZE, LEAD = 114, 122
 CARD = (363, 370, 377, 377)                                         # the name lands with the slam, the rest on the next two half beats
 SMALL = 'Instrument plug-in for VST3 and AU'
 WORDS_F = [                                                         # what we would say to another producer, not slogans; under it, smaller, a fact
-    (0, 98, ('We put a face', 'in this song'), 'cut', 'Recorded from ArtFreq FX, shown in 3D'),
-    (116, 205, ('ArtFreq plays', 'what you draw'), 'cut', 'Instrument plug-in for VST3 and AU'),
-    (228, 341, ('You can drop in', 'a picture too'), 'cut', ''),
+    (0, 98, ('We put a face', 'in this song'), 'cut', '3D spectrogram of the song after ArtFreq FX'),
+    (116, 205, ('ArtFreq plays', 'what you draw'), 'cut', 'VST3 and AU instrument'),
+    (232, 341, ('You can drop in', 'a picture too'), 'cut', ''),
     (349, 436, ('ArtFreq FX goes', 'on your mix'), 'cut', 'The effect that comes with ArtFreq Pro'),
     (468, 577, ('It mutes the song', 'where the face is'), 'cut', ''),
-    (582, 690, ('This mode also', 'plays the face'), 'cut', ''),
+    (582, 690, ('Carve + Draw also', 'plays the face'), 'cut', ''),
+    (756, 810, ('This is how it looks', 'in the plug-in'), 'cut', ''),
 ]
 CARD_F = (813, 820, 827, 834)
 WORDS_E2 = [                                                        # Ad E again, said the way we would say it
@@ -77,8 +78,8 @@ def card(part):
 def card_f(part):
     def p(d, im):
         if part == 1: text(d, (L - 2, 572), 'Put a picture in your song', font(72), track=-.02)
-        if part == 2: [text(d, (L, y), s, font(40, 'Medium'), fill=(255, 255, 255, 217), track=-.005) for y, s in ((644, 'Plug-ins for VST3 and AU'), (696, 'ArtFreq FX comes with ArtFreq Pro'))]
-        if part == 3: text(d, (L - 2, 782), 'anymeansaudio.com', font(64), track=-.015)
+        if part == 2: [text(d, (L, y), s, font(40, 'Medium'), fill=(255, 255, 255, 217), track=-.005) for y, s in ((644, 'VST3 and AU plug-ins'), (696, 'ArtFreq FX comes with ArtFreq Pro'))]
+        if part == 3: text(d, (L - 2, 796), 'anymeansaudio.com', font(64), track=-.015)
     return card(0) if part == 0 else layer(p)
 
 

@@ -25,6 +25,7 @@ Z = 1.35                                                               # how muc
 def UF(u): return Z * X(FXPLOT[0] + FXPLOT[2] * u)
 def VF(v): return Z * Y(FXPLOT[1] + FXPLOT[3] * (1 - v))
 def B(b): return b * BEAT
+FALL = (3.2, 3.0), (3.2, 3.0)                                                   # how far above and behind its place the picture starts
 SHEET = {'main': (.285, .715, .085, .975), 'fx': (.330, .670, .075, .930)}                # the part of the canvas the picture's sheet covers
 def brush(b): return clamp((b - 8 + .85) / 8, 0, 1.0)
 def head(b): return (b / 8) % 1
@@ -32,8 +33,8 @@ def on_line(u): return (U(u), V(float(melody(u))), .1)
 MID, FMID = (U(.5), V(.5), .2), (UF(.5), VF(.5), .3)
 _hook = Track((-2, (UF(.5), VF(.60), .55), -30, 19, 5.3, 36, 10), (40, (UF(.5), VF(.64), .48), -18, 26, 6.1, 36, 11), (84, (UF(.5), VF(.72), .35), -3, 35, 7.4, 36, 11), (118, (UF(.5), VF(.76), .30), 6, 39, 8.2, 36, 11))
 _main = Track((114, (U(.13), V(.665), .1), -19, 35, 5.5, 36, 10), (150, (U(.31), V(.68), .1), -18, 36, 5.4, 36, 10), (185, (U(.55), V(.71), .1), -16, 38, 5.5, 36, 10), (206, (U(.68), V(.70), .3), -20, 38, 5.6, 36, 11), (232, (U(.5), V(.66), .2), -12, 47, 8.8, 36, 12), (252, (U(.47), V(.66), .2), -10, 45, 8.0, 36, 11), (290, (U(.49), V(.66), .35), 6, 39, 6.7, 36, 11), (348, (U(.42), V(.64), .40), 26, 31, 6.2, 36, 11))
-_fx = Track((346, (0, 2.15, 0), 0, 90, 45, 85, 16), (371, (0, 2.15, 0), 0, 89.6, 44.6, 85, 16), (402, (UF(.42), VF(.90), .25), -9, 56, 12.5, 48, 13), (432, (UF(.50), VF(.84), .30), -13, 39, 8.6, 36, 12), (462, (UF(.5), VF(.80), .3), -4, 42, 8.6, 36, 12), (500, (UF(.45), VF(.78), .2), -10, 46, 7.3, 36, 11), (535, (UF(.46), VF(.84), .1), -2, 52, 6.8, 36, 10), (568, (UF(.42), VF(.84), .35), 5, 43, 8.0, 36, 12), (592, (UF(.42), VF(.80), .35), 4, 41, 7.4, 36, 12),
-            (632, (UF(.45), VF(.75), .40), 18, 34, 6.8, 36, 11), (690, (UF(.40), VF(.75), .45), 28, 26, 7.2, 36, 10), (735, (UF(.5), VF(.70), .42), 14, 32, 6.6, 36, 11), (775, (UF(.5), VF(.74), .3), 3, 58, 14, 48, 12), (806, (0, 2.1, 0), 0, 88, 42, 85, 16), (813, (0, 2.15, 0), 0, 90, 44.5, 85, 16), (820, (0, 2.15, 0), 0, 90, 45, 85, 16), (929, (0, 2.15, 0), 0, 90, 45, 85, 16))
+_fx = Track((346, (0, 2.15, 0), 0, 90, 45, 85, 16), (371, (0, 2.15, 0), 0, 89.6, 44.6, 85, 16), (402, (UF(.42), VF(.90), .25), -9, 56, 12.5, 48, 13), (432, (UF(.50), VF(.84), .30), -13, 39, 8.6, 36, 12), (462, (UF(.43), VF(.80), .25), 0, 43, 8.9, 36, 12), (500, (UF(.42), VF(.79), .2), 3, 46, 8.8, 36, 11), (535, (UF(.42), VF(.82), .15), 7, 49, 8.2, 36, 10), (568, (UF(.42), VF(.83), .25), 10, 44, 7.8, 36, 12), (592, (UF(.42), VF(.80), .32), 11, 41, 7.5, 36, 12),
+            (632, (UF(.45), VF(.75), .40), 18, 34, 6.8, 36, 11), (690, (UF(.40), VF(.75), .45), 28, 26, 7.2, 36, 10), (735, (UF(.5), VF(.70), .42), 14, 32, 6.6, 36, 11), (775, (UF(.5), VF(.74), .3), 3, 58, 14, 48, 12), (806, (0, 2.5, 0), 0, 88, 42, 85, 16), (813, (0, 2.62, 0), 0, 90, 44.5, 85, 16), (820, (0, 2.62, 0), 0, 90, 45, 85, 16), (929, (0, 2.62, 0), 0, 90, 45, 85, 16))
 TRACKS = {HOOK: _hook, LINE: _main, FACE: _main, SONG: _fx, CARVE: _fx, DRAW: _fx, RISE: _fx, CARD: _fx}
 
 
@@ -46,6 +47,7 @@ class Carve(Film):
         for g in ('screen', 'picture'): w.groups[g].location.z = .05                       # nearer to the frame's edge, or it hides the numbers along the bottom
         s.rm = Ridges(n, m, w.groups['picture'], w.coll, radius=.0062); s.rf = Ridges(n, m, s.fx.groups['relief'], s.fx.coll, radius=.0043, rect=FXPLOT)
         for r in (s.rm, s.rf): q = next(n for n in r.skin_mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs; q['Roughness'].default_value = .6; q['Specular IOR Level'].default_value = .2          # or the playhead's light glints on the steep black sides
+        s.rm.ob.visible_glossy = False; st = s.fx.b.copy(); s.fx.strip.data.materials[0] = st; s.strip_glow = st.node_tree.nodes['glow'].outputs[0]
         s.tube = Ridges(40, 700, w.groups['picture'], w.coll, z=-.074, radius=.012, skin=False)
         s.scan_m, s.scan_f = s.scan(n, w.groups['picture'], w.coll), s.scan(n, s.fx.groups['relief'], s.fx.coll)
         ring = lathe('ring', [(.066, 0), (.0685, .003), (.071, 0), (.0685, -.003), (.066, 0)], [emission('ring', (1, 1, 1), 2.6)], steps=96, coll=w.coll); ring.parent = w.groups['picture']; s.ring = ring
@@ -102,9 +104,9 @@ class Carve(Film):
     def amp(s, t):
         b = t / BEAT; a = .74 * (1 + .05 * kick(t) * (b < 8 or 32 <= b < 54)); return a * (1 - ease((b - 52.2) / 2.2)) * (ease((b - 26.3) / 2.2) if 20 <= b < 32 else 1)
 
-    def picture_z(s, b, land, top):
-        """Where the falling picture is: it hangs, falls, and lands on the beat."""
-        return top + 2.6 * (1 - into((b - land + 1.5) / 1.5, 2.2)) if b < land else top
+    def picture_at(s, ob, b, land, top, up, back):
+        """Where the falling picture is: it comes in over the top of the frame and lands on the beat."""
+        q = 1 - into((b - land + 1.6) / 1.6, 1.7) if b < land else 0; ob.location.y = back * q; ob.location.z = top + up * q
 
     # ---- what moves within a frame ----
     def move(s, f, t, at):
@@ -121,7 +123,7 @@ class Carve(Film):
         down = lambda t0: -.05 * (out((t - t0) / 3, 2) if t < t0 + 3 else 1 - out((t - t0 - 3) / 8, 3)); s.fx.modes['draw'].location.z = down(B(39.86)) if b >= 39.86 else 0; key(s.fx.modes['draw'], 'location')
         u = head(b); s.scan_m.location.x = U(u); s.scan_f.location.x = s.rf.x[0] + (s.rf.x[-1] - s.rf.x[0]) * u; key(s.scan_m, 'location'); key(s.scan_f, 'location')
         x = brush(b); s.ring.location = (U(x), V(float(melody(x))), .012); key(s.ring, 'location')
-        s.photo_m[0].location.z = s.picture_z(b, 16, -.06); s.photo_f[0].location.z = s.picture_z(b, 32, .78); key(s.photo_m[0], 'location'); key(s.photo_f[0], 'location')
+        s.picture_at(s.photo_m[0], b, 16, -.06, *FALL[0]); s.picture_at(s.photo_f[0], b, 32, .78, *FALL[1]); key(s.photo_m[0], 'location'); key(s.photo_f[0], 'location')
 
     # ---- what is set once per frame ----
     def set(s, f):
@@ -142,12 +144,13 @@ class Carve(Film):
         q = s.fx.nodes['b']; q['fade'].default_value = float(b >= 55.3); q['power'].default_value = 1.35 + 1.6 * math.exp(-(b - 56) * 2.2) * (b >= 56) if b >= 55.3 else 1.6; 
         for n, on, e, g in (('a', float(i == SONG and b < 26.9), (40 + 652 * p) / 700, mix(0, .42, ease((b - 25.6) / 1.3)) if b > 25.6 else -1), ('b', flat * (b < 55.3), 2., -1)): o, v_ = s.veil[n]; v_['gone'].default_value = g; o.hide_render = on <= 0; v_['fade'].default_value = on; v_['edge'].default_value = e; v_['lit'].default_value = 1.35; s.fx.nodes['a']['power'].default_value = 1.6
         for n in 'ab': s.fx.pane[n].hide_render = True
-        up = (1.0 if b >= 32 else .75 * ease((b - 30.4) / .5)); o, power, edge = s.photo_f; o.hide_render = not 30.4 <= b < 38.2; power.default_value = 1.15 * up * (1 + 2.5 * math.exp(-max(b - 32, 0) * 3) * (b >= 32)); edge.default_value = p if b >= 32 else -1
+        up = 1.0 if b >= 32 else .75; o, power, edge = s.photo_f; o.hide_render = not 30.4 <= b < 38.2; power.default_value = 1.15 * up * (1 + 2.5 * math.exp(-max(b - 32, 0) * 3) * (b >= 32)); edge.default_value = p if b >= 32 else -1
         for m in (s.fx.a, s.fx.b): m.node_tree.nodes['glow'].outputs[0].default_value = 2.2 if i == CARD else 1.5
+        s.strip_glow.default_value = mix(.35, 1.5 if i != CARD else 2.2, ease((b - 52.6) / 1.4))          # the hills stand in front of these labels: dim until they lie down
 
     def set_main(s, i, t, b, k, u):
         w = s.w; w.state('f-line' if b < 15.98 else 'f-face'); x, p = brush(b), head(b); m = s.main; m['second'].image = img('screen-f-grid.png'); m['fade'].default_value = 0; m['soft'].default_value = 60.
-        s.ring.hide_render = b >= 15.2; s.scan_m.hide_render = False; o, power, edge = s.photo_m; o.hide_render = not 14.5 <= b < 18.2; power.default_value = 1.3 * ease((b - 14.5) / .5); x0, x1 = SHEET['main'][:2]; edge.default_value = x0 + (x1 - x0 + .02) * ease((b - 17) / 1.2) if b >= 17 else -1
+        s.ring.hide_render = b >= 15.2; s.scan_m.hide_render = False; o, power, edge = s.photo_m; o.hide_render = not 14.4 <= b < 18.2; power.default_value = 1.3; x0, x1 = SHEET['main'][:2]; edge.default_value = x0 + (x1 - x0 + .02) * ease((b - 17) / 1.2) if b >= 17 else -1
         def su(q): return (44 + 764 * q) / 824                              # canvas 0..1 -> the screen's picture
         if i == LINE:                                                         # the paint shows up to the brush: grid everywhere, then what is painted
             m['first'].image = m['second'].image = img('screen-f-grid.png'); m['edge'].default_value = -1; m['power'].default_value = 2.0; s.rm.ob.hide_render = s.rm.skin.hide_render = True; s.tube.ob.hide_render = False; s.tube_line(b, x, p, k); s.scan_set(s.scan_m, s.rm, 0 * s.rm.y, 0, .008)
@@ -163,7 +166,7 @@ class Carve(Film):
         loud = np.interp(q, s.uu, s.p['line']) / s.p['line'].max(); near = np.exp(-((q - p) / .012) ** 2); trail = np.where(q < p, np.exp(-(p - q) / .16), 0); half = r.n // 2
         for j in range(5):                                                    # the sines that run through the paint, ringing against each other
             c = (j - 2) / 2; P[j, :, 0] = U(0) + 7.64 * q; P[j, :, 1] = V(melody(q)) + .021 * c * (1 - .3 * up) + .010 * np.sin(q * 190 + j * 1.9 - b * 5) * trail; P[j, :, 2] = r.z + .46 * up * loud * (1 + .25 * trail) + .014 * np.sin(q * 240 + j * 2.3 - b * 6) * trail
-            R[j] = (.0125 if j == 2 else .0075) * (1 + .5 * near) * thin; G[j] = spectrum(np.array(.86 - .10 * abs(c))) * (mix(.9, 1.7, up) + 2.6 * near + 1.1 * trail)[:, None]
+            R[j] = (.0125 if j == 2 else .0075) * (1 + .5 * near) * thin; G[j] = (1 - ease((b - 15.1) / .75)) * spectrum(np.array(.86 - .10 * abs(c))) * (mix(.9, 1.7, up) + 2.6 * near + 1.1 * trail)[:, None]
         for j in range(5, r.n):                                               # and the light that falls from it to the canvas
             d = (j - 4) / (r.n - 4); P[j] = P[2]; P[j, :, 2] = r.z + (P[2, :, 2] - r.z) * (1 - d); R[j] = .0042 * up; G[j] = spectrum(np.array(.70 - .42 * d)) * ((.95 * (1 - d) ** 1.3) * up * (1 + 1.2 * trail))[:, None]
         for a, v, ty in (('position', P, 'vector'), ('radius', R, 'value'), ('glow', G, 'vector'), ('velocity', 0 * P, 'vector')): r.cu.attributes[a].data.foreach_set(ty, v.astype(np.float32).ravel())
