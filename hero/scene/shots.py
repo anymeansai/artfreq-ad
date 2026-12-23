@@ -48,20 +48,20 @@ class Track:
         return Matrix(np.stack([right, up, away], 1).tolist()).to_quaternion(), pos, lens, fstop, focus
 
 
-KNOB = (X(62), Y(661.5), .08); BRUSH = (X(72), Y(74), .03); ADD = (X(940), Y(74), .05); ROW = (X(975), Y(210), 0); PLAYKEY = (X(892), Y(662), 0)
+KNOB = (X(62), Y(661.5), .08); BRUSH = (X(72), Y(74), .03); ADD = (X(940), Y(74), .05); ROW = (X(975), Y(210), 0); PLAYKEY = (X(892), Y(662), 0); NAME = (X(905), Y(211), 0)
 S = .1                                                                        # f-stops: the window is modelled 37 times life size
 TRACKS = {
-    LINE1: Track((-2, (U(.215), V(LINE) + .02, -.05), 82, 11.5, 1.02, 32, 11, (U(.10), V(LINE), -.06), 6), (22, (U(.150), V(LINE) + .015, -.05), 87, 10.5, .98, 32, 11, (U(.06), V(LINE), -.06), 2), (44, (U(.085), V(LINE), -.05), 94, 13, .95, 32, 11, (U(.0), V(LINE), -.06), -4)),
-    DENSITY: Track((42, (KNOB[0] + .06, KNOB[1] + .30, .05), 20, 55, 3.4, 45, 8, KNOB), (54, (KNOB[0] + .05, KNOB[1] + .42, .05), 12, 49, 3.2, 45, 8, KNOB), (88, (KNOB[0] + .05, KNOB[1] + .66, .05), -5, 40, 3.05, 45, 8, KNOB), (102, (KNOB[0] + .10, KNOB[1] + 1.0, .05), -11, 41, 3.2, 45, 8, KNOB)),
+    LINE1: Track((-2, (U(.215), V(LINE) + .02, -.05), 80, 12.5, 1.08, 30, 26, (U(.13), V(LINE), -.06), 7), (22, (U(.150), V(LINE) + .015, -.05), 87, 11, 1.0, 30, 26, (U(.08), V(LINE), -.06), 2), (44, (U(.085), V(LINE), -.05), 95, 13, .95, 30, 26, (U(.02), V(LINE), -.06), -5)),
+    DENSITY: Track((42, (KNOB[0] + .10, KNOB[1] + .12, .05), 26, 57, 2.7, 45, 8, KNOB), (54, (KNOB[0] + .05, KNOB[1] + .16, .05), 15, 50, 2.35, 45, 8, KNOB), (88, (KNOB[0] + .09, KNOB[1] + .34, .05), -5, 43, 2.45, 45, 8, KNOB), (102, (KNOB[0] + .15, KNOB[1] + .55, .05), -9, 41, 2.7, 45, 8, KNOB)),
     KEY: Track((101, (BRUSH[0] + .30, BRUSH[1] - .05, 0), 30, 38, 1.75, 60, 6, BRUSH), (109, (BRUSH[0] + .10, BRUSH[1] - .02, 0), 18, 42, 1.55, 60, 6, BRUSH), (113, (BRUSH[0] + .08, BRUSH[1] - .06, 0), 15, 42, 1.52, 60, 6, BRUSH), (117, (BRUSH[0] + .3, BRUSH[1] - 1.3, 0), 6, 44, 1.6, 60, 6)),
     BRUSHING: Track((115, (U(.11), V(LINE) + .5, 0), -26, 46, 1.55, 50, 6), (119, (U(.145), V(LINE) + .06, -.03), -30, 42, 1.32, 50, 6), (128, (U(.225), V(LINE) + .03, -.03), -40, 37, 1.22, 50, 6), (131, (U(.25), V(LINE) + .03, -.03), -43, 36, 1.22, 50, 6)),
-    IMAGE: Track((130, (ADD[0] - .9, ADD[1], 0), -34, 40, 2.6, 60, 6, ADD), (135, (ADD[0] - .08, ADD[1] - .02, 0), -26, 44, 2.35, 60, 6, ADD), (145, (ADD[0] + .03, ADD[1] - .03, 0), -18, 46, 2.25, 60, 6, ADD)),
-    LAYERS: Track((144, (ROW[0] - .1, ROW[1] + .8, 0), -46, 44, 5.0, 45, 6, ROW), (149, (ROW[0], ROW[1] + .02, 0), -38, 46, 4.7, 45, 6, ROW), (157, (ROW[0] + .02, ROW[1] - .02, 0), -31, 48, 4.6, 45, 6, ROW), (160, (ROW[0], ROW[1] - .1, .1), -28, 48, 5.0, 45, 6, ROW)),
+    IMAGE: Track((130, (ADD[0] - .7, ADD[1] - .02, 0), -34, 40, 2.9, 60, 6, ADD), (135, (ADD[0] - .10, ADD[1] - .03, 0), -26, 44, 2.65, 60, 6, ADD), (145, (ADD[0] - .02, ADD[1] - .05, 0), -17, 46, 2.5, 60, 6, ADD)),
+    LAYERS: Track((144, (NAME[0] + .85, NAME[1] + .10, 0), -30, 44, 2.7, 45, 6, NAME), (149, (NAME[0] + .22, NAME[1] - .02, 0), -23, 46, 2.35, 45, 6, NAME), (156, (NAME[0] + .14, NAME[1] - .04, 0), -17, 46, 2.2, 45, 6, NAME), (160, (NAME[0] + .20, NAME[1] - .10, .1), -14, 46, 2.7, 45, 6, NAME)),
     EXPLODE: Track((158, (3.2, .8, .3), -24, 46, 7.0, 45, 8, (3, .7, 1)), (173, (.1, .2, .1), -36, 27, 37.0, 50, 8, (0, 0, 0)), (186, (.1, .2, .2), -45, 25, 35.4, 50, 8, (0, 0, 0)), (189, (.5, .1, .8), -46, 25, 33.0, 50, 8, (0, 0, 0))),
-    PLAY: Track((188, (PLAYKEY[0] - .8, PLAYKEY[1] + .6, 3.30), -26, 40, 7.0, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 4.00)), (194, (PLAYKEY[0] - .02, PLAYKEY[1] - .30, 3.65), -17, 44, 3.6, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 4.00)), (203, (PLAYKEY[0], PLAYKEY[1] - .36, 3.65), -12, 47, 3.2, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 4.00))),
+    PLAY: Track((188, (PLAYKEY[0] - .9, PLAYKEY[1] + 1.2, 3.4), -30, 36, 8.0, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .1, 4.0)), (194, (PLAYKEY[0] - .10, PLAYKEY[1] + .22, 3.75), -20, 40, 4.0, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .1, 4.0)), (203, (PLAYKEY[0] - .04, PLAYKEY[1] + .12, 3.75), -14, 43, 3.5, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .1, 4.0))),
     GAP: Track((203, (U(.42), V(.45), .55), 0, 1.5, 11, 40, 8), (218, (U(.42), V(.45), .55), 0, 2.0, 10.6, 40, 8)),
-    DRAW: Track((217.5, (U(.42), V(.45), .55), 0, 2.0, 10.4, 40, 11), (221, (U(.40), V(.46), .5), -6, 16, 9.4, 38, 11), (231, (U(.38), V(.52), .3), -18, 58, 7.6, 36, 11), (247, (U(.39), V(.52), .3), -20, 63, 6.9, 36, 11), (268, (U(.55), V(.52), .3), -10, 61, 6.9, 36, 11), (276, (U(.61), V(.525), .3), -5, 60, 7.0, 36, 11),
-                (288, (U(.64), V(.55), .3), 4, 57, 7.4, 36, 11), (312, (U(.65), V(.54), .3), 14, 56, 6.9, 36, 11), (334, (U(.65), V(.54), .3), 21, 57, 6.7, 36, 11), (340, (U(.62), V(.55), .3), 20, 59, 7.8, 38, 12), (352, (.2, 1.4, .1), 9, 74, 29, 62, 14), (363, (0, 2.84, 0), 0, 90, 52.6, 85, 16), (450, (0, 2.84, 0), 0, 90, 51.2, 85, 16)),
+    DRAW: Track((217.5, (U(.42), V(.45), .55), 0, 2.0, 10.4, 40, 11), (221, (U(.40), V(.46), .5), -6, 16, 9.4, 38, 11), (231, (U(.38), V(.52), .3), -26, 55, 7.5, 36, 11), (247, (U(.39), V(.52), .3), -28, 60, 6.8, 36, 11), (268, (U(.55), V(.52), .3), -16, 60, 6.8, 36, 11), (276, (U(.61), V(.525), .3), -9, 59, 6.9, 36, 11),
+                (288, (U(.64), V(.55), .3), 4, 56, 7.4, 36, 11), (312, (U(.65), V(.54), .3), 20, 53, 6.9, 36, 11), (334, (U(.65), V(.575), .3), 30, 53, 6.7, 36, 11), (340, (U(.62), V(.55), .3), 28, 56, 7.7, 38, 12), (352, (.2, 1.4, .1), 9, 74, 29, 62, 14), (363, (0, 2.84, 0), 0, 90, 52.6, 85, 16), (450, (0, 2.84, 0), 0, 90, 51.2, 85, 16)),
 }
 for i in (OPENS, SNAP, CARD): TRACKS[i] = TRACKS[DRAW]                            # from the drop to the end the camera never cuts
 
@@ -151,6 +151,7 @@ class Film:
         z = (0., 0., 0.); r = (0., 0., 0.)
         if i in (EXPLODE, PLAY):
             x, y, d, n = APART[g]; e = out((t - C[EXPLODE] - n * 1.4) / 15, 4) * (1 + .10 * clamp((t - 175) / 30)); z = (x * e, y * e, d * e)
+            if i == PLAY and g == 'inspector': z = (9, 3, -6)                     # out of the way of the words
         elif i in (DRAW, OPENS, SNAP) and g in ROUND:
             x, y, d, n = ROUND[g]; q = t - fr(15) - n * .7                      # the drop throws the layers off; they hang there, and slam back at the end
             e = out(q / 9, 3) * (1 + .10 * clamp(q / 40)) if q > 0 else 0
@@ -213,16 +214,16 @@ class Film:
         w.dens_mat.node_tree.nodes['picture'].image = img(f'density/{step:03d}.png'); lines = round(16 * 64 ** (step / 48))
         # the drawing
         if i == LINE1:                                                         # plucked on every beat, and it settles
-            q = t % BEAT + .5; s.bundle_set(16, .42, 6.5, side=(.075 if t < BEAT else .05) * math.exp(-q / 6), wave=.012 * math.exp(-q / 6), waves=75, phase=q * 1.75)
+            q = t % BEAT + .5; s.bundle_set(16, .42, 4.6, side=(.075 if t < BEAT else .05) * math.exp(-q / 6), wave=.012 * math.exp(-q / 6), waves=75, phase=q * 1.75)
         elif i == DENSITY: s.bundle_set(lines, TIP, 2.6)
         elif i in (KEY, BRUSHING): s.bundle_set(256, s.brush(t) if i == BRUSHING else .125, 2.2, tip=2.0 if i == BRUSHING else 0)
         elif i in (IMAGE, LAYERS, EXPLODE, PLAY): s.bundle_set(256, TIP, 2.4)
-        elif i == GAP: s.bundle_set(16, 1.0, 3.0, z=.55, wave=.42 * math.exp(-(t - C[GAP]) / 4.6), waves=62.8, phase=(t - C[GAP]) * 1.9, fat=1.5)
+        elif i == GAP: s.bundle_set(16, 1.0, 3.0, z=.55, wave=.95 * math.exp(-(t - C[GAP]) / 4.4), waves=44, phase=(t - C[GAP]) * 1.9, fat=2.3)
         elif hero:
             h = s.heights(f); a = s.amp(t); v = (s.heights(min(f + 1, C[CARD])) * s.amp(t + 1) - s.heights(f - 1) * s.amp(t - 1)) / 2 * 30
             u = (np.arange(s.ridges.m) + .5) / s.ridges.m; ph = ((b - 15) / 8) % 1; near = np.exp(-((u - ph) / .011) ** 2); trail = np.where(u < ph, np.exp(-(ph - u) / .045), 0)   # the sound playing now
             flare = 1 + 1.1 * near + .55 * trail; h2 = h + .045 * (near + .4 * trail) * (h > .1)
-            s.ridges.set(h2, amp=a, power=1.45 + .35 * kick(t), vel=v / max(a, 1e-3), taper=.035, glow=np.broadcast_to(flare, h.shape), light=(-.55 + .5 * math.sin((t - 218) / 60), .30, .78))
+            s.ridges.set(h2, amp=a, power=1.45 + .35 * kick(t) + 3.0 * math.exp(-(t - C[DRAW]) / 4.5), vel=v / max(a, 1e-3), taper=.035, glow=np.broadcast_to(flare, h.shape), light=(-.55 + .5 * math.sin((t - 218) / 60), .30, .78))
         s.lamps(i, t)
 
     def rake(s, name, i, t, a, b, power, el=0, dist=8., size=(1.4, 6), color=(1, 1, 1), to=None):
@@ -235,25 +236,27 @@ class Film:
         L = s.light; k = kick(t); cold = (.82, .88, 1)
         for n in s.lights: L(n)
         s.glow((0, 1, -.1), 0)
-        if i == LINE1: s.rake('sheen', i, t, -26, 34, 34, dist=6, size=(1.6, 5), el=2); s.rake('key', i, t, -10, 10, 220, dist=6, size=(5, 1), el=25); s.glow((-1, .1, .10), .05, (.30, .16, .5), 9)
-        elif i == DENSITY: s.rake('key', i, t, -34, 22, 330); s.rake('rim', i, t, 60, 70, 190, el=-15, color=cold); L('top', (-5, -6.4, 4), (-4.9, -3, 0), (3, .8), 45); s.rake('sheen', i, t, 18, 34, 18, size=(2.4, 6)); s.glow((-.2, 1, .05), .05, (.42, .16, .30), 9)
-        elif i == KEY: s.rake('key', i, t, -40, 25, 330); s.rake('rim', i, t, -80, -70, 170, el=-15, color=cold); s.rake('sheen', i, t, -30, 30, 12)
+        if i == LINE1: s.rake('sheen', i, t, -30, 30, 15, dist=6, size=(.8, 7), el=2, color=(.62, .76, 1)); s.rake('key', i, t, -10, 10, 220, dist=6, size=(5, 1), el=25); s.glow((-1, .1, .10), .05, (.30, .16, .5), 9)
+        elif i == DENSITY: s.rake('key', i, t, -34, 22, 520); s.rake('rim', i, t, 60, 70, 190, el=-15, color=cold); L('top', (-5, -6.4, 4), (-4.9, -3, 0), (3, .8), 45); s.rake('sheen', i, t, 18, 34, 18, size=(2.4, 6)); s.glow((-.2, 1, .05), .05, (.42, .16, .30), 9)
+        elif i == KEY: s.rake('key', i, t, -22, 26, 400); s.rake('rim', i, t, -80, -70, 170, el=-15, color=cold); s.rake('sheen', i, t, -30, 30, 12)
         elif i == BRUSHING: s.rake('key', i, t, 30, -20, 300); s.rake('rim', i, t, -75, -65, 120, el=-10, color=cold); s.rake('sheen', i, t, 34, -4, 22, size=(1.6, 6)); s.glow((.6, 1, 0), .03)
-        elif i == IMAGE: s.rake('key', i, t, 40, -22, 330); s.rake('rim', i, t, 75, 65, 190, el=-15, color=cold); s.rake('sheen', i, t, -30, 30, 12)
-        elif i == LAYERS:
-            q = out((t - 152) / 5, 2) if t >= 152 else 0; s.rake('key', i, t, 36, -16, 420, size=(1.6, 7)); s.rake('rim', i, t, 70, 60, 170, el=-15, color=cold); L('fill', (-1.5, 1.4, 1.6), (4.2, 1.4, 0), (5, 1.8), 1000 * q, (1, .40, .13)); s.rake('sheen', i, t, -30, 30, 12)
+        elif i == IMAGE:                                                       # pressed, and something bright lands on the canvas
+            q = out((t - 137.5) / 5, 2) * (1 - .35 * clamp((t - 141) / 4)); s.rake('key', i, t, 30, -22, 380); s.rake('rim', i, t, 75, 65, 190, el=-15, color=cold); s.rake('fill', i, t, -44, -14, 900 * q + .01, el=-6, size=(4, 5), color=(1, .29, .055)); s.rake('sheen', i, t, -30, 30, 12)
+        elif i == LAYERS:                                                      # its layer is switched on
+            q = out((t - 151.5) / 3, 2); s.rake('key', i, t, 30, -12, 380 * (1 - .4 * q), size=(1.6, 7)); s.rake('rim', i, t, 70, 60, 170, el=-15, color=cold); s.rake('fill', i, t, -26, 6, 1300 * q + .01, el=-4, size=(4.5, 6), color=(1, .29, .055)); s.rake('sheen', i, t, -30, 30, 12)
         elif i in (EXPLODE, PLAY):
             big = i == EXPLODE
             if big: s.rake('key', i, t, -22, 14, 15000, dist=30, size=(9, 26), to=(0, 0, -1)); s.rake('sheen', i, t, -10, 12, 700, dist=30, size=(8, 24), to=(0, 0, -1)); L('rim', (10, -13, 5), (0, 0, -2), (3, 16), 5200, cold); L('top', (-14, -6, 2), (0, 0, -2), (3, 16), 5200); L('fill', (0, 0, -5.6), (0, 0, 5), (8.5, 5.0), 900, (1, .40, .13))
-            else: s.rake('key', i, t, -30, 18, 420, dist=8, size=(2.2, 12)); L('rim', (-4, -10, 3.9), (0, 0, 2), (12, 2.0), 1100, cold); L('top', (-10, 3, 3.4), (0, 0, 2), (2.0, 11), 1300); L('fill', (0, 0, -.6), (0, 0, 9), (7.4, 4.4), 420, (1, .42, .14)); s.rake('sheen', i, t, -16, 16, 90, dist=12, size=(4.5, 9))
+            else: s.rake('key', i, t, -30, 18, 900, dist=8, size=(2.2, 12)); L('rim', (-4, -10, 3.9), (0, 0, 2), (12, 2.0), 1100, cold); L('top', (-10, 3, 3.4), (0, 0, 2), (2.0, 11), 1300); L('fill', (0, 0, -.6), (0, 0, 9), (7.4, 4.4), 420, (1, .42, .14)); s.rake('sheen', i, t, -16, 16, 90, dist=12, size=(4.5, 9))
             s.glow((.6, 1, -.30) if big else (.45, 1, -.55), .16 if big else .07, (.40, .17, .34), 10 if big else 6)
         elif i == GAP: s.glow((0, 1, .02), .010, (.5, .2, .2), 30, base=.0012)
-        elif i in (DRAW, OPENS, SNAP):
+        elif i in (DRAW, OPENS) or t < 349:
             u = out((t - 218) / 10, 2); e = ease((t - C[SNAP] - 6) / 20) if i == SNAP else 0; j = DRAW
-            L('key', (-8.5, 6, 4.5), (-.5, 0, .4), (1.4, 10), 620 * u); L('rim', (8.5, 5, 3), (-.5, 0, .4), (1.4, 10), 520 * u, cold); L('top', (0, 7.5, 5), (0, .5, 0), (9, 1.2), 300 * u + 300 * e); L('fill', (U(.5), -.3, 2.2), (U(.5), 0, 0), (3.4, 3.6), (70 + 30 * k) * u * (1 - e), (1, .40, .14)); L('sheen', (2 - 5 * clamp((t - 270) / 60), 9, 7), (0, 0, 0), (1.8, 8), 26 * u)
-            s.glow((-.25, 1, -.30), (.13 + .05 * k) * u * (1 - e), (.46, .15, .30), 16)
+            u *= 1 + 2.2 * math.exp(-(t - C[DRAW]) / 6); L('key', (-8.5, 6, 4.5), (-.5, 0, .4), (1.4, 10), 620 * u); L('rim', (8.5, 5, 3), (-.5, 0, .4), (1.4, 10), 520 * u, cold); L('top', (0, 7.5, 5), (0, .5, 0), (9, 1.2), 300 * u + 300 * e); L('fill', (U(.5), -.3, 2.2), (U(.5), 0, 0), (3.4, 3.6), (70 + 30 * k) * u * (1 - e), (1, .40, .14)); L('sheen', (2 - 5 * clamp((t - 270) / 60), 9, 7), (0, 0, 0), (1.8, 8), 26 * u)
+            s.glow((-.25, 1, -.30), (.13 + .05 * k) * u * (1 - e), (.46, .15, .30), 16 - 9 * math.exp(-(t - C[DRAW]) / 8))
         else:
-            a = ease((t - 384) / 60); L('key', (-9 + 18 * a, 5, 7), (-3 + 6 * a, 0, 0), (1.8, 10), 1100); L('rim', (9, 5, 5), (0, 0, 0), (1.5, 9), 700, cold); L('top', (0, 7, 9), (0, 0, 0), (10, 2.5), 1300); L('sheen', (-7 + 14 * a, 3, 24), (0, 0, 0), (2.5, 14), 30); s.glow((0, .02, -1), .05, (.40, .17, .30), 60)
+            a = ease((t - 384) / 60); g = 1.7 * ease((t - 346) / 12) * (1 - .41 * ease((t - C[CARD]) / 14));   # full studio light for the slam
+            L('key', (-9 + 18 * a, 5, 7), (-3 + 6 * a, 0, 0), (1.8, 10), 1100 * g); L('rim', (9, 5, 5), (0, 0, 0), (1.5, 9), 700 * g, cold); L('top', (0, 7, 9), (0, 0, 0), (10, 2.5), 1300 * g); L('sheen', (-7 + 14 * a, 3, 24), (0, 0, 0), (2.5, 14), 30 * g); s.glow((0, .02, -1), .05 * min(g, 1), (.40, .17, .30), 60)
 
     def frame(s, f):
         for o in [s.cam, s.cam.data, s.ring, s.head, s.w.knobs['density'].cap, *[k.root for k in s.w.knobs.values()], *s.w.groups.values(), *s.w.keys.values()]: o.animation_data_clear()

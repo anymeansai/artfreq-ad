@@ -18,7 +18,7 @@ L, T = 80, 290                                                      # where ever
 WORDS = [                                                           # first frame, last frame, rows, size, leading
     (0, 41, ('This line', 'is a sound.'), 116, 122),
     (164, 200, ('Put words and pictures', 'in your spectrogram.'), 80, 90),
-    (278, 332, ('This hand', 'is a sound.'), 116, 122),
+    (278, 330, ('This hand', 'is a sound.'), 116, 122),
 ]
 CARD = 368                                                          # the end card comes up behind the slam
 
