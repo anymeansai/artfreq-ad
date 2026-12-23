@@ -9,6 +9,7 @@
 //   --takes e-play     every <takes>/e-pic/*.png played once by the instrument, one WAV each
 //   --takes e-states   the drawing of the ad (a painted line and e-pic/hand.png) at every step of the
 //                      Density knob, while the brush paints, with hand.png hidden and shown, and done
+//   --takes e-emblem   ArtFreq's emblem, large, on nothing
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -298,4 +299,11 @@ void filmHeroStates (const juce::File& outputDir)
         take.canvas->mouseUp (mouseEventAt (*take.canvas, at (0.25f), start, {}, true));
         take.advance (1);
     }
+}
+
+void filmHeroEmblem (const juce::File& outputDir)
+{
+    juce::Image image (juce::Image::ARGB, 1200, 1140, true);
+    { juce::Graphics g (image); artfreq::ui::drawEmblem (g, image.getBounds().toFloat().reduced (20.0f)); }
+    savePng (image, outputDir.getChildFile ("e-emblem.png"));
 }

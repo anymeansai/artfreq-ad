@@ -1,0 +1,96 @@
+"""Rendered frames -> graded frames with the words -> video.
+
+    python3 comp.py <exr dir> <out.mp4> [--audio mix.wav] [--size 1080] [--frames 0-449] [--crf 14]
+    python3 comp.py <exr dir> <out dir> --stills 0,250,400
+
+The words are flat, white and still: cut on, gone in four frames. Positions are for 1080x1920 and
+keep clear of the bars, buttons and captions that Reels, TikTok and Shorts lay over a video."""
+import argparse, os, subprocess, sys
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from look import read_exr, grade
+
+HERE = os.path.dirname(os.path.abspath(__file__)); A = HERE + '/../assets'
+def font(size, face='SemiBold'): return ImageFont.truetype(f'{A}/fonts/SpaceGrotesk-{face}.ttf', size)
+
+L, T = 80, 290                                                      # where every line of copy starts
+WORDS = [                                                           # first frame, last frame, rows, size, leading
+    (0, 41, ('This line', 'is a sound.'), 116, 122),
+    (164, 200, ('Put words and pictures', 'in your spectrogram.'), 80, 90),
+    (278, 332, ('This hand', 'is a sound.'), 116, 122),
+]
+CARD = 368                                                          # the end card comes up behind the slam
+
+
+def text(d, xy, s, f, fill=(255, 255, 255, 255), track=0.):
+    """One row with its cap height sitting on the grid; track is letterspacing in em."""
+    x, y = xy
+    for i, c in enumerate(s):
+        d.text((x, y), c, font=f, fill=fill, anchor='ls'); x += f.getlength(s[i:i + 2]) - f.getlength(s[i + 1:i + 2]) + track * f.size if i + 1 < len(s) else 0
+    return x + f.getlength(s[-1])
+
+
+def layer(paint):
+    im = Image.new('RGBA', (1080, 1920)); paint(ImageDraw.Draw(im), im); a = np.asarray(im, np.float32) / 255; a[..., :3] *= a[..., 3:]; return a
+
+
+def words(rows, size, lead):
+    def p(d, im):
+        for i, r in enumerate(rows): text(d, (L - size * .04, T + size * .74 + i * lead), r, font(size), track=-.022)
+    return layer(p)
+
+
+def card(part):
+    def p(d, im):
+        if part == 0:
+            e = Image.open(f'{A}/img/artfreq-emblem.png').convert('RGBA'); h = 150; e = e.resize((round(e.width * h / e.height), h), Image.LANCZOS); im.alpha_composite(e, (L - 4, 300))
+            text(d, (L + 184, 300 + 118), 'ArtFreq', font(126), track=-.03)
+        if part == 1: text(d, (L - 3, 578), 'Draw in sound.', font(92), track=-.022)
+        if part == 2: text(d, (L, 676), 'anymeansaudio.com', font(54, 'Medium'), track=-.01)
+        if part == 3: text(d, (L, 740), 'Instrument plug-in. VST3 and AU.', font(36, 'Medium'), fill=(168, 170, 184, 255))
+    return layer(p)
+
+
+class Titles:
+    def __init__(s): s.w = [(a, b, words(*r)) for a, b, *r in WORDS]; s.c = [card(i) for i in range(4)]
+
+    def over(s, rgb, f):
+        """rgb 0..1, finished picture. Text is laid on last, so nothing in the grade touches it."""
+        h, w = rgb.shape[:2]
+        def put(a, k, dy=0.):
+            nonlocal rgb
+            if k <= 0: return
+            if dy: a = cv2.warpAffine(a, np.float32([[1, 0, 0], [0, 1, dy]]), (1080, 1920), flags=cv2.INTER_LINEAR)
+            if w != 1080: a = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+            rgb = rgb * (1 - a[..., 3:] * k) + a[..., :3] * k
+        for a, b, im in s.w:
+            if a <= f <= b: put(im, min(1, (f - a + 1) / 3 if a else 1, (b - f + 1) / 4))
+        for i, im in enumerate(s.c):
+            q = (f - CARD - i * 4) / 9
+            if q > 0: e = 1 - (1 - min(q, 1)) ** 3; put(im, e, (1 - e) * 26)
+        return rgb
+
+
+def finish(path, f, titles, size):
+    a = grade(read_exr(path), f); h = size * 16 // 9
+    if a.shape[1] != size: a = np.clip(cv2.resize(a, (size, h), interpolation=cv2.INTER_LANCZOS4 if a.shape[1] < size else cv2.INTER_AREA), 0, 1)
+    return (np.clip(titles.over(a, f), 0, 1) * 255 + .5).astype(np.uint8)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--crf', default='14'); a = p.parse_args(); t = Titles()
+    if a.stills:
+        os.makedirs(a.out, exist_ok=True)
+        for f in map(int, a.stills.split(',')): Image.fromarray(finish(f'{a.src}/{f:04d}.exr', f, t, a.size)).save(f'{a.out}/{f:04d}.png')
+        sys.exit()
+    from concurrent.futures import ThreadPoolExecutor
+    lo, hi = map(int, a.frames.split('-')); h = a.size * 16 // 9
+    c = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{a.size}x{h}', '-r', '30', '-i', '-']
+    if a.audio: c += ['-ss', str(lo / 30), '-i', a.audio, '-c:a', 'aac', '-b:a', '320k', '-ar', '48000']
+    c += ['-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-t', str((hi - lo + 1) / 30), a.out]
+    ff = subprocess.Popen(c, stdin=subprocess.PIPE)
+    with ThreadPoolExecutor(3) as ex:
+        for k in range(lo, hi + 1, 12):
+            for im in ex.map(lambda f: finish(f'{a.src}/{f:04d}.exr', f, t, a.size), range(k, min(k + 12, hi + 1))): ff.stdin.write(im.tobytes())
+    ff.stdin.close(); sys.exit(ff.wait())

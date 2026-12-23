@@ -15,9 +15,9 @@ ASP = W / H
 X0, X1 = .25, .25                          # the painted line ends at X0; the finger draws X1 more
 DOWN = 17                                  # the playhead (2 bars across, from the drop) reaches the waiting finger here
 
-DRAW = dict(curl=[(10, 15, 20), (-2, 8, 5), (62, 80, 45), (70, 84, 46), (76, 84, 48)], spread=(0, 2, 0, 0, 0), thumb=(0, -25))
+DRAW = dict(curl=[(10, 15, 20), (-9, 8, 5), (64, 80, 45), (70, 84, 46), (76, 84, 48)], spread=(0, 2, 0, 0, 0), thumb=(0, -25))
 WIDE = dict(curl=[(-8, 0, -5), (-14, 4, 3), (-16, 4, 3), (-14, 6, 4), (-12, 6, 5)], spread=(0, 13, 2, -10, -24), thumb=(0, 12))
-SOFT = dict(curl=[(0, 4, 0), (2, 12, 8), (-2, 10, 7), (2, 12, 8), (6, 14, 10)], spread=(0, 10, 1, -8, -18), thumb=(0, 4))
+SOFT = dict(curl=[(-4, 2, -2), (-7, 6, 4), (-9, 6, 4), (-7, 7, 4), (-4, 8, 6)], spread=(0, 10, 1, -8, -18), thumb=(0, 4))
 
 
 def smooth(x): x = min(max(x, 0), 1); return x * x * x * (x * (6 * x - 15) + 10)
@@ -71,7 +71,7 @@ class Film:
         P = P + np.array([c[0], c[1], 0]); Hh = 1 / SIZE
         z = s.cam.shoot(P, ASP / 2 * Hh, .5 * Hh, Hh); return z, (P[s.tip, 0] / Hh / ASP, P[s.tip, 1] / Hh), P[:, :2].mean(0) / Hh
 
-    def picture(s, b, lo=-.20, hi=.17, floor=.16, only_hand=False):
+    def picture(s, b, lo=-.20, hi=.17, floor=.27, only_hand=False):
         z, tip, mid = s.depth(b); v = floor + (1 - floor) * np.clip((z - lo) / (hi - lo), 0, 1) ** 1.15; v = np.where(np.isnan(z), 0, v)
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); u, w = (xx + .5) / W, 1 - (yy + .5) / H
         k = np.clip(w / .19, 0, 1); v = v * (k * k * (3 - 2 * k)) ** .7   # the arm sinks into the low end
@@ -82,8 +82,8 @@ class Film:
         t = b - OPEN
         if t > 0:
             r = np.hypot((u - mid[0] / ASP) * ASP, w - mid[1])
-            for lag, a in ((0, .46), (1.0, .24)):
-                if t > lag: rip = np.maximum(rip, a * np.exp(-(t - lag) * .55) * np.exp(-((r - .16 - .40 * (t - lag)) / .040) ** 2) * min(1, (t - lag) * 4))
+            for lag, a in ((0, .78),):                           # one wave leaves the hand as it opens
+                if t > lag: rip = np.maximum(rip, a * np.exp(-(t - lag) * .62) * np.exp(-((r - .14 - .46 * (t - lag)) / .030) ** 2) * min(1, (t - lag) * 4))
         return np.maximum(np.maximum(v, line), rip * (v < .05))
 
 

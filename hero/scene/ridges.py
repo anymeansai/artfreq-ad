@@ -41,7 +41,8 @@ class Ridges:
         dx, dy = s.x[1] - s.x[0], s.y[1] - s.y[0]; gy, gx = np.gradient(z); L = np.array(light, np.float32); L = L / np.linalg.norm(L)
         gx = gx / dx; gy = gy / dy; nl = (-gx * L[0] - gy * L[1] + L[2]) / np.sqrt(1 + gx * gx + gy * gy)
         v = np.clip(h if color_of is None else color_of, 0, 1); f = (1 - shade) + shade * np.clip(nl, 0, 1) ** 1.2 * 1.25
-        col = spectrum(np.clip(v * .93, 0, 1) * (1 - .22 * shade + .22 * shade * np.clip(nl, 0, 1))) * (power * (.35 + 1.0 * v) * f)[..., None]
+        c = np.clip((v - .10) / .80, 0, 1) if color_of is None else v            # more colour between the back of the hand and its edges
+        col = spectrum(np.clip(c * .93, 0, 1) * (1 - .22 * shade + .22 * shade * np.clip(nl, 0, 1))) * (power * (.22 + 1.2 * c ** 1.3) * f)[..., None]
         if rest: col = np.maximum(col, STOPS[3] * rest)
         if glow is not None: col = col * glow[..., None]
         r = np.full((s.n, s.m), s.r, np.float32) if thick is None else (s.r * thick).astype(np.float32)

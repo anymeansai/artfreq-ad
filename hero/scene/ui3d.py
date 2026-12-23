@@ -201,7 +201,7 @@ class Window:
             e = link(bpy.data.objects.new('g-' + g, None), s.coll); e.parent = s.root; s.groups[g] = e
         c = s.coll; T = .16
         def add(ob, g): ob.parent = s.groups[g]; return ob
-        s.back = add(slab('back', (0, 0, 1120, 720), -.30, -T - .004, [s.edge, s.edge], (12,) * 4, .02, coll=c), 'back')
+        s.back = add(slab('back', (0, 0, 1120, 720), -.30, -T - .004, [side_material('back', (.018, .019, .024), .50)] * 2, (12,) * 4, .02, coll=c), 'back')
         s.header = add(slab('header', (0, 0, 1120, 51.6), -T, 0, m, (12, 12, .5, .5), .008, coll=c), 'header')
         s.toolbar = add(slab('toolbar', (0, 52.0, 1120, 43.6), -T, 0, m, (.5,) * 4, .008, coll=c), 'toolbar')
         s.frame = add(slab('frame', (0, 96, 840.6, 511.6), -T, 0, m, (.5,) * 4, .008, hole_px=HOLE, hole_r=9, coll=c), 'frame')
@@ -214,8 +214,9 @@ class Window:
         s.screen = add(plane('screen', (4, 108, 824, 496), -.085, s.screen_mat, c, own_uv=True), 'screen')
         s.pane_mat = glass_material()
         s.pane = add(plane('pane', (8, 111, 812, 487), -.012, s.pane_mat, c, (9,) * 4), 'pane')
-        s.rim_mat = emission('pane-edge', (.62, .74, 1.0), 0.0)
-        s.rim = add(slab('pane-edge', (7, 110, 814, 489), -.026, -.004, [s.rim_mat] * 2, (9.5,) * 4, .003, hole_px=(9, 112, 810, 485), hole_r=8.5, coll=c), 'pane')
+        s.rims = []                                                              # the sheets' polished edges, lit only when the window is apart
+        for n, col, r, z in (('pane', (.62, .74, 1.0), 7, -.015), ('picture', (1.0, .13, .30), 9, -.080), ('screen', (1.0, .33, .07), 5, -.095)):
+            m_ = emission(n + '-edge', col, 0.0); s.rims.append((add(slab(n + '-edge', (r, 103 + r, 828 - 2 * r, 503 - 2 * r), z - .011, z + .011, [m_] * 2, (9.5,) * 4, .003, hole_px=(r + 2, 105 + r, 824 - 2 * r, 499 - 2 * r), hole_r=8.5, coll=c), n), m_))
         mats = {'edge': s.edge, 'pointer': emission('pointer', lin('fff6dc'), 7.0), 'skirt': side_material('skirt', (.05, .053, .062), .34), 'spun': s.spun()}
         s.knobs = {n: Knob('knob-' + n, x, 661.5, c, s.groups['footer'], mats) for n, x in (('density', 62), ('contrast', 142), ('level', 222))}
         s.knobs['density'].set(.8168); s.knobs['contrast'].set(.4667); s.knobs['level'].set(.82)

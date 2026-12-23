@@ -105,6 +105,33 @@ pictures, so the same sky goes from 64 glowing lines to a solid picture at 1024.
   first bars' gaps; the moon down and the drop up a little), and drums made from sines and noise
   (`DRUM_EVENTS`). `npm run render:hookD`.
 
+## Ad E: `ad-artfreq-hookE.mp4`, "This line is a sound" (Reels / TikTok / Shorts)
+
+A 15-second, 1080x1920 product film in 3D, cut to 124 BPM. The code is in `hero/`.
+
+| Beats | Picture | Words |
+|---|---|---|
+| 0 to 3 | One painted line, from just above the glass, ringing like a plucked string | This line is a sound. |
+| 3 to 11 | Density, the brush, Add image, Layers, each in extreme close-up | |
+| 11 to 14 | The window comes apart into its layers; Play is pressed | Put words and pictures in your spectrogram. |
+| 14 to 15 | Silence, one line | |
+| 15 to 23 | The drop. The drawing stands up out of the screen: a hand finishes the line, then opens, and the playhead passes through its fingers | This hand is a sound. |
+| 23 to 31 | Everything slams back into the real window | ArtFreq. Draw in sound. |
+
+What is real:
+
+- **The window** is the plug-in's own editor (1.1.2), captured at 8x and split along its own seams. Every label,
+  value and light on it is in the state shown. The metal, glass and depth are styling.
+- **The hand is made of ArtFreq's sound.** For every frame a posed 3D hand is turned into a picture (near =
+  bright), ArtFreq plays that picture, and each glowing line is one of its sine waves, standing as high as
+  that wave is loud in the recording (`hero/tools/heights.py`). ArtFreq plays still pictures: the movement
+  is 149 of them, one per frame.
+- **You can hear it.** From the drop, ArtFreq plays the finished drawing once under the track, in time with
+  the playhead: 2 bars at 124 BPM. A spectrogram of the ad shows the line and the hand.
+- The music is "Rising Forest" by Diego Nava. Credits and what is not in this repository: `hero/sounds.md`.
+
+`hero/build.sh <work dir> <ArtFreqAdReel>` makes all of it: the pictures, the recordings, the 3D and the mix.
+
 ## How it is made
 
 ```
@@ -206,4 +233,5 @@ Fonts (Inter, DM Mono) and the AnyMeans lockup are the website's own files, in `
 ## Licences
 
 ArtFreq is AGPL-3.0; `tools/adreel` builds on its sources. Inter and DM Mono are under the SIL
-Open Font License (`assets/fonts/OFL-*.txt`).
+Open Font License (`assets/fonts/OFL-*.txt`), and so is Space Grotesk (`hero/assets/fonts`). The hand in Ad E
+is posed from MakeHuman's base mesh (CC0).

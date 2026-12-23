@@ -42,6 +42,7 @@
 #undef main
 
 #include "ui/Actions.h"
+#include "ui/Emblem.h"
 #include "ui/ShellToolbar.h"
 
 #include <functional>
@@ -1348,6 +1349,7 @@ int main (int argc, char* argv[])
     if (wanted.contains ("e-density"))   filmHeroDensity (outputDir);
     if (wanted.contains ("e-play"))      filmHeroPlay (outputDir);
     if (wanted.contains ("e-states"))    filmHeroStates (outputDir);
+    if (wanted.contains ("e-emblem"))    filmHeroEmblem (outputDir);
 
     pump (50);
     licensetest::removeRunnerLicensing();

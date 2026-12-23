@@ -57,18 +57,19 @@ TRACKS = {
     BRUSHING: Track((115, (U(.11), V(LINE) + .5, 0), -26, 46, 1.55, 50, 6), (119, (U(.145), V(LINE) + .06, -.03), -30, 42, 1.32, 50, 6), (128, (U(.225), V(LINE) + .03, -.03), -40, 37, 1.22, 50, 6), (131, (U(.25), V(LINE) + .03, -.03), -43, 36, 1.22, 50, 6)),
     IMAGE: Track((130, (ADD[0] - .9, ADD[1], 0), -34, 40, 2.6, 60, 6, ADD), (135, (ADD[0] - .08, ADD[1] - .02, 0), -26, 44, 2.35, 60, 6, ADD), (145, (ADD[0] + .03, ADD[1] - .03, 0), -18, 46, 2.25, 60, 6, ADD)),
     LAYERS: Track((144, (ROW[0] - .1, ROW[1] + .8, 0), -46, 44, 5.0, 45, 6, ROW), (149, (ROW[0], ROW[1] + .02, 0), -38, 46, 4.7, 45, 6, ROW), (157, (ROW[0] + .02, ROW[1] - .02, 0), -31, 48, 4.6, 45, 6, ROW), (160, (ROW[0], ROW[1] - .1, .1), -28, 48, 5.0, 45, 6, ROW)),
-    EXPLODE: Track((158, (3.2, .8, .3), -30, 48, 6.4, 45, 8, (3, .7, 1)), (171, (.20, .30, .1), -47, 39, 18.6, 50, 8, (0, 0, 1)), (185, (.25, .25, .1), -55, 37, 17.8, 50, 8, (0, 0, 1)), (189, (.7, -.2, .4), -53, 38, 16.0, 50, 8, (1, -1, 1))),
-    PLAY: Track((188, (PLAYKEY[0] - .8, PLAYKEY[1] + .6, 1.4), -26, 40, 7.0, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 2.1)), (194, (PLAYKEY[0] - .02, PLAYKEY[1] - .30, 1.75), -17, 44, 3.6, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 2.1)), (203, (PLAYKEY[0], PLAYKEY[1] - .36, 1.75), -12, 47, 3.2, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 2.1))),
+    EXPLODE: Track((158, (3.2, .8, .3), -24, 46, 7.0, 45, 8, (3, .7, 1)), (173, (.1, .2, .1), -36, 27, 37.0, 50, 8, (0, 0, 0)), (186, (.1, .2, .2), -45, 25, 35.4, 50, 8, (0, 0, 0)), (189, (.5, .1, .8), -46, 25, 33.0, 50, 8, (0, 0, 0))),
+    PLAY: Track((188, (PLAYKEY[0] - .8, PLAYKEY[1] + .6, 3.30), -26, 40, 7.0, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 4.00)), (194, (PLAYKEY[0] - .02, PLAYKEY[1] - .30, 3.65), -17, 44, 3.6, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 4.00)), (203, (PLAYKEY[0], PLAYKEY[1] - .36, 3.65), -12, 47, 3.2, 50, 6, (PLAYKEY[0], PLAYKEY[1] - .4, 4.00))),
     GAP: Track((203, (U(.42), V(.45), .55), 0, 1.5, 11, 40, 8), (218, (U(.42), V(.45), .55), 0, 2.0, 10.6, 40, 8)),
-    DRAW: Track((217.5, (U(.42), V(.45), .55), 0, 2.0, 10.4, 40, 11), (221, (U(.40), V(.46), .5), -6, 16, 9.4, 38, 11), (231, (U(.38), V(.50), .4), -20, 55, 7.6, 36, 11), (247, (U(.39), V(.50), .4), -22, 60, 6.9, 36, 11), (268, (U(.54), V(.50), .4), -8, 57, 6.8, 36, 11), (276, (U(.59), V(.51), .35), -3, 55, 6.8, 36, 11),
-                (288, (U(.64), V(.52), .35), 6, 50, 7.3, 36, 11), (312, (U(.65), V(.52), .35), 19, 47, 6.9, 36, 11), (334, (U(.65), V(.52), .35), 27, 47, 6.7, 36, 11), (340, (U(.62), V(.54), .35), 25, 49, 7.8, 38, 12), (352, (.2, 1.4, .1), 9, 74, 29, 62, 14), (363, (0, 2.84, 0), 0, 90, 52.6, 85, 16), (450, (0, 2.84, 0), 0, 90, 51.2, 85, 16)),
+    DRAW: Track((217.5, (U(.42), V(.45), .55), 0, 2.0, 10.4, 40, 11), (221, (U(.40), V(.46), .5), -6, 16, 9.4, 38, 11), (231, (U(.38), V(.52), .3), -18, 58, 7.6, 36, 11), (247, (U(.39), V(.52), .3), -20, 63, 6.9, 36, 11), (268, (U(.55), V(.52), .3), -10, 61, 6.9, 36, 11), (276, (U(.61), V(.525), .3), -5, 60, 7.0, 36, 11),
+                (288, (U(.64), V(.55), .3), 4, 57, 7.4, 36, 11), (312, (U(.65), V(.54), .3), 14, 56, 6.9, 36, 11), (334, (U(.65), V(.54), .3), 21, 57, 6.7, 36, 11), (340, (U(.62), V(.55), .3), 20, 59, 7.8, 38, 12), (352, (.2, 1.4, .1), 9, 74, 29, 62, 14), (363, (0, 2.84, 0), 0, 90, 52.6, 85, 16), (450, (0, 2.84, 0), 0, 90, 51.2, 85, 16)),
 }
 for i in (OPENS, SNAP, CARD): TRACKS[i] = TRACKS[DRAW]                            # from the drop to the end the camera never cuts
 
 # how far each layer travels: x, y, z, order
-APART = {'back': (0, 0, -3.3, 0), 'screen': (0, 0, -1.9, 1), 'picture': (0, 0, -1.75, 1), 'pane': (0, 0, -.35, 2), 'frame': (0, 0, 1.25, 3), 'footer': (0, -.34, 1.25, 3), 'inspector': (.34, 0, 1.25, 4), 'toolbar': (0, .24, 1.25, 4), 'header': (0, .50, 1.25, 5)}
-KEYS_UP, KNOBS_UP = 1.1, 1.7
-ROUND = {'back': (0, 0, -.6, 0), 'footer': (0, -.30, -.10, 1), 'inspector': (.75, 0, .35, 2), 'toolbar': (0, .62, .42, 3), 'header': (0, .95, 1.0, 4)}     # round the hand
+APART = {'back': (0, 0, -9.6, 0), 'screen': (0, 0, -6.2, 1), 'picture': (0, 0, -4.4, 2), 'pane': (0, 0, -1.2, 3), 'frame': (0, 0, 2.3, 4), 'footer': (0, -.34, 2.3, 4), 'inspector': (.34, 0, 2.3, 5), 'toolbar': (0, .24, 2.3, 5), 'header': (0, .50, 2.3, 6)}
+KEYS_UP, KNOBS_UP = 1.7, 2.5
+RELIEF = .86                                                                   # how high the loudest line stands
+ROUND = {'back': (0, 0, -.6, 0), 'footer': (0, -.30, -.10, 1), 'inspector': (.75, 0, .35, 2), 'toolbar': (0, .80, .55, 3), 'header': (0, 1.35, 1.15, 4)}     # round the hand
 TILT = {'inspector': (0, -24), 'toolbar': (24, 0), 'header': (46, 0), 'footer': (-6, 0)}
 
 
@@ -88,6 +89,7 @@ class Film:
         for n, l in s.lights.items():
             r = bpy.data.collections.new(n + '-on'); l.light_linking.receiver_collection = r
             for o in glassy: r.objects.link(o)
+            if n != 'sheen': r.objects.link(s.ridges.skin)                       # the drawing is lit by itself alone
             for o in r.collection_objects: o.light_linking.link_state = 'INCLUDE' if n == 'sheen' else 'EXCLUDE'
         s.head = link(bpy.data.objects.new('playhead', bpy.data.meshes.new('playhead')), c); q = .008; s.head.data.from_pydata([(-q, V(0), 0), (q, V(0), 0), (q, V(1), 0), (-q, V(1), 0)], [], [(0, 1, 2, 3)]); s.head.data.materials.append(emission('playhead', lin('fff6dc'), 2.2)); s.head.parent = w.groups['picture']
         me = bpy.data.meshes.new('floor'); me.from_pydata([(-40, -3.67, -14), (40, -3.67, -14), (40, -3.67, 90), (-40, -3.67, 90)], [], [(3, 2, 1, 0)]); k = N('floor'); fr_ = k.n('ShaderNodeBsdfGlossy', {'Color': (.34, .34, .38), 'Roughness': .10}); me.materials.append(k.done(fr_)); s.floor = link(bpy.data.objects.new('floor', me), c); s.floor_node = fr_
@@ -150,10 +152,11 @@ class Film:
         if i in (EXPLODE, PLAY):
             x, y, d, n = APART[g]; e = out((t - C[EXPLODE] - n * 1.4) / 15, 4) * (1 + .10 * clamp((t - 175) / 30)); z = (x * e, y * e, d * e)
         elif i in (DRAW, OPENS, SNAP) and g in ROUND:
-            x, y, d, n = ROUND[g]; q = t - fr(15) - n * .7                      # the drop throws the layers out, and they swing back
-            e = 1.15 * math.exp(-q / 11) * math.sin(clamp(q / 34) * math.pi) ** .6 * 2.0 if 0 < q < 34 else 0
-            if t > fr(16.9): e += .045 * kick(t) * (0 if i == SNAP else 1)
-            if i == SNAP: a = C[SNAP] + n * 1.2; e += out((t - a) / 9, 3) * 1.1 * (1 - into((t - 345 - (4 - n) * 1.2) / (C[CARD] - 345 - (4 - n) * 1.2), 3))
+            x, y, d, n = ROUND[g]; q = t - fr(15) - n * .7                      # the drop throws the layers off; they hang there, and slam back at the end
+            e = out(q / 9, 3) * (1 + .10 * clamp(q / 40)) if q > 0 else 0
+            if g in ('header', 'toolbar'): far = 1 + 2.6 * ease((t - 252) / 24); y *= far; d *= far   # out of the way of the words
+            e += .035 * kick(t) * (i != SNAP)
+            if i == SNAP: e *= 1 - into((t - 343 - (4 - n) * 1.4) / (C[CARD] - 343 - (4 - n) * 1.4), 3)
             z = (x * e, y * e, d * e); a, b = TILT.get(g, (0, 0)); r = (math.radians(a) * e, math.radians(b) * e, 0)
         elif i == CARD:                                                     # the slam: a hair of overshoot, then still
             q = math.exp(-(t - C[CARD]) / 2.2) * math.sin((t - C[CARD]) * 1.5) * .018; n = ROUND.get(g, (0, 0, 0, 0))[3]; z = (0, 0, -q * n)
@@ -170,7 +173,7 @@ class Film:
     def amp(s, t):
         b = t / BEAT
         if t < C[DRAW]: return 0.
-        a = back((t - fr(15)) / 13, 2.0) * 1.22
+        a = back((t - fr(15)) / 13, 2.0) * RELIEF
         if b >= 19: a *= 1 + .24 * (1 - math.exp(-(b - 19) / .25)) * math.exp(-max(0, b - 19.6) / 1.2)
         a *= 1 + .035 * kick(t) * (b >= 16)
         return a * (1 - ease((t - C[SNAP] - 1) / 19))
@@ -202,7 +205,7 @@ class Film:
             for o in e.children_recursive:
                 if o not in mine: o.hide_render = i == GAP
         w.pane.hide_render = i in (GAP, DRAW, OPENS, SNAP)
-        w.screen_mat.node_tree.nodes['power'].outputs[0].default_value = {BRUSHING: 5.0, LINE1: 6.0}.get(i, 1.35 if i == CARD or late else 2.4); [setattr(m.node_tree.nodes['glow'].outputs[0], 'default_value', 1.7 if i in (CARD, EXPLODE) else 1.0) for m in (w.panel, w.plate)]; s.w.rim_mat.node_tree.nodes['emission'].inputs[1].default_value = 1.1 * out((t - 160) / 12) if i in (EXPLODE, PLAY) else 0.
+        w.screen_mat.node_tree.nodes['power'].outputs[0].default_value = {BRUSHING: 5.0, LINE1: 6.0}.get(i, 1.35 if i == CARD or late else 2.4); [setattr(m.node_tree.nodes['glow'].outputs[0], 'default_value', 1.7 if i in (CARD, EXPLODE) else 1.0) for m in (w.panel, w.plate)]; apart = i in (EXPLODE, PLAY); [(setattr(o, 'hide_render', not apart), setattr(m.node_tree.nodes['emission'].inputs[1], 'default_value', 2.4 * out((t - 162) / 12) if apart else 0.)) for o, m in s.w.rims]
         # Density
         step = round(clamp(s.prop if i == DENSITY else (0 if i == LINE1 else 2 / 3)) * 48)
         if i != DENSITY: w.knobs['density'].set(step / 48)
@@ -240,8 +243,10 @@ class Film:
         elif i == LAYERS:
             q = out((t - 152) / 5, 2) if t >= 152 else 0; s.rake('key', i, t, 36, -16, 420, size=(1.6, 7)); s.rake('rim', i, t, 70, 60, 170, el=-15, color=cold); L('fill', (-1.5, 1.4, 1.6), (4.2, 1.4, 0), (5, 1.8), 1000 * q, (1, .40, .13)); s.rake('sheen', i, t, -30, 30, 12)
         elif i in (EXPLODE, PLAY):
-            x = clamp((t - C[EXPLODE]) / 43); q = TRACKS[EXPLODE] if i == EXPLODE else None
-            s.rake('key', i, t, -26, 16, 9000 if i == EXPLODE else 420, dist=13 if i == EXPLODE else 8, size=(7, 9) if i == EXPLODE else (2.2, 12)); L('rim', (-4, -10, 2.0), (0, 0, .2), (12, 2.0), 1500, cold); L('top', (-10, 3, 1.5), (0, 0, .2), (2.0, 11), 1700); L('fill', (0, 0, -1.6), (0, 0, 5), (7.4, 4.4), 420, (1, .42, .14)); s.rake('sheen', i, t, -16, 16, 120, dist=12, size=(4.5, 9)); s.glow((.45, 1, -.55), .07, (.36, .17, .36), 6)
+            big = i == EXPLODE
+            if big: s.rake('key', i, t, -22, 14, 15000, dist=30, size=(9, 26), to=(0, 0, -1)); s.rake('sheen', i, t, -10, 12, 700, dist=30, size=(8, 24), to=(0, 0, -1)); L('rim', (10, -13, 5), (0, 0, -2), (3, 16), 5200, cold); L('top', (-14, -6, 2), (0, 0, -2), (3, 16), 5200); L('fill', (0, 0, -5.6), (0, 0, 5), (8.5, 5.0), 900, (1, .40, .13))
+            else: s.rake('key', i, t, -30, 18, 420, dist=8, size=(2.2, 12)); L('rim', (-4, -10, 3.9), (0, 0, 2), (12, 2.0), 1100, cold); L('top', (-10, 3, 3.4), (0, 0, 2), (2.0, 11), 1300); L('fill', (0, 0, -.6), (0, 0, 9), (7.4, 4.4), 420, (1, .42, .14)); s.rake('sheen', i, t, -16, 16, 90, dist=12, size=(4.5, 9))
+            s.glow((.6, 1, -.30) if big else (.45, 1, -.55), .16 if big else .07, (.40, .17, .34), 10 if big else 6)
         elif i == GAP: s.glow((0, 1, .02), .010, (.5, .2, .2), 30, base=.0012)
         elif i in (DRAW, OPENS, SNAP):
             u = out((t - 218) / 10, 2); e = ease((t - C[SNAP] - 6) / 20) if i == SNAP else 0; j = DRAW
