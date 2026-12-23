@@ -45,6 +45,7 @@ class Carve(Film):
         w.pane.hide_render = True; next(n for n in w.screen_mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = .07          # the canvas mirrors by itself: a pane over it doubles the time a frame takes
         for g in ('screen', 'picture'): w.groups[g].location.z = .05                       # nearer to the frame's edge, or it hides the numbers along the bottom
         s.rm = Ridges(n, m, w.groups['picture'], w.coll, radius=.0062); s.rf = Ridges(n, m, s.fx.groups['relief'], s.fx.coll, radius=.0043, rect=FXPLOT)
+        for r in (s.rm, s.rf): q = next(n for n in r.skin_mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs; q['Roughness'].default_value = .6; q['Specular IOR Level'].default_value = .2          # or the playhead's light glints on the steep black sides
         s.tube = Ridges(40, 700, w.groups['picture'], w.coll, z=-.074, radius=.012, skin=False)
         s.scan_m, s.scan_f = s.scan(n, w.groups['picture'], w.coll), s.scan(n, s.fx.groups['relief'], s.fx.coll)
         ring = lathe('ring', [(.066, 0), (.0685, .003), (.071, 0), (.0685, -.003), (.066, 0)], [emission('ring', (1, 1, 1), 2.6)], steps=96, coll=w.coll); ring.parent = w.groups['picture']; s.ring = ring
@@ -62,11 +63,11 @@ class Carve(Film):
         s.world(); s.animated = [s.cam, s.cam.data, s.ring, s.scan_m, s.scan_f, s.photo_m[0], s.photo_f[0], *s.fx.groups.values(), *s.fx.modes.values()]
 
     def flat(s, c, file):
-        """The canvas as the window itself shows it, laid over the landscape: left of `edge` what has sounded, right of it the empty grid."""
+        """The canvas as the window itself shows it, laid over the landscape: left of `edge` what has sounded, right of it the empty grid. Taken away from the left up to `gone`."""
         k = N('veil-' + c); v = {}; uv = k.n('ShaderNodeUVMap', uv_map='UVMap').outputs[0]; pic = [k.n('ShaderNodeTexImage', {'Vector': uv}, image=img(f), interpolation='Cubic', extension='CLIP').outputs[0] for f in ('screen-fx-grid.png', file)]
-        for n in ('fade', 'edge', 'lit'): v[n] = k.n('ShaderNodeValue').outputs[0]
-        left = k.math('MULTIPLY', k.math('SUBTRACT', v['edge'], k.n('ShaderNodeSeparateXYZ', {0: uv}).outputs[0]), 700., clamp=True); m = k.n('ShaderNodeMix', {0: left}); m.data_type = 'RGBA'; q = [x for x in m.inputs if x.type == 'RGBA']; [k.t.links.new(a, b) for a, b in zip(pic, q)]; k.t.links.new(left, m.inputs[0])
-        mx = k.n('ShaderNodeMixShader', {0: v['fade']}); k.t.links.new(k.n('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); e = k.n('ShaderNodeEmission', {'Strength': v['lit']}); k.t.links.new(next(x for x in m.outputs if x.type == 'RGBA'), e.inputs[0]); k.t.links.new(e.outputs[0], mx.inputs[2])
+        for n in ('fade', 'edge', 'lit', 'gone'): v[n] = k.n('ShaderNodeValue').outputs[0]
+        ux = k.n('ShaderNodeSeparateXYZ', {0: uv}).outputs[0]; left = k.math('MULTIPLY', k.math('SUBTRACT', v['edge'], ux), 700., clamp=True); m = k.n('ShaderNodeMix', {0: left}); m.data_type = 'RGBA'; q = [x for x in m.inputs if x.type == 'RGBA']; [k.t.links.new(a, b) for a, b in zip(pic, q)]; k.t.links.new(left, m.inputs[0])
+        mx = k.n('ShaderNodeMixShader', {0: k.math('MULTIPLY', v['fade'], k.math('MULTIPLY', k.math('SUBTRACT', ux, v['gone']), 30., clamp=True))}); k.t.links.new(k.n('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); e = k.n('ShaderNodeEmission', {'Strength': v['lit']}); k.t.links.new(next(x for x in m.outputs if x.type == 'RGBA'), e.inputs[0]); k.t.links.new(e.outputs[0], mx.inputs[2])
         o = plane('veil-' + c, fxat(*CANVAS[c]['screen']), -.052, k.done(mx), s.fx.coll, own_uv=True); o.parent = s.fx.groups['canvas-' + c]; return o, v
 
     def scan(s, n, parent, coll):
@@ -139,7 +140,7 @@ class Carve(Film):
         j = min(int(p * len(u)), len(u) - 1); now = {0: 'hook', 3: 'song', 4: 'carve', 5: 'draw'}.get(int(b // 8), 'draw2'); lie = s.p[now] if i != HOOK else cv2.GaussianBlur(cv2.dilate(s.p[now][:, max(j - 6, 0):j + 7].max(1).reshape(-1, 1), np.ones((25, 1), np.uint8)), (0, 0), sigmaX=1, sigmaY=6) + .05; s.scan_set(s.scan_f, s.rf, cv2.GaussianBlur(lie, (0, 0), 1.2)[:, j] if i != HOOK else lie[:, 0], a, .010 * (1 - ease((b - 53) / .6)), .012 + (.03 * (1 - ease((b - 25.7) / 1.2)) if i == SONG else 0)); s.scan_f.hide_render = b >= 53.6
         for n in 'ab': q = s.fx.nodes[n]; q['fade'].default_value = 0.
         q = s.fx.nodes['b']; q['fade'].default_value = float(b >= 55.3); q['power'].default_value = 1.35 + 1.6 * math.exp(-(b - 56) * 2.2) * (b >= 56) if b >= 55.3 else 1.6; 
-        for n, on, e in (('a', (1 - ease((b - 25.7) / 1.1)) * (i == SONG), (40 + 652 * p) / 700), ('b', flat * (b < 55.3), 2.)): o, v_ = s.veil[n]; o.hide_render = on <= 0; v_['fade'].default_value = on; v_['edge'].default_value = e; v_['lit'].default_value = 1.35; s.fx.nodes['a']['power'].default_value = 1.6
+        for n, on, e, g in (('a', float(i == SONG and b < 26.9), (40 + 652 * p) / 700, mix(0, .42, ease((b - 25.6) / 1.3)) if b > 25.6 else -1), ('b', flat * (b < 55.3), 2., -1)): o, v_ = s.veil[n]; v_['gone'].default_value = g; o.hide_render = on <= 0; v_['fade'].default_value = on; v_['edge'].default_value = e; v_['lit'].default_value = 1.35; s.fx.nodes['a']['power'].default_value = 1.6
         for n in 'ab': s.fx.pane[n].hide_render = True
         up = (1.0 if b >= 32 else .75 * ease((b - 30.4) / .5)); o, power, edge = s.photo_f; o.hide_render = not 30.4 <= b < 38.2; power.default_value = 1.15 * up * (1 + 2.5 * math.exp(-max(b - 32, 0) * 3) * (b >= 32)); edge.default_value = p if b >= 32 else -1
         for m in (s.fx.a, s.fx.b): m.node_tree.nodes['glow'].outputs[0].default_value = 2.2 if i == CARD else 1.5
