@@ -27,7 +27,7 @@ def drop(keep):
 f.frame(690); song = set(f.fx.coll.all_objects) - {f.photo_f[0]}; drop(song); save('artfreq-fx-song')
 window = song - {f.rf.ob, f.rf.skin, f.scan_f}
 for o in (*f.fx.groups.values(), *f.fx.modes.values()): o.animation_data_clear(); o.location = (0, 0, 0); o.rotation_euler = (0, 0, 0)
-f.fx.layout(1.); f.fx.nodes['b']['fade'].default_value = 1; f.fx.nodes['b']['edge'].default_value = -1; f.fx.pane['b'].hide_render = False; drop(window); save('artfreq-fx-window')
+f.fx.layout(1.); f.strip_glow.default_value = 1.5; f.fx.nodes['b']['fade'].default_value = 1; f.fx.nodes['b']['edge'].default_value = -1; f.fx.pane['b'].hide_render = False; drop(window); save('artfreq-fx-window')
 if len(sys.argv) > 3:
     import face
     h = face.Head(sys.argv[3]); P = (face.sleeping(h) - h.head) * .1; drop(set()); [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; m = bpy.data.meshes.new('sleeping-face'); m.from_pydata([(x, -z, y) for x, y, z in P], [], h.F); m.shade_smooth()
