@@ -2,7 +2,7 @@
 
     python3 comp.py <exr dir> <out.mp4> [--audio mix.wav] [--size 1080] [--frames 0-449] [--crf 14]
     python3 comp.py <exr dir> <out dir> --stills 0,250,400
-    --clean: without any words
+    --clean: without any words      --ad f: the words of Ad F (frames 0-928)
 
 The words are flat, white and still, and come and go with the cuts. Positions are for 1080x1920 and
 keep clear of the bars, buttons and captions that Reels, TikTok and Shorts lay over a video."""
@@ -25,6 +25,19 @@ WORDS = [                                                           # first fram
 ]
 SIZE, LEAD = 114, 122
 CARD = (363, 370, 377, 377)                                         # the name lands with the slam, the rest on the next two half beats
+SMALL = 'Instrument plug-in for VST3 and AU'
+WORDS_F = [
+    (0, 98, ("There's a face", 'in this song.'), ''),
+    (122, 169, ('ArtFreq plays', 'what you draw.'), ''),
+    (176, 222, ('Up is pitch.', 'Across is time.'), ''),
+    (238, 284, ('Give it', 'a picture.'), ''),
+    (292, 341, ('Bright is loud.',), ''),
+    (354, 434, ('ArtFreq FX', 'takes your song'), ''),
+    (468, 560, ('and cuts the', 'picture out.'), ''),
+    (588, 684, ('Or plays it', 'in the gap.'), ''),
+    (712, 776, ('What would you', 'put in yours?'), ''),
+]
+CARD_F = (813, 820, 827, 834); SMALL_F = 'ArtFreq FX comes with ArtFreq Pro'
 
 
 def text(d, xy, s, f, fill=(255, 255, 255, 255), track=0.):
@@ -51,7 +64,7 @@ def card(part):
             e = Image.open(f'{A}/img/artfreq-emblem.png').convert('RGBA'); h = 150; e = e.resize((round(e.width * h / e.height), h), Image.LANCZOS); im.alpha_composite(e, (L - 4, 300))
             text(d, (L + 184, 300 + 118), 'ArtFreq', font(126), track=-.03)
         if part == 1: text(d, (L - 3, 578), 'Draw in sound.', font(92), track=-.022)
-        if part == 2: text(d, (L, 656), 'Instrument plug-in for VST3 and AU', font(44, 'Medium'), fill=(255, 255, 255, 217), track=-.005)
+        if part == 2: text(d, (L, 656), SMALL, font(44, 'Medium'), fill=(255, 255, 255, 217), track=-.005)
         if part == 3: text(d, (L - 2, 742), 'anymeansaudio.com', font(64), track=-.015)
     return layer(p)
 
@@ -82,7 +95,9 @@ def finish(path, f, titles, size):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--clean', action='store_true'); p.add_argument('--crf', default='14'); a = p.parse_args(); t = Titles()
+    p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--clean', action='store_true'); p.add_argument('--ad', default='e'); p.add_argument('--crf', default='14'); p.add_argument('--step', type=int, default=1, help='only every n-th picture was rendered (a rough cut)'); a = p.parse_args()
+    if a.ad == 'f': WORDS, CARD, SMALL = WORDS_F, CARD_F, SMALL_F; a.frames = '0-928' if a.frames == '0-449' else a.frames
+    t = Titles()
     if a.clean: t.w = t.c = []                                      # the picture alone, to put other words on
     if a.stills:
         os.makedirs(a.out, exist_ok=True)
@@ -96,5 +111,5 @@ if __name__ == '__main__':
     ff = subprocess.Popen(c, stdin=subprocess.PIPE)
     with ThreadPoolExecutor(3) as ex:
         for k in range(lo, hi + 1, 12):
-            for im in ex.map(lambda f: finish(f'{a.src}/{f:04d}.exr', f, t, a.size), range(k, min(k + 12, hi + 1))): ff.stdin.write(im.tobytes())
+            for im in ex.map(lambda f: finish(f'{a.src}/{f - f % a.step:04d}.exr', f, t, a.size), range(k, min(k + 12, hi + 1))): ff.stdin.write(im.tobytes())
     ff.stdin.close(); sys.exit(ff.wait())

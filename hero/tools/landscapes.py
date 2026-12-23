@@ -1,5 +1,5 @@
 """Ad F: how loud every line of the canvas is at every moment of a pass, read back from the recordings.
-    python3 landscapes.py <folder of recordings> <out.npz>
+    python3 landscapes.py <folder of recordings> <out.npz> <the picture ArtFreq got>
 hook, song, carve, draw, draw2: ArtFreq FX's output. face, line: ArtFreq's own."""
 import sys
 import numpy as np, cv2, soundfile as sf
@@ -7,7 +7,7 @@ import numpy as np, cv2, soundfile as sf
 PASS = 8 * 60 / 124
 
 
-def land(x, t0, lo, hi, cols=960, lines=160, n=4096, slope=4.5, top=-26., rng=60., blur=(3., .6)):
+def land(x, t0, lo, hi, cols=960, lines=160, n=4096, slope=4.5, top=-27.5, rng=60., blur=(3., .6)):
     """(lines, cols), 0..1, line 0 = the lowest. slope: tilted as analysers show music (dB per octave)."""
     c = (np.arange(cols) + .5) / cols * PASS + t0; x = np.pad(x, (n, 2 * n)); w = np.blackman(n); r = hi / lo; f = lo * r ** ((np.arange(lines) + .5) / lines); st = r ** (.5 / lines)
     out = np.zeros((lines, cols), np.float32); at = np.maximum((c * 48000).astype(int) + n // 2, 0); a, b = (f / st * n * 4 / 48000).astype(int), (f * st * n * 4 / 48000).astype(int)
@@ -27,9 +27,10 @@ def load(p): return sf.read(p, dtype='float32')[0].mean(1)
 if __name__ == '__main__':
     d, out = sys.argv[1:3]; song, hook = load(f'{d}/f-carve-song.wav'), load(f'{d}/f-hook-song.wav'); B = 60 / 124
     r = {'hook': land(hook, 0, 100, 20000)} | {n: land(song, b * B, 100, 20000) for n, b in (('song', 24), ('carve', 32), ('draw', 40), ('draw2', 48))}
-    # ArtFreq alone: each sine by itself (heights.py), as loud as the picture is bright
-    from heights import heights
-    e = heights(f'{d}/f-face.wav', 960, dict(low=200., high=8000., density=160, beats=8, bpm=124., first=2 / 30, contrast=40.)); h = np.clip(1 + 20 * np.log10(np.maximum(e, 1e-9) / np.percentile(e[e > e.max() * .05], 97)) / 40, 0, 1.02); r['face'] = cv2.GaussianBlur(h.astype(np.float32), (0, 0), sigmaX=2.2, sigmaY=.35)
+    # ArtFreq alone: levelled by one smooth curve over frequency, the one that puts its loud parts where the picture has them
+    h = land(load(f'{d}/f-face.wav'), 2 / 30, 200, 8000, slope=0., top=0., rng=90., blur=(2.5, .5)); v = cv2.resize(cv2.imread(sys.argv[3], 0).astype(np.float32) / 255, h.shape[::-1], interpolation=cv2.INTER_AREA)[::-1]
+    db = 90 * h - 90; want = 50 * v - 50; off = np.array([np.median((want - db)[j][v[j] > .35]) if (v[j] > .35).sum() > 20 else np.nan for j in range(len(h))]); ok = ~np.isnan(off); off = np.interp(np.arange(len(h)), np.where(ok)[0], off[ok]); off = cv2.GaussianBlur(off.astype(np.float32)[None], (0, 0), 5, borderType=cv2.BORDER_REPLICATE)[0]
+    r['face'] = np.clip(1 + (db + off[:, None]) / 50, 0, 1.02)
     x = load(f'{d}/f-line.wav')[int(2 / 30 * 48000):]; k = 400; e = np.sqrt((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1)); r['line'] = np.interp(np.linspace(0, PASS, 960), np.arange(len(e)) * k / 48000, cv2.GaussianBlur(e.astype(np.float32)[None], (0, 0), 2)[0])
     for n, h in r.items(): print(n, h.shape, np.percentile(h, [5, 50, 95, 100]).round(3))
     np.savez_compressed(out, **{n: h.astype(np.float16) for n, h in r.items()})

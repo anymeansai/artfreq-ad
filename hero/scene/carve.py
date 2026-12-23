@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + 
 from mathutils import Vector, Quaternion
 from geo import X, Y, link, lathe, plane
 import rig
-from ui3d import Window, N, lin, img, emission, picture_material, PLOT
+from ui3d import Window, N, lin, img, emission, PLOT
 from fx_window import FXWindow, PLOT as FXPLOT, fade_nodes
 from ridges import Ridges, spectrum
 from shots import Film, Track, BEAT, fr, clamp, ease, out, into, back, mix, kick, U, V
@@ -20,28 +20,30 @@ from melody import line as melody
 
 C = [0, 116, 232, 348, 465, 581, 697, 813, 929]
 HOOK, LINE, FACE, SONG, CARVE, DRAW, RISE, CARD = range(8); LAST = 928
+LINES = 248
 Z = 1.35                                                               # how much bigger ArtFreq FX's window is modelled
 def UF(u): return Z * X(FXPLOT[0] + FXPLOT[2] * u)
 def VF(v): return Z * Y(FXPLOT[1] + FXPLOT[3] * (1 - v))
 def B(b): return b * BEAT
+SHEET = {'main': (.285, .715, .035, .965), 'fx': (.330, .670, .075, .965)}                # the part of the canvas the picture's sheet covers
 def brush(b): return clamp((b - 8 + .85) / 8, 0, 1.0)
 def head(b): return (b / 8) % 1
 def on_line(u): return (U(u), V(float(melody(u))), .1)
 MID, FMID = (U(.5), V(.5), .2), (UF(.5), VF(.5), .3)
-_hook = Track((-2, (UF(.5), VF(.36), .62), -38, 15, 4.3, 36, 9), (40, (UF(.5), VF(.42), .50), -22, 25, 5.4, 36, 10), (84, (UF(.5), VF(.50), .35), -4, 36, 7.2, 36, 11), (118, (UF(.5), VF(.54), .30), 6, 41, 8.2, 36, 11))
-_main = Track((114, on_line(.07), -34, 34, 3.3, 36, 9), (150, on_line(.34), -30, 37, 3.5, 36, 9), (185, on_line(.62), -24, 40, 3.9, 36, 10), (206, on_line(.78), -20, 43, 4.6, 36, 10), (232, MID, -12, 50, 8.6, 36, 11), (252, (U(.46), V(.5), .2), -10, 47, 7.8, 36, 11), (290, (U(.49), V(.50), .35), 6, 39, 6.4, 36, 11), (348, (U(.5), V(.48), .40), 26, 30, 5.6, 36, 11))
-_fx = Track((346, (UF(.10), VF(.42), .25), -40, 25, 5.2, 36, 11), (380, (UF(.30), VF(.45), .25), -31, 30, 6.4, 36, 11), (425, (UF(.50), VF(.55), .30), -14, 39, 8.8, 36, 12), (462, FMID, -4, 44, 8.6, 36, 12), (500, (UF(.44), VF(.5), .2), -10, 48, 6.9, 36, 11), (535, (UF(.5), VF(.5), .1), -2, 55, 5.6, 36, 10), (568, (UF(.5), VF(.62), .35), 6, 46, 8.0, 36, 12), (592, (UF(.45), VF(.60), .35), 4, 42, 8.0, 36, 12),
-            (632, (UF(.5), VF(.46), .40), 18, 33, 5.6, 36, 11), (690, (UF(.5), VF(.44), .45), 38, 25, 4.9, 36, 10), (735, (UF(.5), VF(.46), .42), 16, 31, 6.0, 36, 11), (775, (UF(.5), VF(.6), .3), 3, 58, 14, 48, 12), (806, (0, 1.55, 0), 0, 88, 42, 85, 16), (813, (0, 1.6, 0), 0, 90, 44.5, 85, 16), (820, (0, 1.6, 0), 0, 90, 45, 85, 16), (929, (0, 1.6, 0), 0, 90, 43.2, 85, 16))
+_hook = Track((-2, (UF(.5), VF(.60), .55), -30, 19, 5.3, 36, 10), (40, (UF(.5), VF(.64), .48), -18, 26, 6.1, 36, 11), (84, (UF(.5), VF(.72), .35), -3, 35, 7.4, 36, 11), (118, (UF(.5), VF(.76), .30), 6, 39, 8.2, 36, 11))
+_main = Track((114, (U(.11), V(.40), .3), -38, 25, 3.7, 36, 10), (150, (U(.34), V(.47), .3), -33, 28, 4.0, 36, 10), (185, (U(.60), V(.60), .3), -27, 32, 4.5, 36, 10), (206, (U(.68), V(.64), .3), -20, 38, 5.6, 36, 11), (232, (U(.5), V(.66), .2), -12, 47, 8.8, 36, 12), (252, (U(.47), V(.66), .2), -10, 45, 8.0, 36, 11), (290, (U(.49), V(.66), .35), 6, 39, 6.7, 36, 11), (348, (U(.5), V(.64), .40), 26, 31, 5.9, 36, 11))
+_fx = Track((346, (UF(.12), VF(.66), .25), -40, 25, 5.4, 36, 11), (380, (UF(.30), VF(.72), .25), -31, 30, 6.5, 36, 11), (425, (UF(.50), VF(.78), .30), -14, 38, 8.6, 36, 12), (462, (UF(.5), VF(.80), .3), -4, 42, 8.6, 36, 12), (500, (UF(.45), VF(.78), .2), -10, 46, 7.3, 36, 11), (535, (UF(.5), VF(.84), .1), -2, 52, 6.8, 36, 10), (568, (UF(.5), VF(.84), .35), 5, 43, 8.0, 36, 12), (592, (UF(.45), VF(.80), .35), 4, 41, 8.0, 36, 12),
+            (632, (UF(.5), VF(.80), .40), 18, 34, 6.2, 36, 11), (690, (UF(.5), VF(.80), .45), 36, 26, 5.6, 36, 10), (735, (UF(.5), VF(.70), .42), 14, 32, 6.6, 36, 11), (775, (UF(.5), VF(.74), .3), 3, 58, 14, 48, 12), (806, (0, 1.55, 0), 0, 88, 42, 85, 16), (813, (0, 1.6, 0), 0, 90, 44.5, 85, 16), (820, (0, 1.6, 0), 0, 90, 45, 85, 16), (929, (0, 1.6, 0), 0, 90, 43.2, 85, 16))
 TRACKS = {HOOK: _hook, LINE: _main, FACE: _main, SONG: _fx, CARVE: _fx, DRAW: _fx, RISE: _fx, CARD: _fx}
 
 
 class Carve(Film):
     def __init__(s, a):
         s.sc = sc = rig.reset(); rig.render_setup(sc, a.scale, a.spp, blur=a.blur); sc.cycles_curves.shape = 'THICK_LINEAR'; bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; s.blur = a.blur
-        d = np.load(a.passes); s.p = {k: d[k].astype(np.float32) for k in d.files}; n, m = s.p['hook'].shape; s.uu = (np.arange(m) + .5) / m
+        d = np.load(a.passes); s.p = {k: d[k].astype(np.float32) if d[k].ndim == 1 else cv2.resize(d[k].astype(np.float32), (960, LINES), interpolation=cv2.INTER_CUBIC) for k in d.files}; n, m = s.p['hook'].shape; s.uu = (np.arange(m) + .5) / m
         s.w = w = Window(); w.state('f-line'); s.main = fade_nodes(w.screen_mat, 'screen-f-grid.png'); w.knobs['density'].set(2 / 3); s.fx = FXWindow(scale=Z)
-        s.rm = Ridges(n, m, w.groups['picture'], w.coll, radius=.0085); s.rf = Ridges(n, m, s.fx.groups['relief'], s.fx.coll, radius=.0062, rect=FXPLOT)
-        s.tube = Ridges(24, 700, w.groups['picture'], w.coll, z=-.074, radius=.012, skin=False)
+        s.rm = Ridges(n, m, w.groups['picture'], w.coll, radius=.0062); s.rf = Ridges(n, m, s.fx.groups['relief'], s.fx.coll, radius=.0043, rect=FXPLOT)
+        s.tube = Ridges(40, 700, w.groups['picture'], w.coll, z=-.074, radius=.012, skin=False)
         s.scan_m, s.scan_f = s.scan(n, w.groups['picture'], w.coll), s.scan(n, s.fx.groups['relief'], s.fx.coll)
         ring = lathe('ring', [(.066, 0), (.0685, .003), (.071, 0), (.0685, -.003), (.066, 0)], [emission('ring', (1, 1, 1), 2.6)], steps=96, coll=w.coll); ring.parent = w.groups['picture']; s.ring = ring
         s.photo_m, s.photo_f = s.photo('main', PLOT, w.groups['picture'], w.coll), s.photo('fx', FXPLOT, s.fx.groups['relief'], s.fx.coll)
@@ -65,7 +67,11 @@ class Carve(Film):
 
     def photo(s, name, rect, parent, coll):
         """The picture itself, a sheet of light: it falls onto the canvas; the playhead uses it up from the left."""
-        m = picture_material('photo-' + name, img(f'pic-{name}.png'), 1.0); Window.decal(m); f = fade_nodes_emission(m); o = plane('photo-' + name, rect, 0, m, coll, own_uv=True); o.parent = parent; return o, m.node_tree.nodes['power'].outputs[0], f
+        k = N('photo-' + name); uv = k.n('ShaderNodeUVMap', uv_map='UVMap').outputs[0]; pic = k.n('ShaderNodeTexImage', {'Vector': uv}, image=img(f'pic-{name}.png'), interpolation='Cubic', extension='CLIP').outputs[0]; sx = k.n('ShaderNodeSeparateXYZ', {0: uv}).outputs
+        x0, x1, y0, y1 = SHEET[name]; asp = rect[2] / rect[3]; edge = k.n('ShaderNodeValue'); edge.outputs[0].default_value = -1; power = k.n('ShaderNodeValue'); inside = k.math('MINIMUM', k.math('MINIMUM', k.math('SUBTRACT', sx[0], x0), k.math('SUBTRACT', x1, sx[0])), k.math('DIVIDE', k.math('MINIMUM', k.math('SUBTRACT', sx[1], y0), k.math('SUBTRACT', y1, sx[1])), asp))
+        there = k.math('MULTIPLY', k.math('MULTIPLY', inside, 900., clamp=True), k.math('MULTIPLY', k.math('SUBTRACT', sx[0], edge.outputs[0]), 60., clamp=True)); rim = k.math('SUBTRACT', 1.0, k.math('MULTIPLY', k.math('SUBTRACT', inside, .0030), 900., clamp=True)); tone = k.math('POWER', k.n('ShaderNodeSeparateColor', {0: pic}).outputs[0], 1.25)
+        light = k.math('MULTIPLY', k.math('MAXIMUM', k.math('MULTIPLY', rim, .9), k.math('ADD', tone, .012)), power.outputs[0]); e = k.n('ShaderNodeEmission', {'Color': (1., .955, .90), 'Strength': light}); mx = k.n('ShaderNodeMixShader', {0: k.math('MULTIPLY', there, k.math('MAXIMUM', .72, k.math('MULTIPLY', k.math('ADD', tone, rim), 6., clamp=True)))}); k.t.links.new(k.n('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); k.t.links.new(e.outputs[0], mx.inputs[2])
+        o = plane('photo-' + name, rect, 0, k.done(mx), coll, own_uv=True); o.parent = parent; return o, power.outputs[0], edge.outputs[0]
 
     def shot(s, t): return max(i for i, a in enumerate(C[:-1]) if t >= a)
 
@@ -96,12 +102,12 @@ class Carve(Film):
         g = s.fx.groups; lay = 1. if i == HOOK or b >= 41 else ease((b - 39.75) / .9); s.fx.layout(lay)
         for n in ('relief', 'canvas-a', 'canvas-b', 'strip'): key(g[n], 'location'); key(g[n], 'scale')
         e = 1. if i == HOOK else out((b - 25.2) / 2.2, 3) * (1 - ease((b - 53.2) / 2.5)); e += .02 * kick(t) * (0 < e and b >= 32 and b < 53)          # the bar with the modes stands up behind the canvas
-        g['header'].location = (0, 1.02 * e, -.62 * e); g['header'].rotation_euler = (math.radians(52) * e, 0, 0); g['strip'].location.y += 0
+        g['header'].location = (0, .74 * e, -1.02 * e); g['header'].rotation_euler = (math.radians(56) * e, 0, 0); g['strip'].location.y += 0
         for p in ('location', 'rotation_euler'): key(g['header'], p)
         down = lambda t0: -.05 * (out((t - t0) / 3, 2) if t < t0 + 3 else 1 - out((t - t0 - 3) / 8, 3)); s.fx.modes['draw'].location.z = down(B(39.72)) if b >= 39.72 else 0; key(s.fx.modes['draw'], 'location')
         u = head(b); s.scan_m.location.x = U(u); s.scan_f.location.x = s.rf.x[0] + (s.rf.x[-1] - s.rf.x[0]) * u; key(s.scan_m, 'location'); key(s.scan_f, 'location')
         x = brush(b); s.ring.location = (U(x), V(float(melody(x))), .012); key(s.ring, 'location')
-        s.photo_m[0].location.z = s.picture_z(b, 16, -.06); s.photo_f[0].location.z = s.picture_z(b, 32, .80); key(s.photo_m[0], 'location'); key(s.photo_f[0], 'location')
+        s.photo_m[0].location.z = s.picture_z(b, 16, -.06); s.photo_f[0].location.z = s.picture_z(b, 32, .90); key(s.photo_m[0], 'location'); key(s.photo_f[0], 'location')
 
     # ---- what is set once per frame ----
     def set(s, f):
@@ -129,7 +135,7 @@ class Carve(Film):
         s.ring.hide_render = b >= 15.2; s.scan_m.hide_render = False; o, power, edge = s.photo_m; o.hide_render = not 14.5 <= b < 16.25; power.default_value = 1.3 * ease((b - 14.5) / .5) * (1 - ease((b - 16) / .25)); edge.default_value = -1
         def su(q): return (44 + 764 * q) / 824                              # canvas 0..1 -> the screen's picture
         if i == LINE:                                                         # the paint shows up to the brush: grid everywhere, then what is painted
-            m['first'].image = img('screen-f-grid.png'); m['second'].image = img('screen-f-line.png'); m['edge'].default_value = su(x); m['power'].default_value = 1.7; s.rm.ob.hide_render = s.rm.skin.hide_render = True; s.tube.ob.hide_render = False; s.tube_line(b, x, p, k); s.scan_set(s.scan_m, s.rm, 0 * s.rm.y, 0, .008)
+            m['first'].image = m['second'].image = img('screen-f-grid.png'); m['edge'].default_value = -1; m['power'].default_value = 2.0; s.rm.ob.hide_render = s.rm.skin.hide_render = True; s.tube.ob.hide_render = False; s.tube_line(b, x, p, k); s.scan_set(s.scan_m, s.rm, 0 * s.rm.y, 0, .008)
         else:
             m['first'].image = img('screen-f-face.png'); m['edge'].default_value = su(p); m['power'].default_value = .62 + 3.4 * math.exp(-(b - 16) * 3.2); s.tube.ob.hide_render = True; s.rm.ob.hide_render = s.rm.skin.hide_render = False; a = .95
             def H(tt): q = np.clip((head(tt / BEAT) - u) / .03, 0, 1) - 1; return s.p['face'] * (q * q * (2.6 * q + 1.6) + 1) * (u < head(tt / BEAT)) if tt < C[SONG] else s.p['face']
@@ -141,10 +147,10 @@ class Carve(Film):
         r = s.tube; q = np.linspace(0, max(x, 1e-3), r.m); P = np.zeros((r.n, r.m, 3), np.float32); R = np.zeros((r.n, r.m), np.float32); G = np.zeros((r.n, r.m, 3), np.float32); up = np.clip((p - q) / .035, 0, 1); up = up * up * (3 - 2 * up)
         loud = np.interp(q, s.uu, s.p['line']) / s.p['line'].max(); near = np.exp(-((q - p) / .012) ** 2); trail = np.where(q < p, np.exp(-(p - q) / .16), 0); half = r.n // 2
         for j in range(5):                                                    # the sines that run through the paint, ringing against each other
-            c = (j - 2) / 2; P[j, :, 0] = U(0) + 7.64 * q; P[j, :, 1] = V(melody(q)) + .021 * c * (1 - .3 * up) + .010 * np.sin(q * 190 + j * 1.9 - b * 5) * trail; P[j, :, 2] = r.z + .34 * up * loud * (1 + .25 * trail) + .014 * np.sin(q * 240 + j * 2.3 - b * 6) * trail
-            R[j] = (.0095 if j == 2 else .0065) * (1 + .5 * near); G[j] = spectrum(np.array(.86 - .10 * abs(c))) * (mix(.9, 1.7, up) + 2.6 * near + 1.1 * trail)[:, None]
+            c = (j - 2) / 2; P[j, :, 0] = U(0) + 7.64 * q; P[j, :, 1] = V(melody(q)) + .021 * c * (1 - .3 * up) + .010 * np.sin(q * 190 + j * 1.9 - b * 5) * trail; P[j, :, 2] = r.z + .62 * up * loud * (1 + .25 * trail) + .014 * np.sin(q * 240 + j * 2.3 - b * 6) * trail
+            R[j] = (.0125 if j == 2 else .0075) * (1 + .5 * near); G[j] = spectrum(np.array(.86 - .10 * abs(c))) * (mix(.9, 1.7, up) + 2.6 * near + 1.1 * trail)[:, None]
         for j in range(5, r.n):                                               # and the light that falls from it to the canvas
-            d = (j - 4) / (r.n - 4); P[j] = P[2]; P[j, :, 2] = r.z + (P[2, :, 2] - r.z) * (1 - d); R[j] = .0030 * up; G[j] = spectrum(np.array(.62 - .34 * d)) * ((.50 * (1 - d) ** 1.6) * up * (1 + 1.2 * trail))[:, None]
+            d = (j - 4) / (r.n - 4); P[j] = P[2]; P[j, :, 2] = r.z + (P[2, :, 2] - r.z) * (1 - d); R[j] = .0042 * up; G[j] = spectrum(np.array(.70 - .42 * d)) * ((.95 * (1 - d) ** 1.3) * up * (1 + 1.2 * trail))[:, None]
         for a, v, ty in (('position', P, 'vector'), ('radius', R, 'value'), ('glow', G, 'vector'), ('velocity', 0 * P, 'vector')): r.cu.attributes[a].data.foreach_set(ty, v.astype(np.float32).ravel())
         r.cu.update_tag()
 
@@ -162,8 +168,8 @@ class Carve(Film):
             if q > .01: L('key', (-8, 5.5 + swing * .2, 4.5), (-.5, 0, .4), (1.4, 10), 620 * q * flash); L('rim', (8, 4.5, 3), (0, 0, .4), (1.2, 9), 300 * q * flash, cold); L('top', (0, 8.5, 6.5), (0, 2.6, .6), (9, 1.4), 330 * q); L('fill', (UF(.5), -.3, 2.2), (UF(.5), 0, 0), (4.4, 3.2), (55 + 26 * k) * q * flash, (1, .40, .14)); L('sheen', (2, 9, 7), (0, 0, 0), (2, 8), 30 * q)
             if z > .01:
                 e = ease((b - 56) / 8); g = 1.0 * (1 + 1.6 * math.exp(-(b - 56) * 2.4) * (b >= 56)) * z; L('key', (-9 + 18 * e, 5, 7), (-3 + 6 * e, 0, 0), (1.8, 10), 1050 * g); L('rim', (9, 5, 5), (0, 0, 0), (1.4, 9), 420 * g, cold); L('top', (0, 7, 9), (0, 0, 0), (10, 2.5), 1150 * g); L('sheen', (-7 + 14 * e, 3, 24), (0, 0, 0), (3, 9), 160 * z); L('fill', (0, -6, 3.2), (0, -2.2, 0), (9, 1.2), 230 * g); L('edge', (0, 8, .6), (0, 2.6, -.1), (10, .8), 380 * g, cold)
-        a = math.radians(az); warm = (.060 + .05 * k * (b < 8 or b >= 32)) * (1 + 1.5 * math.exp(-max(b - 32, 0)) * (b >= 32))
-        if z < .98: s.glow((-math.sin(a), math.cos(a), -math.tan(math.radians(max(el - 14, 0))) * .8), warm * (1 - z), (.44, .15, .26), 8)
+        a = math.radians(az); warm = (.046 + .05 * k * (b < 8 or b >= 32)) * (1 + 1.5 * math.exp(-max(b - 32, 0)) * (b >= 32))
+        if z < .98: s.glow((-math.sin(a), math.cos(a), -math.tan(math.radians(max(el - 14, 0))) * .8), warm * (1 - z), (.44, .15, .26), 12)
         else: s.glow((0, .05, -1), .10, (.44, .15, .28), 55)
 
     def frame(s, f):
@@ -171,13 +177,6 @@ class Carve(Film):
         s.sc.frame_set(f); hidden = None
         for at in ((f - .25, f + .25) if s.blur else (f,)): s.move(f, at, at)
         s.move(f, f, f); s.set(f); s.sc.frame_set(f)
-
-
-def fade_nodes_emission(m):
-    """A sheet's light, switched off left of an edge (0..1 across it)."""
-    t = m.node_tree; n, l = t.nodes, t.links; e = next(x for x in n if x.type == 'EMISSION'); v = n.new('ShaderNodeValue'); v.outputs[0].default_value = -1; uv = n['picture'].inputs[0].links[0].from_socket; sx = n.new('ShaderNodeSeparateXYZ'); l.new(uv, sx.inputs[0])
-    a = n.new('ShaderNodeMath'); a.operation = 'SUBTRACT'; l.new(sx.outputs[0], a.inputs[0]); l.new(v.outputs[0], a.inputs[1]); b = n.new('ShaderNodeMath'); b.operation = 'MULTIPLY'; b.use_clamp = True; b.inputs[1].default_value = 50; l.new(a.outputs[0], b.inputs[0])
-    c = n.new('ShaderNodeMath'); c.operation = 'MULTIPLY'; l.new(b.outputs[0], c.inputs[0]); l.new(n['power'].outputs[0], c.inputs[1]); l.new(c.outputs[0], e.inputs[1]); return v.outputs[0]
 
 
 if __name__ == '__main__':
