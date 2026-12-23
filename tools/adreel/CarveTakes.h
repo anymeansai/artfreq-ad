@@ -149,6 +149,8 @@ void filmCarveWindow (const juce::File& outputDir)
     take.editor->setVisible (true);
     juce::Desktop::setMousePosition ({ 4000, 4000 });
     pump (200);
+    take.editor->createComponentSnapshot (take.editor->getLocalBounds(), true, 1.0f);
+    pump (2500);                                      // open for a moment: from then on the plug-in keeps the song it hears, and shows no stand-in
 
     const auto pass = juce::roundToInt (std::ceil (8.5 * 60.0 / heroBpm * framesPerSecond));
     juce::Image black (juce::Image::ARGB, 400, 400, true);   // a stencil of a speck in the top corner: an empty canvas

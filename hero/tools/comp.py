@@ -34,7 +34,7 @@ WORDS_F = [                                                         # what we wo
     (232, 341, ('You can drop in', 'a picture too'), 'cut', ''),
     (349, 436, ('ArtFreq FX goes', 'on your mix'), 'cut', 'The effect that comes with ArtFreq Pro'),
 ]                                                                   # and no more: from the drop on, the words are the ones ArtFreq FX writes into the song
-CARD_F = (813, 820, 827, 834); RENDER_F = (0, 556, '3D render')                # on every picture that is not the window itself
+CARD_F = (813, 820, 827, 834); RENDER_F = (0, 549, '3D render')                # on every picture that is not the window itself
 WORDS_E2 = [                                                        # Ad E again, said the way we would say it
     (0, 41, ('We drew', 'this sound'), ''),
     (87, 144, ('You can draw',), 'cut'),
@@ -104,7 +104,10 @@ def card_e2(part):
 class Titles:
     def __init__(s, f=False):
         s.w = [(a, b, (lit(r, small=small[0]) if f else words(r, SIZE, LEAD, *small)), 'play' if f and a else how) for a, b, r, how, *small in WORDS]; s.c = [CARDS(i) for i in range(4)]
-        if f: s.w.append((*RENDER_F[:2], layer(lambda d, im: text(d, (L, 1500), RENDER_F[2], font(30, 'Medium'), fill=(255, 255, 255, 150))), 'cut'))
+        if f:
+            tag = layer(lambda d, im: text(d, (L, 1500), RENDER_F[2], font(32, 'Medium'), fill=(255, 255, 255, 235)))
+            dark = np.clip(cv2.GaussianBlur(tag[..., 3], (0, 0), 9) * 2.6 + cv2.GaussianBlur(tag[..., 3], (0, 0), 3) * .8, 0, .72)[..., None]
+            s.w.append((*RENDER_F[:2], np.concatenate([tag[..., :3], tag[..., 3:] + dark * (1 - tag[..., 3:])], 2), 'cut'))
 
     def over(s, rgb, f):
         """rgb 0..1, finished picture. Text is laid on last, so nothing in the grade touches it."""
@@ -125,7 +128,7 @@ class Titles:
 
 class Filmed:
     """The plug-in's window as filmed, laid on the studio's grey. Only its size is changed, and the light it throws behind itself is added."""
-    FROM, FADE, FIRST, W, MID, LOW = 552, 10, 540, 1040, 610, 868          # first frame, length of the dissolve, the film's first frame; width and top edge of the window, before and on the card
+    FROM, FADE, FIRST, W, MID, LOW = 546, 12, 540, 1040, 610, 868          # first frame, length of the change (out to the bare ground and in again, its middle on beat 38, so that the two faces never overlap), the film's first frame; width and top edge of the window, before and on the card
     def __init__(s, path): s.c = cv2.VideoCapture(path); s.n = -1; s.q = {}; s.lock = threading.Lock(); s.last = int(s.c.get(cv2.CAP_PROP_FRAME_COUNT)) - 1
 
     def picture(s, f):
@@ -152,7 +155,7 @@ CARDS = card; BLOOM = .10; FILM = None
 def finish(path, f, titles, size):
     if FILM and f >= FILM.FROM and not isinstance(path, np.ndarray):
         a = FILM.frame(f); q = (f - FILM.FROM + 1) / FILM.FADE
-        if q < 1: q = q * q * (3 - 2 * q); a = grade(read_exr(path), f, bloom_amount=BLOOM) * (1 - q) + a * q
+        if q < 1: b = FILM.ground(f); z = abs(2 * q - 1); z = z * z * (3 - 2 * z); a = b * (1 - z) + (a if q >= .5 else grade(read_exr(path), f, bloom_amount=BLOOM)) * z
         path = a
     a = path if isinstance(path, np.ndarray) else grade(read_exr(path), f, bloom_amount=BLOOM); h = size * 16 // 9
     if a.shape[1] != size: a = np.clip(cv2.resize(a, (size, h), interpolation=cv2.INTER_LANCZOS4 if a.shape[1] < size else cv2.INTER_AREA), 0, 1)

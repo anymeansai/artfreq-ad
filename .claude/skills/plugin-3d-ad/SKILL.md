@@ -69,6 +69,9 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
   (Space Grotesk Bold, 30 lines, 500 to 2500 Hz, 8 bars: sharp and readable); `comp.py` lays it down (`lit`).
 - **3D shots carry a small "3D render"**: the plug-ins have no 3D view.
 - **The sound is what the plug-in put out.** Level, room and gentle EQ are fine, tuning or doubling its notes is not.
+- **Look for the plug-in's own label under the canvas in every capture: it must say "Your track".** "Stand-in song" is made-up noise the plug-in
+  shows until it has heard a pass; it once ended up in a finished film. The window must be painted once and stay open 2.5 s before the song starts.
+- **Two pictures of the same thing at different sizes must not dissolve into each other** (two faces at once). Fade out to the bare ground and in again, the middle on a beat.
 - **Never show a hole.** Carve alone leaves a black shape: "a black hole where the face was. Looks like shit." Use Carve + Draw.
 - ArtFreq FX writing words over a song: Level -8 dB and 320 lines are readable and still musical. At -4.5 dB the highs get 9 dB louder and hurt.
 

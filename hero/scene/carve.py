@@ -4,8 +4,8 @@
 
 Beats (one = 14.516 frames):  0 the face in the song   8 ArtFreq: a line is painted and played   16 a picture is dropped in and played
 24 ArtFreq FX: the song runs through it   32 DROP, Carve + Draw: the picture goes into the song, the camera stands still
-38.5 - 64 the film shows the plug-in's own window instead, filmed (tools/adreel --takes f-type, laid in by tools/comp.py --window);
-the scenes for those beats are still here, but frames after 561 are not used.
+38 - 64 the film shows the plug-in's own window instead, filmed (tools/adreel --takes f-type, laid in by tools/comp.py --window);
+the scenes for those beats are still here, but frames after 551 are not used.
 All that stands up is a recording: how loud each frequency was at each moment (tools/landscapes.py)."""
 import argparse, math, os, sys, time
 import numpy as np, bpy, cv2

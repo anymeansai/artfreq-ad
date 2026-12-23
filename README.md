@@ -152,28 +152,30 @@ The slow one: 31 seconds, 1080x1920, eight shots of four seconds. It shows what 
 | 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw / VST3 and AU instrument |
 | 16 to 24 | face_depth.png falls onto the canvas and is played | You can drop in a picture too |
 | 24 to 32 | ArtFreq FX, the plain window, a song running through it; then the picture stands up into hills | ArtFreq FX goes on your mix / The effect that comes with ArtFreq Pro |
-| 32 to 38.5 | The drop, in Carve + Draw: the face comes up out of the song behind the playhead. The camera stands still | (none) |
-| 38.5 to 42 | ArtFreq FX's own window, filmed: the same face in the same song | (none) |
-| 42 to 56 | The same window: + Text, two lines are typed, and ArtFreq FX puts them into the song | YOUR NAME HERE, written by the plug-in |
+| 32 to 38 | The drop, in Carve + Draw: the face comes up out of the song behind the playhead. The camera stands still | (none) |
+| 38 to 42 | A short fade, then ArtFreq FX's own window, filmed: the same face in the same song | (none) |
+| 42 to 56 | Cut on the beat to a new text box in the same window: two lines are typed, and ArtFreq FX puts them into the song | YOUR NAME HERE, written by the plug-in |
 | 56 to 64 | The window goes on running | ArtFreq. Put a picture in your song. VST3 and AU plug-ins, ArtFreq FX comes with ArtFreq Pro |
 
 What is real:
 
-- **From beat 38.5 on it is the plug-in, filmed** (`tools/adreel --takes f-type`): ArtFreq FX 1.1.2's own editor on its own processor, with this song
-  running through it. Nothing is drawn on the window; it is scaled down, given round corners and laid on a grey ground. The clicks and keys are scripted,
-  and the canvas is given the time it needs to measure its picture, which on a slow machine takes longer than the film.
-- **The big orange captions were made with ArtFreq**: each line typed into it as a text and played, cut out of its canvas, which shows the
-  real sound (`--takes f-words`, `hero/assets/words/`). A glow was added. ArtFreq has no caption tool; the small white lines are ordinary type.
+- **From beat 38 on it is the plug-in, filmed** (`tools/adreel --takes f-type`): ArtFreq FX 1.1.2's own editor on its own processor, with this song
+  running through it. Nothing is drawn on the window; it is scaled down, given round corners and laid on a grey ground. The keys are scripted. On beat 42 the film
+  jumps to a text box that is already there, pulled over the whole canvas, with Level and Density set for words and the face taken away: a user does that by hand first.
+  The canvas is given the time it needs to measure its picture, which on a slow machine takes longer than the film.
+- **The big orange captions were made with ArtFreq**: each line set as a text of its own, cut out of its canvas, which shows the
+  sound it makes of them (`--takes f-words`, `hero/assets/words/`). A glow was added. ArtFreq has no caption tool; the small white lines are ordinary type.
 - **The 3D shots are renders and say so** ("3D render", bottom left). The plug-ins have no 3D view. The windows in them are the plug-ins' own
   editors, captured at 8x; metal, glass, depth, and the bar with the modes standing up are styling.
 - **The landscapes are recordings.** Every hill is how loud one frequency was at one moment of what the plug-in put out
-  (`hero/tools/landscapes.py`). ArtFreq's own face is levelled with one smooth curve over frequency, so that the high
+  (`hero/tools/landscapes.py`). In the 3D shots they fill up behind the playhead; the real canvas shows the whole last pass at once. ArtFreq's own face is levelled with one smooth curve over frequency, so that the high
   half stands as tall as the low half.
 - **The face and the words in the song are ArtFreq FX's work.** The song went through the plug-in in Carve + Draw (Depth -80 dB), and what
-  you hear from beat 24 on is that recording. Nothing is cut out or added in the mix except the impacts, clicks and key ticks.
+  you hear from beat 24 on is that recording. The song goes in 7.5 dB down, so that the plug-in has room. Nothing is cut out or drawn in afterwards: the mix
+  rides the level, lifts everything above 300 Hz by 3.5 dB (beats 0 to 8 and 32 to 64), takes 2 dB off the top before the drop, and adds the impacts, clicks and key ticks.
 - **The line and the face alone** (beats 8 to 24) are ArtFreq's own output, with the song quiet underneath. They are levelled and given some room, and
   the face's lowest and highest tones are turned down.
-- Styling: the falling sheet with the picture and its file name on it, the light under the painted line, the impacts and whooshes.
+- Styling: the falling sheet with the picture and its file name on it, the extra light on the face, the light under the painted line, the impacts and whooshes.
 - The face is MakeHuman's base head (CC0), nobody real. The music is "Rising Forest" by Diego Nava (`hero/sounds.md`).
 
 `hero/build_f.sh <work dir> <ArtFreqAdReel>` makes all of it. What can be used again (3D models of both windows, the film
