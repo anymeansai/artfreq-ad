@@ -77,7 +77,7 @@ TILT = {'inspector': (0, -24), 'toolbar': (24, 0), 'header': (46, 0), 'footer': 
 
 class Film:
     def __init__(s, a):
-        s.sc = sc = rig.reset(); rig.render_setup(sc, a.scale, a.spp, blur=a.blur); bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+        s.sc = sc = rig.reset(); rig.render_setup(sc, a.scale, a.spp, blur=a.blur); sc.cycles_curves.shape = 'THICK_LINEAR'; bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
         s.w = w = Window(); w.state('line'); c = w.coll
         w.keys['brush-key'] = slab('key-brush-key', (54.5, 62.5, 35.5, 23.5), -.02, .045, [w.panel, w.edge], (5,) * 4, .012, coll=c); w.keys['brush-key'].parent = w.groups['toolbar']
         d = np.load(a.film); s.frames = list(d['frames']); s.h = d['h']
