@@ -129,6 +129,8 @@ What is real:
   bright), ArtFreq plays that picture, and each glowing line is one of its sine waves, standing as high as
   that wave is loud in the recording (`hero/tools/heights.py`). ArtFreq plays still pictures: the movement
   is 149 of them, one per frame.
+  Three things there are styling: the painted line is drawn as one tube of light, the pointing fingertip is
+  rounded off (a depth picture ends in a wall), and the ring that leaves the opening hand is flattened and lit.
 - **You can hear it.** The first note is the painted line at 16 lines, a single sine. From the drop, ArtFreq plays the finished drawing once under the track, in time with
   the playhead: 2 bars at 124 BPM. A spectrogram of the ad shows the line and the hand.
 - The music is "Rising Forest" by Diego Nava. Credits and what is not in this repository: `hero/sounds.md`.
