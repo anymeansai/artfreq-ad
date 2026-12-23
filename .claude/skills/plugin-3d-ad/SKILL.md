@@ -21,6 +21,8 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
   inside. In code: `scene/ui3d.py` (`Window`) and `scene/fx_window.py` (`FXWindow`).
 - **Films without words**: `saved/*clean*.mp4`. A cutdown, new words or another language needs only these and
   `tools/comp.py` (`comp.py saved/clean.mp4 out.mp4 --ad e2`): 2 minutes, not hours.
+  Ad F's film is in two halves; join them first, from the repo's root:
+  `printf "file '%s'\n" $PWD/hero/saved/f-clean-{1,2}.mp4 > /tmp/l.txt; ffmpeg -f concat -safe 0 -i /tmp/l.txt -c copy f-clean.mp4`, then `comp.py f-clean.mp4 out.mp4 --ad f`.
 - **Recordings and landscapes**: `f/passes.npz`, `saved/film.npz`, `saved/sound/`.
 
 ## What the owner wants
@@ -28,6 +30,8 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 - Only the artfreq-ad repository may change. The plug-in repositories are for reading.
 - Original pictures made by running the real plug-in. Real, licensed music, never synthesised.
 - Not rushed: style frames, then a rough cut, then the full render. Ask when a choice is really the owner's.
+- **Say the render time before it starts** (frames x 25 s: 15 s of film = 3 h, 30 s = 5-6 h on 4 cores without a graphics card), show the rough cut
+  before the full render, and first ask whether new words or a new cut of a saved film (minutes) would do.
 - **No cover image.** They pick one from the video, so make sure several frames would work as one.
 - "Shows what the plug-in is actually doing" beats fast cutting. One idea per shot, 4 to 8 seconds each.
 
