@@ -3,11 +3,12 @@
     python3 comp.py <exr dir> <out.mp4> [--audio mix.wav] [--size 1080] [--frames 0-449] [--crf 14]
     python3 comp.py <exr dir> <out dir> --stills 0,250,400
     python3 comp.py <film without words.mp4> <out.mp4> --audio ...      (new words on a finished film)
+    --window f-type.mkv: Ad F from frame 552 on is the plug-in's own window as it was filmed (tools/adreel --takes f-type)
     --clean: without any words      --ad f: the words of Ad F (frames 0-928); --ad e2: Ad E re-worded
 
 The words are flat, white and still, and come and go with the cuts. Positions are for 1080x1920 and
 keep clear of the bars, buttons and captions that Reels, TikTok and Shorts lay over a video."""
-import argparse, os, subprocess, sys
+import argparse, os, subprocess, sys, threading
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,15 +29,12 @@ SIZE, LEAD = 114, 122
 CARD = (363, 370, 377, 377)                                         # the name lands with the slam, the rest on the next two half beats
 SMALL = 'Instrument plug-in for VST3 and AU'
 WORDS_F = [                                                         # what we would say to another producer, not slogans; under it, smaller, a fact
-    (0, 98, ('We put a face', 'in this song'), 'cut', '3D spectrogram of the song after ArtFreq FX'),
+    (0, 98, ('We put a face', 'in this song'), 'cut', ''),
     (116, 205, ('ArtFreq plays', 'what you draw'), 'cut', 'VST3 and AU instrument'),
     (232, 341, ('You can drop in', 'a picture too'), 'cut', ''),
     (349, 436, ('ArtFreq FX goes', 'on your mix'), 'cut', 'The effect that comes with ArtFreq Pro'),
-    (468, 577, ('It mutes the song', 'where the face is'), 'cut', ''),
-    (582, 690, ('Carve + Draw also', 'plays the face'), 'cut', ''),
-    (756, 810, ('This is how it looks', 'in the plug-in'), 'cut', ''),
-]
-CARD_F = (813, 820, 827, 834)
+]                                                                   # and no more: from the drop on, the words are the ones ArtFreq FX writes into the song
+CARD_F = (813, 820, 827, 834); RENDER_F = (0, 556, '3D render')                # on every picture that is not the window itself
 WORDS_E2 = [                                                        # Ad E again, said the way we would say it
     (0, 41, ('We drew', 'this sound'), ''),
     (87, 144, ('You can draw',), 'cut'),
@@ -62,6 +60,18 @@ def words(rows, size=SIZE, lead=LEAD, small=''):
         for i, r in enumerate(rows): r and text(d, (L - size * .04, T + size * .74 + i * lead), r, font(size), track=-.022)
         if small: text(d, (L, T + size * .74 + (len(rows) - 1) * lead + 68), small, font(38, 'Medium'), fill=(255, 255, 255, 205), track=-.005)
     return layer(p)
+
+
+def lit(rows, size=108, lead=122, small=''):
+    """The same words made with ArtFreq: each row typed into it and played, cut out of its canvas (tools/adreel --takes f-words), at the size the font would have."""
+    a = words(('',), SIZE, LEAD) * 0; f = font(size)
+    for i, r in enumerate(rows):
+        im = cv2.imread(f"{A}/words/{r.lower().replace(' ', '-')}.png")[..., ::-1].astype(np.float32) / 255; h, w = im.shape[:2]; im = im[int(h * .012):int(h * .988), int(w * .016):int(w * .984)]          # without the box's own border
+        on = np.where((im.max(2) > .6).any(0))[0]; im = im[:, on[0]:on[-1] + 1]; x0, y0, x1, y1 = f.getbbox(r, anchor='ls'); W, H = x1 - x0, round((y1 - y0) / .92 * .976); im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA); mx = im.max(2, keepdims=True); k = np.clip((mx - .13) / .22, 0, 1)
+        y = round(T + size * .74 + i * lead + y0 - H * .03); a[y:y + H, L:L + W, :3] = im * k; a[y:y + H, L:L + W, 3:] = k
+    a[..., :3] += (cv2.GaussianBlur(a[..., :3], (0, 0), 14) * .5 + cv2.GaussianBlur(a[..., :3], (0, 0), 4) * .2) * (1 - a[..., 3:] * .85)
+    if small: a = a + (b := layer(lambda d, im: text(d, (L, T + size * .74 + (len(rows) - 1) * lead + 76), small, font(38, 'Medium'), fill=(255, 255, 255, 205), track=-.005)))
+    return a
 
 
 def card(part):
@@ -92,7 +102,9 @@ def card_e2(part):
 
 
 class Titles:
-    def __init__(s): s.w = [(a, b, words(r, SIZE, LEAD, *small), how) for a, b, r, how, *small in WORDS]; s.c = [CARDS(i) for i in range(4)]
+    def __init__(s, f=False):
+        s.w = [(a, b, (lit(r, small=small[0]) if f else words(r, SIZE, LEAD, *small)), 'play' if f and a else how) for a, b, r, how, *small in WORDS]; s.c = [CARDS(i) for i in range(4)]
+        if f: s.w.append((*RENDER_F[:2], layer(lambda d, im: text(d, (L, 1500), RENDER_F[2], font(30, 'Medium'), fill=(255, 255, 255, 150))), 'cut'))
 
     def over(s, rgb, f):
         """rgb 0..1, finished picture. Text is laid on last, so nothing in the grade touches it."""
@@ -104,24 +116,54 @@ class Titles:
             if w != 1080: a = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
             rgb = rgb * (1 - a[..., 3:] * k) + a[..., :3] * k
         for a, b, im, how in s.w:
-            if a <= f <= b: put(im, 1 if how == 'cut' else min(1, (f - a + 1) / 3 if a else 1, (b - f + 1) / 4))
+            if a <= f <= b and how == 'play' and f - a < 14: x = L + (760 + 60) * (f - a + 1) / 14; im = im * np.clip((x - np.arange(1080, dtype=np.float32)) / 24 + .5, 0, 1)[None, :, None]          # it plays in from the left
+            if a <= f <= b: put(im, 1 if how in ('cut', 'play') else min(1, (f - a + 1) / 3 if a else 1, (b - f + 1) / 4))
         for i, im in enumerate(s.c):
             if f >= CARD[i]: put(im, 1, 1 + .04 * max(0, 1 - (f - CARD[0]) / 4) ** 2 if i == 0 else 1)
         return rgb
 
 
-CARDS = card; BLOOM = .10
+class Filmed:
+    """The plug-in's window as filmed, laid on the studio's grey. Only its size is changed, and the light it throws behind itself is added."""
+    FROM, FADE, FIRST, W, MID, LOW = 552, 10, 540, 1040, 610, 868          # first frame, length of the dissolve, the film's first frame; width and top edge of the window, before and on the card
+    def __init__(s, path): s.c = cv2.VideoCapture(path); s.n = -1; s.q = {}; s.lock = threading.Lock(); s.last = int(s.c.get(cv2.CAP_PROP_FRAME_COUNT)) - 1
+
+    def picture(s, f):
+        i = min(f - s.FIRST, s.last)
+        with s.lock:
+            while s.n < i:
+                ok = s.c.grab(); s.n += 1
+                if s.n >= s.FROM - s.FIRST: s.q[s.n] = s.c.retrieve()[1]
+            return s.q[i] if i == s.last else s.q.pop(i)
+
+    def ground(s, f):
+        y, x = np.mgrid[0:1920, 0:1080].astype(np.float32); v = .050 + .026 * np.exp(-((y - 560) / 620) ** 2 - ((x - 540) / 700) ** 2); return v[..., None] * np.float32([.98, .98, 1.04])
+
+    def frame(s, f):
+        w = s.picture(f)[..., ::-1].astype(np.float32) / 255; W = s.W; H = round(W * w.shape[0] / w.shape[1]); w = np.clip(cv2.resize(w, (W, H), interpolation=cv2.INTER_AREA), 0, 1); t = np.clip((f - CARD[0] + 1) / 9, 0, 1); top = s.MID + (s.LOW - s.MID) * (1 - (1 - t) ** 3); a = s.ground(f)
+        m = np.zeros((H * 4, W * 4), np.uint8); r = 40; cv2.rectangle(m, (r, 0), (W * 4 - r, H * 4), 255, -1); cv2.rectangle(m, (0, r), (W * 4, H * 4 - r), 255, -1); [cv2.circle(m, c, r, 255, -1) for c in ((r, r), (W * 4 - r, r), (r, H * 4 - r), (W * 4 - r, H * 4 - r))]; m = cv2.resize(m, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        M = np.float32([[1, 0, (1080 - W) / 2], [0, 1, top]]); im = cv2.warpAffine(w, M, (1080, 1920), flags=cv2.INTER_LINEAR); k = cv2.warpAffine(m, M, (1080, 1920), flags=cv2.INTER_LINEAR)[..., None]
+        light = cv2.resize(cv2.GaussianBlur(cv2.resize(im ** 2.2, (135, 240), interpolation=cv2.INTER_AREA), (0, 0), 13), (1080, 1920), interpolation=cv2.INTER_CUBIC); a = (np.maximum(a, 0) ** 2.2 + .10 * np.maximum(light, 0)) ** (1 / 2.2)
+        edge = np.clip(cv2.GaussianBlur(k, (0, 0), 1.2)[..., None] - k, 0, 1); a = a * (1 - k) + im * k + .10 * edge
+        g = cv2.GaussianBlur(np.random.default_rng(1000 + f).normal(0, 1, (1920, 1080)).astype(np.float32), (0, 0), .7)[..., None] * 1.6; return np.clip(a + g * .012 * (1 - k) * (1 - .6 * a.mean(2, keepdims=True)), 0, 1)
+
+
+CARDS = card; BLOOM = .10; FILM = None
 def finish(path, f, titles, size):
+    if FILM and f >= FILM.FROM and not isinstance(path, np.ndarray):
+        a = FILM.frame(f); q = (f - FILM.FROM + 1) / FILM.FADE
+        if q < 1: q = q * q * (3 - 2 * q); a = grade(read_exr(path), f, bloom_amount=BLOOM) * (1 - q) + a * q
+        path = a
     a = path if isinstance(path, np.ndarray) else grade(read_exr(path), f, bloom_amount=BLOOM); h = size * 16 // 9
     if a.shape[1] != size: a = np.clip(cv2.resize(a, (size, h), interpolation=cv2.INTER_LANCZOS4 if a.shape[1] < size else cv2.INTER_AREA), 0, 1)
     return (np.clip(titles.over(a, f), 0, 1) * 255 + .5).astype(np.uint8)
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--clean', action='store_true'); p.add_argument('--ad', default='e'); p.add_argument('--crf', default='14'); p.add_argument('--step', type=int, default=1, help='only every n-th picture was rendered (a rough cut)'); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--window'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--clean', action='store_true'); p.add_argument('--ad', default='e'); p.add_argument('--crf', default='14'); p.add_argument('--step', type=int, default=1, help='only every n-th picture was rendered (a rough cut)'); a = p.parse_args()
     if a.ad == 'f': WORDS, CARD, CARDS, SIZE, LEAD, BLOOM = WORDS_F, CARD_F, card_f, 94, 102, .055; a.frames = '0-928' if a.frames == '0-449' else a.frames
     if a.ad == 'e2': WORDS, CARDS = WORDS_E2, card_e2
-    t = Titles()
+    FILM = Filmed(a.window) if a.window else None; t = Titles(a.ad == 'f')
     if a.clean: t.w = t.c = []                                      # the picture alone, to put other words on
     if a.stills:
         os.makedirs(a.out, exist_ok=True)

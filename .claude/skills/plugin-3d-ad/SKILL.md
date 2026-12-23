@@ -11,7 +11,7 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 |---|---|---|---|---|
 | E `ad-artfreq-hookE.mp4` | 15 s, 13 shots | fast, cut to the beat | `scene/shots.py` | `build.sh` |
 | E v2 `ad-artfreq-hookE-v2.mp4` | 15 s | the same film with plainer words | `comp.py --ad e2` | `build.sh` |
-| F `ad-artfreq-fx.mp4` | 31 s, 8 shots | slow, shows what the plug-in does | `scene/carve.py` | `build_f.sh` |
+| F `ad-artfreq-fx.mp4` | 31 s, 7 shots | slow, shows what the plug-in does; ends in the real window, filmed | `scene/carve.py`, `adreel --takes f-type` | `build_f.sh` |
 
 ## Look here before making anything
 
@@ -33,6 +33,10 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 - **Say the render time before it starts** (frames x 25 s: 15 s of film = 3 h, 30 s = 5-6 h on 4 cores without a graphics card), show the rough cut
   before the full render, and first ask whether new words or a new cut of a saved film (minutes) would do.
 - **No cover image.** They pick one from the video, so make sure several frames would work as one.
+- **Only real examples of what the plug-in can do** ("I don't want to false advertise"). See "Real, and labelled" below.
+- **The camera stays still while something happens.** "Flying the camera all over the place, it's hard to see even what this
+  plugin does." One slow move into a shot at most, then it stops.
+- **A fix is a fix**: replace the parts they named, crossfade them in, leave the rest of the film alone.
 - "Shows what the plug-in is actually doing" beats fast cutting. One idea per shot, 4 to 8 seconds each.
 
 ## Steps
@@ -56,12 +60,26 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 8. **Finish**: `comp.py` (master), then H.264 at CRF 18. Check length, loudness, black or frozen frames.
 9. **Save**: film without words, models, recordings into `hero/saved/`, commit, push. The machine is wiped afterwards.
 
+## Real, and labelled
+
+- **At least a third of the film is the real window, filmed** (`tools/adreel --takes f-type`, laid in by `comp.py --window`): the plug-in
+  running on the song you hear, someone's words typed into it, the result on its own canvas. It costs 2 minutes, not hours, and it is
+  what people believe. Film it at `--scale 3`. Change its look with the plug-in's own controls, never in the edit.
+- **Let the plug-in write the words.** `--takes f-words` types a caption into ArtFreq and cuts it out of the canvas
+  (Space Grotesk Bold, 30 lines, 500 to 2500 Hz, 8 bars: sharp and readable); `comp.py` lays it down (`lit`).
+- **3D shots carry a small "3D render"**: the plug-ins have no 3D view.
+- **The sound is what the plug-in put out.** Level, room and gentle EQ are fine, tuning or doubling its notes is not.
+- **Never show a hole.** Carve alone leaves a black shape: "a black hole where the face was. Looks like shit." Use Carve + Draw.
+- ArtFreq FX writing words over a song: Level -8 dB and 320 lines are readable and still musical. At -4.5 dB the highs get 9 dB louder and hurt.
+
 ## Words: it must not sound like AI
 
 The owner's own test, about a line that failed ("Up is pitch, across is time."): "sounds so ai". What gives it away, and what to do:
 
 - **Say it the way you would tell another producer in the room**: one whole, plain sentence about what is on screen now.
-  Good: "We put a face in this song", "You can drop in a picture too", "It mutes the song where the face is".
+  Good: "We put a face in this song", "You can drop in a picture too".
+- **Never explain the picture.** These failed, in capitals: "It mutes the song where the face is", "This is how it looks in the plug-in".
+  If a shot needs a sentence to be understood, change the shot. From the moment the real window is on screen, write nothing on top.
 - **No slogans**: nothing you could put on a T-shirt, no mirrored pairs ("up is this, across is that"), no "not X, it's Y",
   no rule of three, no two-word commands ("Draw it."), no question that answers itself, no "becomes", "meets", "unlock".
 - **No full stops** at the end of captions, and never several captions in a row with the same shape or length.

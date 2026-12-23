@@ -20,7 +20,9 @@
 | `models/artfreq-fx-song.blend` | The whole scene: the song as a landscape with the face in it, the window, camera and lights | |
 | `models/sleeping-face.blend` | The face, eyes closed (MakeHuman's head, CC0) | |
 | `f-clean-1.mp4`, `f-clean-2.mp4` | The finished, graded film with no words and no sound, 1080x1920, in two halves (GitHub's limit is 100 MB a file) | 5.4 h of rendering |
-| `../f/passes.npz` | The landscapes: how loud each of 160 frequencies was at 960 moments of a 2-bar pass, for the song, the carve, the face in the gap, the face alone and the painted line | |
+| `window/f-type.mp4` | **ArtFreq FX's real window at work, filmed**: the face in the song, + Text, YOUR NAME HERE typed and played. 2160x1320, 13 s, no sound; its first picture is the ad's picture 540. `comp.py --window` lays it into the film | 2 min |
+| `../assets/words/` | The captions made with ArtFreq, cut out of its canvas | |
+| `../f/passes.npz` | The landscapes: how loud each of 160 frequencies was at 960 moments of a 2-bar pass, for the song, the carve, the face in the gap (`drop`: on beat 32), the face alone and the painted line | |
 | `sound/f-line.flac`, `sound/f-face.flac` | ArtFreq alone, playing the painted line and the face | |
 | `../assets/tex/` | Both windows' pictures at 8 times their size, and the two face pictures (`pic-*.png`) | |
 

@@ -333,6 +333,9 @@ struct Take
         processor->rebuildPlanIfNeeded();
         pump (45);
 
+        if (beforePicture != nullptr)
+            beforePicture();
+
         if (live)
             liveView->resized();   // its picture redrawn from the columns at the snapshot's scale
 
@@ -440,6 +443,8 @@ struct Take
         camera.height = juce::roundToInt (static_cast<float> (area.getHeight()) * scale);
         cameras.push_back (camera);
     }
+
+    std::function<void()> beforePicture;   // a take's last word before the window is drawn
 
     void film (int numFrames)
     {
@@ -1310,6 +1315,19 @@ int main (int argc, char* argv[])
             carvePlan.song = cwd.getChildFile (value);
         else if (option == "--name")
             carvePlan.name = value;
+        else if (option == "--text")
+            carvePlan.text = value;
+        else if (option == "--font")
+            carvePlan.font = value.getIntValue();
+        else if (option == "--words")
+        {
+            const auto v = juce::StringArray::fromTokens (value, ",", {});
+            check (v.size() == 4, "--words takes four numbers");
+            carvePlan.textLow = v[0].getFloatValue();
+            carvePlan.textHigh = v[1].getFloatValue();
+            carvePlan.textLevel = v[2].getFloatValue();
+            carvePlan.textDensity = v[3].getFloatValue();
+        }
         else if (option == "--curve")
             carvePlan.curve = cwd.getChildFile (value);
         else if (option == "--mode")
@@ -1378,6 +1396,8 @@ int main (int argc, char* argv[])
     // Ad F (CarveTakes.h): a song through ArtFreq FX.
     if (wanted.contains ("f-carve"))     filmCarve (outputDir);
     if (wanted.contains ("f-ui"))        filmCarveWindow (outputDir);
+    if (wanted.contains ("f-type"))      filmCarveTyping (outputDir);
+    if (wanted.contains ("f-words"))     filmCaptions (outputDir);
     if (wanted.contains ("f-main"))      filmMainWindow (outputDir);
 
     pump (50);

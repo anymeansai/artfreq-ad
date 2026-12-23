@@ -3,8 +3,9 @@
     python3 carve.py --passes ../f/passes.npz --out <dir> [--frames 0-928] [--scale 1] [--spp 14] [--no-blur]
 
 Beats (one = 14.516 frames):  0 the face in the song   8 ArtFreq: a line is painted and played   16 a picture is dropped in and played
-24 ArtFreq FX: the song runs through it   32 DROP, Carve: the picture is cut out of the song   40 Carve + Draw: and played in the gap
-48 round the face, up, everything lies flat   56 end card   64 end.
+24 ArtFreq FX: the song runs through it   32 DROP, Carve + Draw: the picture goes into the song, the camera stands still
+38.5 - 64 the film shows the plug-in's own window instead, filmed (tools/adreel --takes f-type, laid in by tools/comp.py --window);
+the scenes for those beats are still here, but frames after 561 are not used.
 All that stands up is a recording: how loud each frequency was at each moment (tools/landscapes.py)."""
 import argparse, math, os, sys, time
 import numpy as np, bpy, cv2
@@ -35,7 +36,9 @@ _hook = Track((-2, (UF(.5), VF(.60), .55), -30, 19, 5.3, 36, 10), (40, (UF(.5), 
 _main = Track((114, (U(.13), V(.665), .1), -19, 35, 5.5, 36, 10), (150, (U(.31), V(.68), .1), -18, 36, 5.4, 36, 10), (185, (U(.55), V(.71), .1), -16, 38, 5.5, 36, 10), (206, (U(.68), V(.70), .3), -20, 38, 5.6, 36, 11), (232, (U(.5), V(.66), .2), -12, 47, 8.8, 36, 12), (252, (U(.47), V(.66), .2), -10, 45, 8.0, 36, 11), (290, (U(.49), V(.66), .35), 6, 39, 6.7, 36, 11), (348, (U(.42), V(.64), .40), 26, 31, 6.2, 36, 11))
 _fx = Track((346, (0, 2.15, 0), 0, 90, 45, 85, 16), (371, (0, 2.15, 0), 0, 89.6, 44.6, 85, 16), (402, (UF(.42), VF(.90), .25), -9, 56, 12.5, 48, 13), (432, (UF(.50), VF(.84), .30), -13, 39, 8.6, 36, 12), (462, (UF(.43), VF(.80), .25), 0, 43, 8.9, 36, 12), (500, (UF(.42), VF(.79), .2), 3, 46, 8.8, 36, 11), (535, (UF(.42), VF(.82), .15), 7, 49, 8.2, 36, 10), (568, (UF(.42), VF(.83), .25), 10, 44, 7.8, 36, 12), (592, (UF(.42), VF(.80), .32), 11, 41, 7.5, 36, 12),
             (632, (UF(.45), VF(.75), .40), 18, 34, 6.8, 36, 11), (690, (UF(.40), VF(.75), .45), 28, 26, 7.2, 36, 10), (735, (UF(.5), VF(.70), .42), 14, 32, 6.6, 36, 11), (775, (UF(.5), VF(.74), .3), 3, 58, 14, 48, 12), (806, (0, 2.5, 0), 0, 88, 42, 85, 16), (813, (0, 2.62, 0), 0, 90, 44.5, 85, 16), (820, (0, 2.62, 0), 0, 90, 45, 85, 16), (929, (0, 2.62, 0), 0, 90, 45, 85, 16))
-TRACKS = {HOOK: _hook, LINE: _main, FACE: _main, SONG: _fx, CARVE: _fx, DRAW: _fx, RISE: _fx, CARD: _fx}
+_a = [float(q) for q in _fx.f(465)]
+_still = Track((465, _a[:3], _a[3], _a[4], *[math.exp(q) for q in _a[5:8]]), (500, (UF(.5), VF(.80), .25), 0, 43, 8.9, 36, 12), (600, (UF(.5), VF(.80), .25), 0, 43, 8.9, 36, 12))          # it settles on the face, and stays
+TRACKS = {HOOK: _hook, LINE: _main, FACE: _main, SONG: _fx, CARVE: _still, DRAW: _fx, RISE: _fx, CARD: _fx}
 
 
 class Carve(Film):
@@ -95,7 +98,7 @@ class Carve(Film):
         """(heights, light, playhead 0..1) of ArtFreq FX's canvas: the pass that plays, and what is left of the one before."""
         b = s.beat(i, t); p = head(b); u = s.uu; none = 0 * s.p['song']
         if b < 8: return s.p['hook'], np.ones_like(u), p
-        now, was = {3: ('song', None), 4: ('carve', 'song'), 5: ('draw', 'carve'), 6: ('draw2', 'draw')}.get(int(b // 8), ('draw2', 'draw2')); now = s.p[now]; was = s.p[was] if was else none
+        now, was = {3: ('song', None), 4: ('drop', 'song'), 5: ('draw', 'drop'), 6: ('draw2', 'draw')}.get(int(b // 8), ('draw2', 'draw2')); now = s.p[now]; was = s.p[was] if was else none
         if b >= 56: return now, np.ones_like(u), p
         q = np.clip((p - u) / .022, 0, 1) - 1; new = q * q * (2.6 * q + 1.6) + 1; old = np.clip((u - p) / .045, 0, 1); old = old * old * (3 - 2 * old)
         rest = ease((b - 53) / .6); new, old = mix(new * (u < p), 1. * (u < p), rest), mix(old * (u >= p), 1. * (u >= p), rest)      # at the end the playhead goes, and closes its gap
@@ -111,16 +114,16 @@ class Carve(Film):
     # ---- what moves within a frame ----
     def move(s, f, t, at):
         i = s.shot(f); q, pos, lens, fstop, focus = TRACKS[i](t); c = s.cam; b = s.beat(i, t); key = lambda o, p: o.keyframe_insert(p, frame=at)
-        if i in (HOOK, CARVE, DRAW) or (i == RISE and b < 53): pos = pos + np.array([0, -.03, .012]) * kick(t) * (1 + 2.2 * math.exp(-(b - 32) * 1.2) * (b >= 32))
+        if i in (HOOK, DRAW) or (i == RISE and b < 53): pos = pos + np.array([0, -.03, .012]) * kick(t) * (1 + 2.2 * math.exp(-(b - 32) * 1.2) * (b >= 32))
         c.location = pos; c.rotation_quaternion = q; c.data.lens = lens; c.data.dof.aperture_fstop = fstop / 10; c.data.dof.focus_distance = focus
         for p in ('location', 'rotation_quaternion'): key(c, p)
         key(c.data, 'lens'); c.data.dof.keyframe_insert('focus_distance', frame=at)
-        g = s.fx.groups; lay = 1. if i == HOOK or b >= 41 else ease((b - 40) / .9); s.fx.layout(lay)
+        g = s.fx.groups; lay = 1. if i == HOOK or b >= 33 else ease((b - 32) / .9); s.fx.layout(lay)
         for n in ('relief', 'canvas-a', 'canvas-b', 'strip'): key(g[n], 'location'); key(g[n], 'scale')
         e = 1. if i == HOOK else out((b - 26.4) / 2.4, 3) * (1 - ease((b - 53.2) / 2.5)); e += .02 * kick(t) * (0 < e and b >= 32 and b < 53)          # the bar with the modes stands up behind the canvas
         g['header'].location = (0, .74 * e, -1.02 * e); g['header'].rotation_euler = (math.radians(56) * e, 0, 0); g['strip'].location.y += 0
         for p in ('location', 'rotation_euler'): key(g['header'], p)
-        down = lambda t0: -.05 * (out((t - t0) / 3, 2) if t < t0 + 3 else 1 - out((t - t0 - 3) / 8, 3)); s.fx.modes['draw'].location.z = down(B(39.86)) if b >= 39.86 else 0; key(s.fx.modes['draw'], 'location')
+        down = lambda t0: -.05 * (out((t - t0) / 3, 2) if t < t0 + 3 else 1 - out((t - t0 - 3) / 8, 3)); s.fx.modes['draw'].location.z = down(B(31.86)) if b >= 31.86 else 0; key(s.fx.modes['draw'], 'location')
         u = head(b); s.scan_m.location.x = U(u); s.scan_f.location.x = s.rf.x[0] + (s.rf.x[-1] - s.rf.x[0]) * u; key(s.scan_m, 'location'); key(s.scan_f, 'location')
         x = brush(b); s.ring.location = (U(x), V(float(melody(x))), .012); key(s.ring, 'location')
         s.picture_at(s.photo_m[0], b, 16, -.06, *FALL[0]); s.picture_at(s.photo_f[0], b, 32, .78, *FALL[1]); key(s.photo_m[0], 'location'); key(s.photo_f[0], 'location')
@@ -135,11 +138,11 @@ class Carve(Film):
     def set_fx(s, i, t, b, k, u):
         h, light, p = s.terrain(t, i); a = s.amp(t); t0, t1 = max(t - 1, C[HOOK if i == HOOK else SONG]), t + 1; v = (s.terrain(t1, s.shot(min(t1, LAST)) if i != HOOK else i)[0] * s.amp(t1) - s.terrain(t0, s.shot(t0))[0] * s.amp(t0)) / 2 * 30; v = np.clip(v, -12, 12); flat = ease((b - 53.9) / 1.25)
         near = np.exp(-((u - p) / .010) ** 2); trail = np.where(u < p, np.exp(-(p - u) / .05), 0); face = 0.
-        if i in (HOOK, RISE) or b >= 40: face = s.mask > .05; face = cv2.GaussianBlur(face.astype(np.float32), (0, 0), sigmaX=6, sigmaY=1.2) * (1 if i in (HOOK, RISE) else (u < p))
+        if i in (HOOK, RISE) or b >= 32: face = s.mask > .05; face = cv2.GaussianBlur(face.astype(np.float32), (0, 0), sigmaX=6, sigmaY=1.2) * (1 if i in (HOOK, RISE) else (u < p))
         glow = np.broadcast_to(light * (1 + 1.0 * near + .7 * trail), h.shape) * (.80 + .75 * face)
         s.rf.ob.hide_render = s.rf.skin.hide_render = b >= 55.3
         if b < 55.3: s.rf.set(h, amp=max(a, 1e-3), power=(1.30 + .45 * k * (b < 8 or b >= 32) + 2.2 * math.exp(-max(b - 32, 0) * 1.6) * (b >= 32)), vel=v / max(a, 1e-3), taper=.02, glow=glow.astype(np.float32), light=(-.55, .30, .78))
-        j = min(int(p * len(u)), len(u) - 1); now = {0: 'hook', 3: 'song', 4: 'carve', 5: 'draw'}.get(int(b // 8), 'draw2'); lie = s.p[now] if i != HOOK else cv2.GaussianBlur(cv2.dilate(s.p[now][:, max(j - 6, 0):j + 7].max(1).reshape(-1, 1), np.ones((25, 1), np.uint8)), (0, 0), sigmaX=1, sigmaY=6) + .05; s.scan_set(s.scan_f, s.rf, cv2.GaussianBlur(lie, (0, 0), 1.2)[:, j] if i != HOOK else lie[:, 0], a, .010 * (1 - ease((b - 53) / .6)), .012 + (.03 * (1 - ease((b - 25.7) / 1.2)) if i == SONG else 0)); s.scan_f.hide_render = b >= 53.6
+        j = min(int(p * len(u)), len(u) - 1); now = {0: 'hook', 3: 'song', 4: 'drop', 5: 'draw'}.get(int(b // 8), 'draw2'); lie = s.p[now] if i != HOOK else cv2.GaussianBlur(cv2.dilate(s.p[now][:, max(j - 6, 0):j + 7].max(1).reshape(-1, 1), np.ones((25, 1), np.uint8)), (0, 0), sigmaX=1, sigmaY=6) + .05; s.scan_set(s.scan_f, s.rf, cv2.GaussianBlur(lie, (0, 0), 1.2)[:, j] if i != HOOK else lie[:, 0], a, .010 * (1 - ease((b - 53) / .6)), .012 + (.03 * (1 - ease((b - 25.7) / 1.2)) if i == SONG else 0)); s.scan_f.hide_render = b >= 53.6
         for n in 'ab': q = s.fx.nodes[n]; q['fade'].default_value = 0.
         q = s.fx.nodes['b']; q['fade'].default_value = float(b >= 55.3); q['power'].default_value = 1.35 + 1.6 * math.exp(-(b - 56) * 2.2) * (b >= 56) if b >= 55.3 else 1.6; 
         for n, on, e, g in (('a', float(i == SONG and b < 26.9), (40 + 652 * p) / 700, mix(0, .42, ease((b - 25.6) / 1.3)) if b > 25.6 else -1), ('b', flat * (b < 55.3), 2., -1)): o, v_ = s.veil[n]; v_['gone'].default_value = g; o.hide_render = on <= 0; v_['fade'].default_value = on; v_['edge'].default_value = e; v_['lit'].default_value = 1.35; s.fx.nodes['a']['power'].default_value = 1.6

@@ -1,6 +1,6 @@
 """Ad F: how loud every line of the canvas is at every moment of a pass, read back from the recordings.
     python3 landscapes.py <folder of recordings> <out.npz> <the picture ArtFreq got>
-hook, song, carve, draw, draw2: ArtFreq FX's output. face, line: ArtFreq's own."""
+hook, song, drop, carve, draw, draw2: ArtFreq FX's output (drop: the face in Carve + Draw on beat 32, from the filmed take). face, line: ArtFreq's own."""
 import sys
 import numpy as np, cv2, soundfile as sf
 
@@ -26,7 +26,7 @@ def load(p): return sf.read(p, dtype='float32')[0].mean(1)
 
 if __name__ == '__main__':
     d, out = sys.argv[1:3]; song, hook = load(f'{d}/f-carve-song.wav'), load(f'{d}/f-hook-song.wav'); B = 60 / 124
-    r = {'hook': land(hook, 0, 100, 20000)} | {n: land(song, b * B, 100, 20000) for n, b in (('song', 24), ('carve', 32), ('draw', 40), ('draw2', 48))}
+    r = {'hook': land(hook, 0, 100, 20000)} | {n: land(song, b * B, 100, 20000) for n, b in (('song', 24), ('carve', 32), ('draw', 40), ('draw2', 48))} | {'drop': land(load(f'{d}/f-type-song.wav'), 32 * B, 100, 20000)}
     # ArtFreq alone: levelled by one smooth curve over frequency, the one that puts its loud parts where the picture has them
     h = land(load(f'{d}/f-face.wav'), 2 / 30, 200, 8000, slope=0., top=0., rng=90., blur=(2.5, .5)); v = cv2.resize(cv2.imread(sys.argv[3], 0).astype(np.float32) / 255, h.shape[::-1], interpolation=cv2.INTER_AREA)[::-1]
     db = 90 * h - 90; want = 50 * v - 50; off = np.array([np.median((want - db)[j][v[j] > .35]) if (v[j] > .35).sum() > 20 else np.nan for j in range(len(h))]); ok = ~np.isnan(off); off = np.interp(np.arange(len(h)), np.where(ok)[0], off[ok]); off = cv2.GaussianBlur(off.astype(np.float32)[None], (0, 0), 5, borderType=cv2.BORDER_REPLICATE)[0]

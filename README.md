@@ -148,25 +148,31 @@ The slow one: 31 seconds, 1080x1920, eight shots of four seconds. It shows what 
 
 | Beats | Picture | Words |
 |---|---|---|
-| 0 to 8 | A song standing up as a landscape, with a sleeping face in it | We put a face in this song / 3D spectrogram of the song after ArtFreq FX |
+| 0 to 8 | A song standing up as a landscape, with a sleeping face in it | We put a face in this song |
 | 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw / VST3 and AU instrument |
 | 16 to 24 | face_depth.png falls onto the canvas and is played | You can drop in a picture too |
 | 24 to 32 | ArtFreq FX, the plain window, a song running through it; then the picture stands up into hills | ArtFreq FX goes on your mix / The effect that comes with ArtFreq Pro |
-| 32 to 40 | The drop. Carve: the picture is cut out of the song | It mutes the song where the face is |
-| 40 to 48 | Carve + Draw: ArtFreq plays the picture in the gap | Carve + Draw also plays the face |
-| 48 to 56 | Round the face, then everything lies flat: the real window | (none for two seconds), This is how it looks in the plug-in |
-| 56 to 64 | The window, whole and still | ArtFreq. Put a picture in your song. VST3 and AU plug-ins, ArtFreq FX comes with ArtFreq Pro |
+| 32 to 38.5 | The drop, in Carve + Draw: the face comes up out of the song behind the playhead. The camera stands still | (none) |
+| 38.5 to 42 | ArtFreq FX's own window, filmed: the same face in the same song | (none) |
+| 42 to 56 | The same window: + Text, two lines are typed, and ArtFreq FX puts them into the song | YOUR NAME HERE, written by the plug-in |
+| 56 to 64 | The window goes on running | ArtFreq. Put a picture in your song. VST3 and AU plug-ins, ArtFreq FX comes with ArtFreq Pro |
 
 What is real:
 
-- **Both windows** are the plug-ins' own editors (1.1.2), captured at 8x. Metal, glass, depth, and the bar with the modes standing up are styling.
+- **From beat 38.5 on it is the plug-in, filmed** (`tools/adreel --takes f-type`): ArtFreq FX 1.1.2's own editor on its own processor, with this song
+  running through it. Nothing is drawn on the window; it is scaled down, given round corners and laid on a grey ground. The clicks and keys are scripted,
+  and the canvas is given the time it needs to measure its picture, which on a slow machine takes longer than the film.
+- **The big orange captions were made with ArtFreq**: each line typed into it as a text and played, cut out of its canvas, which shows the
+  real sound (`--takes f-words`, `hero/assets/words/`). A glow was added. ArtFreq has no caption tool; the small white lines are ordinary type.
+- **The 3D shots are renders and say so** ("3D render", bottom left). The plug-ins have no 3D view. The windows in them are the plug-ins' own
+  editors, captured at 8x; metal, glass, depth, and the bar with the modes standing up are styling.
 - **The landscapes are recordings.** Every hill is how loud one frequency was at one moment of what the plug-in put out
   (`hero/tools/landscapes.py`). ArtFreq's own face is levelled with one smooth curve over frequency, so that the high
   half stands as tall as the low half.
-- **The hole and the face are ArtFreq FX's work.** The song went through the plug-in in Carve and in Carve + Draw (Depth -80 dB), and what
-  you hear from beat 32 on is that recording. Nothing is cut out in the mix.
-- **The line and the face alone** (beats 8 to 24) are ArtFreq's own output, with the song quiet underneath. Two things were
-  done to the line in the mix: its first note is tuned up by less than a semitone to sit in the song's key, and a quieter copy an octave lower runs under it.
+- **The face and the words in the song are ArtFreq FX's work.** The song went through the plug-in in Carve + Draw (Depth -80 dB), and what
+  you hear from beat 24 on is that recording. Nothing is cut out or added in the mix except the impacts, clicks and key ticks.
+- **The line and the face alone** (beats 8 to 24) are ArtFreq's own output, with the song quiet underneath. They are levelled and given some room, and
+  the face's lowest and highest tones are turned down.
 - Styling: the falling sheet with the picture and its file name on it, the light under the painted line, the impacts and whooshes.
 - The face is MakeHuman's base head (CC0), nobody real. The music is "Rising Forest" by Diego Nava (`hero/sounds.md`).
 

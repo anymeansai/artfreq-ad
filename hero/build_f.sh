@@ -20,6 +20,9 @@ cut 30.96932 31.2 song; cut 61.93706 8.2 hook; cut 46.45319 15.7 drop
 FX=0,1,100,20000,160,3,-80,55,-4.5,100,20000
 reel "$W/rec" --takes f-carve --scale 1 --song "$W/song.wav" --pic "-,$W/fx.png,$W/fx.png,-" --mode carve,carve,carveDraw,carve --at 0,32,40,56 --fx $FX
 reel "$W/rec" --takes f-carve --scale 1 --name f-hook --song "$W/hook.wav" --pic "$W/fx.png" --mode carveDraw --at 0 --fx $FX
+reel "$W/rec" --takes f-type --scale 3 --song "$W/song.wav" --pic "$W/fx.png" --fx $FX --text "YOUR NAME|HERE" --words 160,14000,-8,320          # its window, filmed, and the song you hear
+mkdir -p "$W/words" "$H/assets/words"; reel "$W/words" --takes f-words --scale 3 --font 1 --words 500,2500,0,30 --text "We put a face|in this song|ArtFreq plays|what you draw|You can drop in|a picture too|ArtFreq FX goes|on your mix"
+k=0; for n in we-put-a-face in-this-song artfreq-plays what-you-draw you-can-drop-in a-picture-too artfreq-fx-goes on-your-mix; do cp "$W/words/f-words-$k.png" "$H/assets/words/$n.png"; k=$((k + 1)); done
 reel "$W/cap" --takes f-ui --scale 8 --song "$W/drop.wav" --pic "$W/fx.png" --fx $FX
 reel "$W/cap" --takes f-main --scale 8 --pic "$W/main/face.png" --curve "$W/line.txt" --fx 0,1,200,8000,160,3,-80,50,0,200,8000
 cp "$W/cap/f-line.wav" "$W/cap/f-face.wav" "$W/rec/"; python3 "$T/prep_fx.py" "$W/cap"
@@ -27,7 +30,6 @@ cp "$W/cap/f-line.wav" "$W/cap/f-face.wav" "$W/rec/"; python3 "$T/prep_fx.py" "$
 # 4. sound -> landscape, sound -> mix, film
 python3 "$T/landscapes.py" "$W/rec" "$H/f/passes.npz" "$W/main/face.png"
 python3 "$T/mix_f.py" "$W/rec" "$W/sounds" "$W/mix.wav"
-python3 "$H/scene/carve.py" --out "$W/render" --frames 0-856:8,4-860:8,2-858:4,1-859:2 --spp 9 --low 9          # from coarse to fine: mistakes show early
-for f in $(seq 861 928); do ln -f "$W/render/0860.exr" "$W/render/0$f.exr"; done                           # nothing moves on the end card after frame 860
-python3 "$T/comp.py" "$W/render" "$W/master.mp4" --ad f --audio "$W/mix.wav"
+python3 "$H/scene/carve.py" --out "$W/render" --frames 0-560:8,4-556:8,2-558:4,1-561:2 --spp 9 --low 9          # from coarse to fine: mistakes show early
+python3 "$T/comp.py" "$W/render" "$W/master.mp4" --ad f --window "$W/rec/f-type.mkv" --audio "$W/mix.wav"
 ffmpeg -v error -y -i "$W/master.mp4" -c:v libx264 -preset slow -crf 18 -profile:v high -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a copy -movflags +faststart "$H/../ad-artfreq-fx.mp4"
