@@ -3,7 +3,7 @@
     python3 comp.py <exr dir> <out.mp4> [--audio mix.wav] [--size 1080] [--frames 0-449] [--crf 14]
     python3 comp.py <exr dir> <out dir> --stills 0,250,400
 
-The words are flat, white and still: cut on, gone in four frames. Positions are for 1080x1920 and
+The words are flat, white and still, and come and go with the cuts. Positions are for 1080x1920 and
 keep clear of the bars, buttons and captions that Reels, TikTok and Shorts lay over a video."""
 import argparse, os, subprocess, sys
 import numpy as np, cv2
@@ -15,12 +15,15 @@ HERE = os.path.dirname(os.path.abspath(__file__)); A = HERE + '/../assets'
 def font(size, face='SemiBold'): return ImageFont.truetype(f'{A}/fonts/SpaceGrotesk-{face}.ttf', size)
 
 L, T = 80, 290                                                      # where every line of copy starts
-WORDS = [                                                           # first frame, last frame, rows, size, leading
-    (0, 41, ('This line', 'is a sound.'), 116, 122),
-    (164, 200, ('Put words and pictures', 'in your spectrogram.'), 80, 90),
-    (278, 330, ('This hand', 'is a sound.'), 116, 122),
+WORDS = [                                                           # first frame, last frame, rows; "cut": on and off with the picture
+    (0, 41, ('This line', 'is a sound.'), ''),
+    (87, 115, ('Draw it.',), 'cut'),
+    (116, 144, ('Or add', 'a picture.'), 'cut'),
+    (160, 188, ('It all', 'becomes sound.'), 'cut'),
+    (278, 330, ('This hand', 'is a sound.'), ''),
 ]
-CARD = 368                                                          # the end card comes up behind the slam
+SIZE, LEAD = 114, 122
+CARD = (363, 370, 377, 377)                                         # the name lands with the slam, the rest on the next two half beats
 
 
 def text(d, xy, s, f, fill=(255, 255, 255, 255), track=0.):
@@ -35,7 +38,7 @@ def layer(paint):
     im = Image.new('RGBA', (1080, 1920)); paint(ImageDraw.Draw(im), im); a = np.asarray(im, np.float32) / 255; a[..., :3] *= a[..., 3:]; return a
 
 
-def words(rows, size, lead):
+def words(rows, size=SIZE, lead=LEAD):
     def p(d, im):
         for i, r in enumerate(rows): text(d, (L - size * .04, T + size * .74 + i * lead), r, font(size), track=-.022)
     return layer(p)
@@ -47,28 +50,27 @@ def card(part):
             e = Image.open(f'{A}/img/artfreq-emblem.png').convert('RGBA'); h = 150; e = e.resize((round(e.width * h / e.height), h), Image.LANCZOS); im.alpha_composite(e, (L - 4, 300))
             text(d, (L + 184, 300 + 118), 'ArtFreq', font(126), track=-.03)
         if part == 1: text(d, (L - 3, 578), 'Draw in sound.', font(92), track=-.022)
-        if part == 2: text(d, (L, 676), 'anymeansaudio.com', font(54, 'Medium'), track=-.01)
-        if part == 3: text(d, (L, 740), 'Instrument plug-in. VST3 and AU.', font(36, 'Medium'), fill=(168, 170, 184, 255))
+        if part == 2: text(d, (L, 656), 'Instrument plug-in for VST3 and AU', font(44, 'Medium'), fill=(255, 255, 255, 217), track=-.005)
+        if part == 3: text(d, (L - 2, 742), 'anymeansaudio.com', font(64), track=-.015)
     return layer(p)
 
 
 class Titles:
-    def __init__(s): s.w = [(a, b, words(*r)) for a, b, *r in WORDS]; s.c = [card(i) for i in range(4)]
+    def __init__(s): s.w = [(a, b, words(r), how) for a, b, r, how in WORDS]; s.c = [card(i) for i in range(4)]
 
     def over(s, rgb, f):
         """rgb 0..1, finished picture. Text is laid on last, so nothing in the grade touches it."""
         h, w = rgb.shape[:2]
-        def put(a, k, dy=0.):
+        def put(a, k, zoom=1.):
             nonlocal rgb
             if k <= 0: return
-            if dy: a = cv2.warpAffine(a, np.float32([[1, 0, 0], [0, 1, dy]]), (1080, 1920), flags=cv2.INTER_LINEAR)
+            if zoom != 1: a = cv2.warpAffine(a, np.float32([[zoom, 0, (1 - zoom) * L], [0, zoom, (1 - zoom) * 375]]), (1080, 1920), flags=cv2.INTER_LINEAR)
             if w != 1080: a = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
             rgb = rgb * (1 - a[..., 3:] * k) + a[..., :3] * k
-        for a, b, im in s.w:
-            if a <= f <= b: put(im, min(1, (f - a + 1) / 3 if a else 1, (b - f + 1) / 4))
+        for a, b, im, how in s.w:
+            if a <= f <= b: put(im, 1 if how == 'cut' else min(1, (f - a + 1) / 3 if a else 1, (b - f + 1) / 4))
         for i, im in enumerate(s.c):
-            q = (f - CARD - i * 4) / 9
-            if q > 0: e = 1 - (1 - min(q, 1)) ** 3; put(im, e, (1 - e) * 26)
+            if f >= CARD[i]: put(im, 1, 1 + .04 * max(0, 1 - (f - CARD[0]) / 4) ** 2 if i == 0 else 1)
         return rgb
 
 

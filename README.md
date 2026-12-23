@@ -112,8 +112,11 @@ A 15-second, 1080x1920 product film in 3D, cut to 124 BPM. The code is in `hero/
 | Beats | Picture | Words |
 |---|---|---|
 | 0 to 3 | One painted line, from just above the glass, ringing like a plucked string | This line is a sound. |
-| 3 to 11 | Density, the brush, Add image, Layers, each in extreme close-up | |
-| 11 to 14 | The window comes apart into its layers; Play is pressed | Put words and pictures in your spectrogram. |
+| 3 to 5 | Density: every turn doubles the lines on the canvas | |
+| 5 to 8 | The Brush key, and what it paints | Draw it. |
+| 8 to 11 | Add image is pressed; hand.png lights up in the Layers list | Or add a picture. |
+| 11 to 13 | The window comes apart: a hand, a line and a word on their own sheets of glass | It all becomes sound. |
+| 13 to 14 | Play is pressed | |
 | 14 to 15 | Silence, one line | |
 | 15 to 23 | The drop. The drawing stands up out of the screen: a hand finishes the line, then opens, and the playhead passes through its fingers | This hand is a sound. |
 | 23 to 31 | Everything slams back into the real window | ArtFreq. Draw in sound. |
@@ -126,7 +129,7 @@ What is real:
   bright), ArtFreq plays that picture, and each glowing line is one of its sine waves, standing as high as
   that wave is loud in the recording (`hero/tools/heights.py`). ArtFreq plays still pictures: the movement
   is 149 of them, one per frame.
-- **You can hear it.** From the drop, ArtFreq plays the finished drawing once under the track, in time with
+- **You can hear it.** The first note is the painted line at 16 lines, a single sine. From the drop, ArtFreq plays the finished drawing once under the track, in time with
   the playhead: 2 bars at 124 BPM. A spectrogram of the ad shows the line and the hand.
 - The music is "Rising Forest" by Diego Nava. Credits and what is not in this repository: `hero/sounds.md`.
 

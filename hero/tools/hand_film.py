@@ -48,7 +48,7 @@ def pose_at(b):
         k = smooth((b - OPEN - 1) / 1.0) * (1 - smooth((b - CLOSE) / 1.5)); p = blend(p, SOFT, .8 * smooth((b - OPEN - 1) / 1.0))
         for f in (4, 3, 2, 1):
             c = OPEN + 1.5 + (4 - f) * .5; q = math.exp(-((b - c) / .22) ** 2) + math.exp(-((b - c - 2) / .22) ** 2)
-            p['curl'][f] = p['curl'][f] + np.array([20, 20, 10]) * q * k
+            p['curl'][f] = p['curl'][f] + np.array([20, 20, 10]) * (.25 if f == 1 else .55) * q * k   # the index stays at the end of its line
     beat = math.exp(-((b % 1) / .28)) if b >= DOWN - .02 else 0
     tilt = 5 - 4 * beat * (1 - min(o, 1)) - 5 * o; roll = 4 - 6 * o + 5 * math.sin((b - OPEN) * .8) * min(1, max(0, o)) * .6
     return p, 26 - 12 * o, tilt, roll
@@ -81,9 +81,9 @@ class Film:
         rip = np.zeros_like(u)
         t = b - OPEN
         if t > 0:
-            r = np.hypot((u - mid[0] / ASP) * ASP, w - mid[1])
-            for lag, a in ((0, .78),):                           # one wave leaves the hand as it opens
-                if t > lag: rip = np.maximum(rip, a * np.exp(-(t - lag) * .62) * np.exp(-((r - .14 - .46 * (t - lag)) / .030) ** 2) * min(1, (t - lag) * 4))
+            r = np.hypot((u - mid[0] / ASP) * ASP, w - mid[1]); away = np.clip((cv2.distanceTransform((v < .05).astype(np.uint8), cv2.DIST_L2, 5) / H - .015) / .05, 0, 1)   # it never touches the hand
+            for lag, a in ((0, .42),):                           # one wave leaves the hand as it opens
+                if t > lag: rip = np.maximum(rip, a * np.exp(-(t - lag) * .62) * np.exp(-((r - .30 - .40 * (t - lag)) / .017) ** 2) * min(1, (t - lag) * 4) * away)
         return np.maximum(np.maximum(v, line), rip * (v < .05))
 
 

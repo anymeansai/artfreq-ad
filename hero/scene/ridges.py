@@ -34,7 +34,7 @@ class Ridges:
             k = N('skin'); s.skin_mat = k.done(k.n('ShaderNodeBsdfPrincipled', {'Base Color': (.006, .005, .008), 'Roughness': .22, 'IOR': 1.5})); me.materials.append(s.skin_mat)
             s.skin = link(bpy.data.objects.new('skin', me), coll); s.skin.parent = parent
 
-    def set(s, h, amp=1.6, power=1.7, rest=.0, light=(-.45, .35, .82), shade=.75, glow=None, vel=None, taper=None, thick=None, color_of=None):
+    def set(s, h, amp=1.6, power=1.7, rest=.0, light=(-.45, .35, .82), shade=.75, glow=None, vel=None, taper=None, thick=None, color_of=None, bare=None):
         """h (lines, cols) 0..1. rest = brightness of a silent line. light = where the form is lit from.
         glow (lines, cols) multiplies the light. taper hides silent parts (radius 0)."""
         z = s.z + h * amp; P = np.empty((s.n, s.m, 3), np.float32); P[..., 0] = s.x; P[..., 1] = s.y[:, None]; P[..., 2] = z + s.r
@@ -51,5 +51,7 @@ class Ridges:
         V = np.zeros_like(P); V[..., 2] = 0 if vel is None else vel * amp
         s.cu.attributes['velocity'].data.foreach_set('vector', V.ravel()); s.cu.update_tag()
         if s.skin:
-            q = P[:, ::2][:, :s.c2].copy(); q[..., 2] = np.minimum(q[..., 2], np.minimum(np.roll(q[..., 2], 1, 1), np.roll(q[..., 2], -1, 1))) - 2.2 * s.r - .012 * (q[..., 2] < s.z + 3 * s.r)   # flush under the screen where nothing sounds
+            q = P[:, ::2][:, :s.c2].copy()
+            if bare is not None: q[bare[0], :bare[1] // 2, 2] = s.z + s.r          # this line hangs free, nothing under it
+            q[..., 2] = np.minimum(q[..., 2], np.minimum(np.roll(q[..., 2], 1, 1), np.roll(q[..., 2], -1, 1))) - 2.2 * s.r - .012 * (q[..., 2] < s.z + 3 * s.r)   # flush under the screen where nothing sounds
             s.skin.data.vertices.foreach_set('co', q.ravel()); s.skin.data.update()

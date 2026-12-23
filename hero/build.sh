@@ -15,12 +15,13 @@ python3 "$H/tools/make_finish.py"; python3 "$H/tools/prep_tex.py" "$W/takes"; cp
 
 # 3. the hand: one picture a frame, each one played by ArtFreq, and the height of every line read back from the sound
 python3 "$H/tools/hand_film.py" "$W/mh" "$W/pictures"
+python3 "$H/tools/sheet_tex.py" "$W/pictures/f0218.png"
 mkdir -p "$W/play"; ln -sfn "$W/pictures" "$W/play/e-pic"; reel "$W/play" --takes e-play --scale 1
 python3 "$H/tools/film_heights.py" "$W/film.npz" "$W/pictures" "$W"/play/e-play-f*.wav
 
-# 4. what ArtFreq sounds like: the line at three densities, the finished drawing at two bars
+# 4. what ArtFreq sounds like: the line at four densities, the finished drawing at two bars
 python3 "$H/tools/sound_pictures.py" "$W/mh" "$W/art"
-for d in 32 128 512; do reel "$W/art/line" --takes e-play --scale 1 --place 0,1,20,10962.5,$d,3,20,10962.5; mv "$W/art/line/e-play-line.wav" "$W/art/line$d.wav"; done
+for d in 16 32 128 512; do reel "$W/art/line" --takes e-play --scale 1 --place 0,1,20,10962.5,$d,3,20,10962.5; mv "$W/art/line/e-play-line.wav" "$W/art/line$d.wav"; done
 reel "$W/art/final" --takes e-play --scale 1 --place 0,1,20,10962.5,256,3,20,10962.5; mv "$W/art/final/e-play-final.wav" "$W/art/final.wav"
 [ -e "$W/sounds/track.mp3" ] || sh "$H/fetch_sounds.sh" "$W/sounds"
 python3 "$H/tools/mix.py" "$W/sounds/track.mp3" "$W/sounds" "$W/art" "$W/mix.wav"

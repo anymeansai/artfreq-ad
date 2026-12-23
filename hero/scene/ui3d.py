@@ -89,13 +89,14 @@ def panel_material(state='line', name='panel', sockets=False):
     base = k.mix(well, base, (.004, .004, .005))
     base = k.mix(lit, base, (.02, .02, .02))
     glow = k.n('ShaderNodeValue', name='glow', label='glow'); glow.outputs[0].default_value = 1.0
-    light = glow.outputs[0]
+    light = glow.outputs[0]; tint = k.n('ShaderNodeRGB', name='tint', label='tint'); tint.outputs[0].default_value = (1, 1, 1, 1); lamp = k.n('ShaderNodeVectorMath', {0: emit.outputs[0], 1: tint.outputs[0]}, operation='MULTIPLY').outputs[0]
+    dull = k.math('MAXIMUM', lit, well)
     if sockets:
         so = k.n('ShaderNodeTexImage', {'Vector': uv}, image=sockets_image()).outputs[0]
-        base = k.mix(so, base, (.003, .003, .004)); light = k.math('MULTIPLY', light, k.math('SUBTRACT', 1.0, so))
-    p = k.n('ShaderNodeBsdfPrincipled', {'Base Color': base, 'Metallic': k.lerp(k.math('MAXIMUM', lit, well), 1.0, 0.0), 'Roughness': k.mix(well, rough, (.32, .32, .32)),
+        base = k.mix(so, base, (.003, .003, .004)); light = k.math('MULTIPLY', light, k.math('SUBTRACT', 1.0, so)); dull = k.math('MAXIMUM', dull, so)
+    p = k.n('ShaderNodeBsdfPrincipled', {'Base Color': base, 'Metallic': k.lerp(dull, 1.0, 0.0), 'Roughness': k.mix(well, rough, (.32, .32, .32)),
                                          'Anisotropic': .55, 'Anisotropic Rotation': .25, 'Normal': nrm,
-                                         'Emission Color': emit.outputs[0], 'Emission Strength': light})
+                                         'Emission Color': lamp, 'Emission Strength': light})
     return k.done(p)
 
 
@@ -122,7 +123,7 @@ def emission(name, color, strength):
 def led_material(name, color):
     """An LED behind a small smoked lens: `power` 0 = off, 1 = lit."""
     k = N(name); pw = k.n('ShaderNodeValue', name='power', label='power'); pw.outputs[0].default_value = 1.0
-    p = k.n('ShaderNodeBsdfPrincipled', {'Base Color': (.03, .032, .04), 'Roughness': .25, 'Coat Weight': .6, 'Emission Color': color,
+    p = k.n('ShaderNodeBsdfPrincipled', {'Base Color': (.022, .024, .03), 'Roughness': .6, 'Coat Weight': .6, 'Emission Color': color,
                                          'Emission Strength': k.math('MULTIPLY', pw.outputs[0], 5.0)})
     return k.done(p)
 
