@@ -195,6 +195,14 @@ class Film:
         u = (np.arange(h.shape[1]) + .5) / h.shape[1]; v = (np.arange(h.shape[0])[:, None] + .5) / h.shape[0]
         e = pen(f); near = (np.abs(u - e - .012) < .016) & (np.abs(v - wave(np.array(e))) < .035); s.touch = float(h[near].max()) if near.any() else .6      # how high the fingertip is where the line ends
         h[(u < e + .001) & (np.abs(v - wave(np.minimum(u, e))) < .055)] = 0                  # the painted line is drawn as one line, see tube_set
+        k = 1 - ease((f - 277) / 6)
+        if k > 0:                                                              # a depth picture ends in a wall: round the fingertip, near the tip only
+            px = 7.64 / h.shape[1]; H = int(round(7.64 / 1.654 / px)); big = cv2.resize(h, (h.shape[1], H), interpolation=cv2.INTER_LINEAR)
+            d = cv2.GaussianBlur(cv2.distanceTransform((big > .3).astype(np.uint8), cv2.DIST_L2, 5), (0, 0), 2) * px
+            q = np.clip(d / .17, 0, 1); dome = np.sqrt(1 - (1 - q) ** 2)
+            far = np.hypot(u * 7.64 - e * 7.64, (np.arange(H)[:, None] + .5) * px - float(wave(np.array(e))) * 7.64 / 1.654)
+            h *= cv2.resize((1 - k * (1 - np.clip((far - .12) / .75, 0, 1) ** .8) * (1 - dome)).astype(np.float32), (h.shape[1], h.shape[0]), interpolation=cv2.INTER_AREA)
+            s.touch += (.35 - s.touch) * k                                     # steady: read from the rows it would jump up and down
         return h
 
     def amp(s, t):
@@ -221,8 +229,8 @@ class Film:
 
     def tube_set(s, t, a, power, glow):
         """The painted line once the drawing stands up: one tube of light, from the canvas's edge to the finger."""
-        b = s.bundle; end = pen(t); x = np.linspace(0, end, b.m); P = np.zeros((b.n, b.m, 3), np.float32); R = np.zeros((b.n, b.m), np.float32); G = np.zeros((b.n, b.m, 3), np.float32)
-        P[..., 0] = U(0) + 7.64 * x; P[..., 1] = V(wave(x)); P[..., 2] = b.z + a * (.63 + (clamp(s.touch, .4, .75) - .63) * np.clip(1 - (end - x) / .05, 0, 1) ** 2); R[0] = mix(.024, .0155, ease((t - 218) / 9)); hot = spectrum(np.array(mix(1., .84, clamp((t - 219) / 6)) * .93)); G[0] = hot * power * np.interp(x, (np.arange(len(glow)) + .5) / len(glow), glow)[:, None]
+        b = s.bundle; end = pen(t) + .010 * (1 - ease((t - 277) / 6)); x = np.linspace(0, end, b.m); dip = np.clip(1 - (end - x) / .13, 0, 1); P = np.zeros((b.n, b.m, 3), np.float32); R = np.zeros((b.n, b.m), np.float32); G = np.zeros((b.n, b.m, 3), np.float32)
+        P[..., 0] = U(0) + 7.64 * x; P[..., 1] = V(wave(np.minimum(x, pen(t)))); P[..., 2] = b.z + a * (.63 + (clamp(s.touch, .2, .75) - .63) * dip * dip * (3 - 2 * dip)); R[0] = mix(.024, .0155, ease((t - 218) / 9)); hot = spectrum(np.array(mix(1., .84, clamp((t - 219) / 6)) * .93)); G[0] = hot * power * np.interp(x, (np.arange(len(glow)) + .5) / len(glow), glow)[:, None]
         for k, v, ty in (('position', P, 'vector'), ('radius', R, 'value'), ('glow', G, 'vector')): b.cu.attributes[k].data.foreach_set(ty, v.ravel())
         b.cu.update_tag()
 
