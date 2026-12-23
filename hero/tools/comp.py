@@ -130,10 +130,10 @@ if __name__ == '__main__':
     lo, hi = map(int, a.frames.split('-')); h = a.size * 16 // 9
     c = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{a.size}x{h}', '-r', '30', '-i', '-']
     if a.audio: c += ['-ss', str(lo / 30), '-i', a.audio, '-c:a', 'aac', '-b:a', '320k', '-ar', '48000']
-    c += ['-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-t', str((hi - lo + 1) / 30), a.out]
+    c += ['-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-t', str((hi - lo + 1) / 30), a.out]
     ff = subprocess.Popen(c, stdin=subprocess.PIPE)
     if os.path.isfile(a.src):                                       # a film without words: put them on it
-        rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', a.src, '-vf', 'scale=in_color_matrix=bt709:in_range=tv:out_range=pc', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+        rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', a.src, '-vf', 'scale=in_color_matrix=bt709:in_range=tv:out_range=pc:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
         for f in range(hi + 1):
             b = rd.stdout.read(1080 * 1920 * 3)
             if f >= lo: ff.stdin.write(finish(np.frombuffer(b, np.uint8).reshape(1920, 1080, 3).astype(np.float32) / 255, f, t, a.size).tobytes())

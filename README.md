@@ -137,19 +137,25 @@ What is real:
 
 `hero/build.sh <work dir> <ArtFreqAdReel>` makes all of it: the pictures, the recordings, the 3D and the mix.
 
-## Ad F: `ad-artfreq-fx.mp4`, "There's a face in this song" (Reels / TikTok / Shorts)
+## Ad E v2: `ad-artfreq-hookE-v2.mp4` (Reels / TikTok / Shorts)
 
-The slow one: 31 seconds, 1080x1920, three takes, two cuts. It shows what the plug-ins do. Same track, 124 BPM.
+Ad E's film and sound, untouched, with plainer words: "We drew this sound", "You can draw or add a picture", "This hand is
+all sine waves", "Put a picture in your song". Made from `hero/saved/clean.mp4` with `comp.py --ad e2`.
+
+## Ad F: `ad-artfreq-fx.mp4`, "We put a face in this song" (Reels / TikTok / Shorts)
+
+The slow one: 31 seconds, 1080x1920, eight shots of four seconds. It shows what the plug-ins do. Same track, 124 BPM.
 
 | Beats | Picture | Words |
 |---|---|---|
-| 0 to 8 | A song standing up as a landscape, with a sleeping face in it | There's a face in this song. |
-| 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw. Up is pitch. Across is time. |
-| 16 to 24 | A picture of a face falls onto the canvas and is played | Give it a picture. Bright is loud. |
-| 24 to 32 | ArtFreq FX: a finished song runs through it | ArtFreq FX takes your song |
-| 32 to 40 | The drop. Carve: the picture is cut out of the song | and cuts the picture out. |
-| 40 to 56 | Carve + Draw: ArtFreq plays the picture in the gap. Round the face, then everything lies flat: the real window | Or plays it in the gap. What would you put in yours? |
-| 56 to 64 | The window, whole | ArtFreq. Draw in sound. ArtFreq FX comes with ArtFreq Pro |
+| 0 to 8 | A song standing up as a landscape, with a sleeping face in it | We put a face in this song / Recorded from ArtFreq FX, shown in 3D |
+| 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw / Instrument plug-in for VST3 and AU |
+| 16 to 24 | face.png falls onto the canvas and is played | You can drop in a picture too |
+| 24 to 32 | ArtFreq FX, the plain window, a song running through it; then the picture stands up into hills | ArtFreq FX goes on your mix / The effect that comes with ArtFreq Pro |
+| 32 to 40 | The drop. Carve: the picture is cut out of the song | It mutes the song where the face is |
+| 40 to 48 | Carve + Draw: ArtFreq plays the picture in the gap | This mode also plays the face |
+| 48 to 56 | Round the face, then everything lies flat: the real window | (none) |
+| 56 to 64 | The window, whole and still | ArtFreq. Put a picture in your song. Plug-ins for VST3 and AU, ArtFreq FX comes with ArtFreq Pro |
 
 What is real:
 
@@ -159,8 +165,9 @@ What is real:
   half stands as tall as the low half.
 - **The hole and the face are ArtFreq FX's work.** The song went through the plug-in in Carve and in Carve + Draw (Depth -80 dB), and what
   you hear from beat 32 on is that recording. Nothing is cut out in the mix.
-- **The line and the face alone** (beats 8 to 24) are ArtFreq's own output, with the song quiet underneath.
-- Styling: the falling sheet with the picture on it, the light under the painted line, the impacts and whooshes.
+- **The line and the face alone** (beats 8 to 24) are ArtFreq's own output, with the song quiet underneath. Two things were
+  done to the line in the mix: its first note is tuned up by less than a semitone to sit in the song's key, and a quieter copy an octave lower runs under it.
+- Styling: the falling sheet with the picture and its file name on it, the light under the painted line, the impacts and whooshes.
 - The face is MakeHuman's base head (CC0), nobody real. The music is "Rising Forest" by Diego Nava (`hero/sounds.md`).
 
 `hero/build_f.sh <work dir> <ArtFreqAdReel>` makes all of it. What can be used again (3D models of both windows, the film

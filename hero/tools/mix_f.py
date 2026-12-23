@@ -48,7 +48,7 @@ def build(d, sfx):
     b.put('fx', hz(boom), 0, -4, peak=.155); b.put('fx', norm(fx(1489)), at(8.2), -13, peak=.71)
     for q, g in ((16, 0), (32, 2)): b.put('fx', sw, at(q) - .03, -9 + g, peak=1.07)
     b.put('fx', lock, at(16), -7, peak=.22); b.put('fx', pitch(tap, -9), at(16), -6)
-    b.put('fx', norm(fx(1489)), at(17.35), -15, peak=.71)
+    b.put('fx', norm(fx(1489)), at(17.6), -15, peak=.71)
     x = fx(677, .05, 1.2)[::-1]; b.put('fx', fade(norm(x) * (np.linspace(0, 1, len(x)) ** 3)[:, None], .01, .004), at(32) - .02, -16, peak=len(x) / R)
     b.put('low', boom, at(32), -17, peak=.155); b.put('low', thud, at(32), -12, peak=.012); b.put('fx', hz(boom), at(32), -2, peak=.155); b.put('fx', norm(fx(677, 0, 3.)), at(32), -19)
     b.put('fx', click, at(39.86), -11); b.put('fx', pitch(tap, -7), at(39.86), -12); b.put('fx', pitch(lock, -2), at(40.3), -10, peak=.22)

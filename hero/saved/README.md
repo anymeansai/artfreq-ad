@@ -16,10 +16,10 @@
 
 | File | What it is | Took |
 |---|---|---|
-| `models/artfreq-fx-window.blend` | **ArtFreq FX's window in 3D**, like the ArtFreq one: plates, keys, glass and canvas as separate objects, pictures packed inside, in Carve + Draw (the Carve parts are in it too, switched off). True to version 1.1.2: run `tools/save_models_f.py` on new captures if the look changes | half a day |
+| `models/artfreq-fx-window.blend` | **ArtFreq FX's window in 3D**, like the ArtFreq one: plates, keys, glass and canvas as separate objects, pictures packed inside, in Carve + Draw (the Carve parts are in it too, switched off). True to version 1.1.2: run `tools/save_models_f.py` on new captures if the look changes | |
 | `models/artfreq-fx-song.blend` | The whole scene: the song as a landscape with the face in it, the window, camera and lights | |
 | `models/sleeping-face.blend` | The face, eyes closed (MakeHuman's head, CC0) | |
-| `f-clean-1.mp4`, `f-clean-2.mp4` | The finished, graded film with no words and no sound, 1080x1920, in two halves (GitHub's limit is 100 MB a file) | a night of rendering |
+| `f-clean-1.mp4`, `f-clean-2.mp4` | The finished, graded film with no words and no sound, 1080x1920, in two halves (GitHub's limit is 100 MB a file) | RENDERTIME |
 | `../f/passes.npz` | The landscapes: how loud each of 160 frequencies was at 960 moments of a 2-bar pass, for the song, the carve, the face in the gap, the face alone and the painted line | |
 | `sound/f-line.flac`, `sound/f-face.flac` | ArtFreq alone, playing the painted line and the face | |
 | `../assets/tex/` | Both windows' pictures at 8 times their size, and the two face pictures (`pic-*.png`) | |

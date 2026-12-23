@@ -8,8 +8,8 @@ mkdir -p "$W"/{mh,main,rec,cap,render}
 M=https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data
 [ -e "$W/mh/base.obj" ] || { curl -fsS -o "$W/mh/base.obj" $M/3dobjs/base.obj; curl -fsS -o "$W/mh/default.mhskel" $M/rigs/default.mhskel; curl -fsS -o "$W/mh/default_weights.mhw" $M/rigs/default_weights.mhw; }
 python3 "$T/face.py" "$W/mh" "$W/head.png"
-python3 "$T/face_picture.py" "$W/head.npy" "$W/fx.png" .80 .90 .02; python3 "$T/face_picture.py" "$W/head.npy" "$W/main/face.png" .84 1.12 0
-python3 "$T/melody.py" "$W/line.txt"; cp "$W/fx.png" "$H/assets/tex/pic-fx.png"; cp "$W/main/face.png" "$H/assets/tex/pic-main.png"
+python3 "$T/face_picture.py" "$W/head.npy" "$W/fx.png" .80 .90 .02; python3 "$T/face_picture.py" "$W/head.npy" "$W/main/face.png" .78 1.12 .045
+python3 "$T/melody.py" "$W/line.txt"; cp "$W/fx.png" "$H/assets/tex/pic-fx.png"; cp "$W/main/face.png" "$H/assets/tex/pic-main.png"; python3 "$T/sheet_pictures.py" "$H/assets/tex"
 
 # 2. the track (Rising Forest), 7.5 dB down so that ArtFreq FX has room: 64 beats with the drop on beat 32, and what comes after for the opening
 [ -e "$W/sounds/track.mp3" ] || sh "$H/fetch_sounds.sh" "$W/sounds"
@@ -27,6 +27,7 @@ cp "$W/cap/f-line.wav" "$W/cap/f-face.wav" "$W/rec/"; python3 "$T/prep_fx.py" "$
 # 4. sound -> landscape, sound -> mix, film
 python3 "$T/landscapes.py" "$W/rec" "$H/f/passes.npz" "$W/main/face.png"
 python3 "$T/mix_f.py" "$W/rec" "$W/sounds" "$W/mix.wav"
-python3 "$H/scene/carve.py" --out "$W/render" --spp 14
+python3 "$H/scene/carve.py" --out "$W/render" --frames 0-856:8,4-860:8,2-858:4,1-859:2 --spp 9 --low 9          # from coarse to fine: mistakes show early
+for f in $(seq 861 928); do ln -f "$W/render/0860.exr" "$W/render/0$f.exr"; done                           # nothing moves on the end card after frame 860
 python3 "$T/comp.py" "$W/render" "$W/master.mp4" --ad f --audio "$W/mix.wav"
 ffmpeg -v error -y -i "$W/master.mp4" -c:v libx264 -preset slow -crf 18 -profile:v high -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a copy -movflags +faststart "$H/../ad-artfreq-fx.mp4"
