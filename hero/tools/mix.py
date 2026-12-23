@@ -67,10 +67,10 @@ def build(track, sfx, art):
     for j, (f, d) in enumerate(zip(n8, (32, 128, 128, 512))):
         k = j * int(.11 * R); x = hold[d][k:k + int(.34 * R)]; e = np.exp(-np.arange(len(x)) / R / .11)[:, None]; b.put('art', pan(fade(x * e, .002, .04), (-1) ** j * .35), at(f), -15 + j * 1.6)
     x = hold[512][:int(1.0 * R)]; e = np.sin(np.pi * np.clip(np.arange(len(x)) / len(x), 0, 1)) ** .7; b.put('art', x * e[:, None], at(85.5), -14)   # the brush lays it down
-    pluck(203, -8, .16, .4, 14, -6)                                                # alone in the dark
+    pluck(203, -13, .16, .4, 14, -6)                                                # alone in the dark
     # ---- the drawing, as ArtFreq plays it: the line from 15, the hand from 19. It breathes with the kick
     h = load(f'{art}/final.wav'); h = norm(filt(h, 'high', 170)); beat = (T / BEAT) % 1; duck = (1 - .55 * np.exp(-beat / .16))[:, None]
-    g = np.interp(np.arange(len(h)) / R / BEAT, [0, 3.9, 4.0, 4.85, 5.05, 8, 9], [db(-9), db(-9), db(8), db(6.5), db(0), db(-.5), db(-3)]); a = np.zeros((N, 2)); i = int(DROP * R); n = min(len(h), N - i); a[i:i + n] = (h * g[:, None])[:n]; g2 = np.interp(np.arange(len(h)) / R / BEAT, [0, .5, 3.9, 4.0, 4.85, 5.05, 7, 8], [0, db(-6), db(-6), db(5), db(4), db(-3), db(-3), 0]); i = int(23 * BEAT * R); n = min(len(h), N - i); a[i:i + n] += (h * g2[:, None])[:n]
+    g = np.interp(np.arange(len(h)) / R / BEAT, [0, 3.99, 4.01, 4.85, 5.05, 8, 9], [db(-9), db(-9), db(8), db(6.5), db(0), db(-.5), db(-3)]); a = np.zeros((N, 2)); i = int(DROP * R); n = min(len(h), N - i); a[i:i + n] = (h * g[:, None])[:n]; g2 = np.interp(np.arange(len(h)) / R / BEAT, [0, .5, 3.9, 4.0, 4.85, 5.05, 7, 8], [0, db(-6), db(-6), db(5), db(4), db(-3), db(-3), 0]); i = int(23 * BEAT * R); n = min(len(h), N - i); a[i:i + n] += (h * g2[:, None])[:n]
     b['hand'] = (a + room(a, 1.6) * .35) * duck
     i = int(4 * BEAT * R); x = filt(h[i:i + int(.62 * R)], 'low', 900, 2); x = fade(x * np.linspace(.1, 1, len(x))[:, None] ** 1.5, .01, .05); b.put('fx', norm(x), at(152), -13)   # behind the door: the hand layer switched on
     # ---- things touched

@@ -53,7 +53,7 @@ KNOB = (X(62), Y(661.5), .08); BRUSH = (X(72), Y(74), .03); ADD = (X(940), Y(74)
 S = .1                                                                        # f-stops: the window is modelled 37 times life size
 TRACKS = {
     LINE1: Track((-2, (U(.215), V(LINE) + .02, -.05), 80, 12.5, 1.08, 30, 26, (U(.13), V(LINE), -.06), 7), (22, (U(.150), V(LINE) + .015, -.05), 87, 11, 1.0, 30, 26, (U(.08), V(LINE), -.06), 2), (44, (U(.085), V(LINE), -.05), 95, 13, .95, 30, 26, (U(.02), V(LINE), -.06), -5)),
-    DENSITY: Track((42, (KNOB[0] + .10, KNOB[1] + .12, .05), 26, 57, 2.7, 45, 16, KNOB), (50, (KNOB[0] + .05, KNOB[1] + .16, .05), 15, 50, 2.35, 45, 16, KNOB), (66, (KNOB[0] + .09, KNOB[1] + .34, .05), -5, 43, 2.45, 45, 16, KNOB), (73, (KNOB[0] + .15, KNOB[1] + .55, .05), -9, 41, 2.7, 45, 16, KNOB)),
+    DENSITY: Track((42, (KNOB[0] - .01, KNOB[1] + .12, .05), 26, 57, 2.7, 45, 16, KNOB), (50, (KNOB[0] - .06, KNOB[1] + .16, .05), 15, 50, 2.35, 45, 16, KNOB), (66, (KNOB[0] + .09, KNOB[1] + .34, .05), -5, 43, 2.45, 45, 16, KNOB), (73, (KNOB[0] + .15, KNOB[1] + .55, .05), -9, 41, 2.7, 45, 16, KNOB)),
     KEY: Track((72, (X(98), Y(56), 0), 24, 40, 3.15, 60, 9, BRUSH), (80, (X(94), Y(56), 0), 14, 43, 2.95, 60, 9, BRUSH), (84, (X(94), Y(57), 0), 11, 44, 2.9, 60, 9, BRUSH), (88, (X(94), Y(57.5), 0), 9, 44.5, 2.87, 60, 9, BRUSH)),
     BRUSHING: Track((86, (U(.02), V(LINE) + .5, 0), -26, 46, 1.55, 50, 6), (92, (U(.065), V(LINE) + .10, -.03), -30, 42, 1.36, 50, 6), (103, (U(.165), V(LINE) + .05, -.03), -36, 39, 1.26, 50, 6), (112, (U(.238), V(LINE) + .04, -.03), -41, 37, 1.22, 50, 6), (116, (U(.25), V(LINE) + .04, -.03), -43, 36, 1.24, 50, 6)),
     IMAGE: Track((115, (ADD[0] - .10, ADD[1] + .45, 0), -31, 41, 3.5, 60, 7, ADD), (122, (ADD[0] + .06, ADD[1] + .45, 0), -26, 43, 3.25, 60, 7, ADD), (131, (ADD[0] + .07, ADD[1] + .45, 0), -20, 45, 3.1, 60, 7, ADD), (145, (ADD[0] + .07, ADD[1] + .44, 0), -14, 46, 3.0, 60, 7, ADD)),
@@ -61,15 +61,16 @@ TRACKS = {
     EXPLODE: Track((158, (3.2, .8, .3), -24, 46, 7.0, 45, 8, (3, .7, 1)), (173, (.1, .2, -.5), -34, 30, 37.0, 50, 8, (0, 0, -1)), (186, (.1, .2, -.5), -44, 28, 35.0, 50, 8, (0, 0, -1)), (189, (.5, .1, .2), -46, 28, 32.5, 50, 8, (0, 0, -1))),
     PLAY: Track((188, (PLAYKEY[0] - .35, PLAYKEY[1] - .30, 2.75), -34, 40, 3.2, 50, 7, (PLAYKEY[0], PLAYKEY[1] - .36, 3.12)), (194, (PLAYKEY[0] - .03, PLAYKEY[1] - .33, 2.72), -22, 43, 2.35, 50, 7, (PLAYKEY[0], PLAYKEY[1] - .36, 3.12)), (200, (PLAYKEY[0], PLAYKEY[1] - .36, 2.60), -16, 46, 2.0, 50, 7, (PLAYKEY[0], PLAYKEY[1] - .36, 2.57)), (203, (PLAYKEY[0], PLAYKEY[1] - .36, 2.58), -14, 46, 1.85, 50, 7, (PLAYKEY[0], PLAYKEY[1] - .36, 2.53))),
     GAP: Track((203, (U(.42), V(.45), .55), 0, 1.5, 11, 40, 8), (218, (U(.42), V(.45), .55), 0, 2.0, 10.6, 40, 8)),
-    DRAW: Track((217.5, (U(.42), V(.45), 0), 0, 2.0, 10.4, 40, 11), (221, (U(.40), V(.55), .60), -10, 13, 9.2, 38, 11), (233, (U(.39), V(.42), .35), -42, 44, 8.0, 36, 11), (247, (U(.40), V(.48), .35), -30, 46, 7.0, 36, 11), (268, (U(.51), V(.52), .35), -15, 48, 7.3, 36, 11), (276, (U(.57), V(.53), .35), -8, 46, 7.3, 36, 11),
-                (288, (U(.63), V(.59), .45), 5, 41, 6.8, 36, 11), (312, (U(.65), V(.62), .40), 19, 43, 6.6, 36, 11), (334, (U(.63), V(.68), .30), 30, 48, 6.8, 36, 11), (340, (U(.62), V(.60), .30), 29, 54, 7.8, 38, 12), (352, (.2, 1.4, .1), 9, 74, 29, 62, 14), (363, (0, 2.84, 0), 0, 90, 52.6, 85, 16), (366, (0, 2.84, 0), 0, 90, 51.2, 85, 16), (371, (0, 2.84, 0), 0, 90, 51.8, 85, 16), (450, (0, 2.84, 0), 0, 90, 50.2, 85, 16)),
+    DRAW: Track((217.5, (U(.42), V(.45), 0), 0, 2.0, 10.4, 40, 11), (221, (U(.40), V(.55), .60), -10, 13, 9.2, 38, 11), (233, (U(.39), V(.44), .35), -42, 38, 8.0, 36, 11), (247, (U(.405), V(.53), .35), -24, 48, 5.7, 36, 11), (268, (U(.51), V(.52), .35), -15, 48, 7.3, 36, 11), (276, (U(.57), V(.53), .35), -8, 46, 7.3, 36, 11),
+                (288, (U(.63), V(.59), .45), 5, 41, 6.8, 36, 11), (312, (U(.605), V(.59), .40), 19, 43, 6.6, 36, 11), (334, (U(.58), V(.635), .30), 30, 48, 6.8, 36, 11), (340, (U(.595), V(.585), .30), 29, 54, 7.8, 38, 12), (352, (.2, 1.4, .1), 9, 74, 29, 62, 14), (363, (0, 2.84, 0), 0, 90, 52.6, 85, 16), (366, (0, 2.84, 0), 0, 90, 51.2, 85, 16), (371, (0, 2.84, 0), 0, 90, 51.8, 85, 16), (450, (0, 2.84, 0), 0, 90, 50.2, 85, 16)),
 }
 for i in (OPENS, SNAP, CARD): TRACKS[i] = TRACKS[DRAW]                            # from the drop to the end the camera never cuts
 
 # how far each layer travels: x, y, z, order
 APART = {'back': (0, 0, -9.8, 0), 'screen': (0, 0, -7.0, 1), 'picture': (0, 0, -4.3, 2), 'pane': (0, 0, -1.6, 3), 'frame': (0, 0, 2.3, 4), 'footer': (0, -.34, 2.3, 4), 'inspector': (.34, 0, 2.3, 5), 'toolbar': (0, .24, 2.3, 5), 'header': (0, .50, 2.3, 6)}
 KEYS_UP, KNOBS_UP = .4, .4
-ROW0 = 104                                                                     # the sine the painted line falls on
+def pen(t): return clamp((t / BEAT - 15) / 8, .25, .5)                          # how far the line is drawn, and its shape: as in tools/hand_film.py
+def wave(u): q = np.clip((u - .25) / .25, 0, 1.2); return LINE + .06 * np.sin(q * 4 * np.pi) * np.clip(q / .6, 0, 1) ** 1.2
 RELIEF = 1.0                                                                   # how high the loudest line stands
 ROUND = {'back': (0, 0, -.6, 0), 'footer': (0, -.30, -.10, 1), 'inspector': (.75, 0, .35, 2), 'toolbar': (0, .80, .55, 3), 'header': (0, 1.35, 1.15, 4)}     # round the hand
 TILT = {'inspector': (0, -24), 'toolbar': (24, 0), 'header': (46, 0), 'footer': (-6, 0)}
@@ -148,7 +149,7 @@ class Film:
     def move(s, f, t, at):
         """Place everything that moves for time t, as a key at frame `at`. f decides the shot."""
         i = s.shot(f); q, pos, lens, fstop, focus = TRACKS[i](t); c = s.cam; k = kick(t)
-        if DRAW <= i <= OPENS: pos = pos + np.array([0, -.05, .02]) * k * (2.0 if t < fr(16) else 1)      # the kick is felt in the camera
+        if DRAW <= i <= OPENS: pos = pos + np.array([0, -.05, .02]) * k * (2.5 if t < fr(19) else 1)      # the kick is felt in the camera
         if i == CARD: pos = pos - np.array([0, .25, 0]) * math.exp(-(t - C[CARD]) / 3)                            # the slam jolts it
         c.location = pos; c.rotation_quaternion = q; c.data.lens = lens; c.data.dof.aperture_fstop = fstop / 10; c.data.dof.focus_distance = focus
         for p in ('location', 'rotation_quaternion'): c.keyframe_insert(p, frame=at)
@@ -191,7 +192,9 @@ class Film:
         m = h.max(1)                                                           # a line that covers two rows sounds in one of them
         for j in range(1, 24):
             if m[j] < .5 * min(m[j - 1], m[j + 1]): h[j] = (h[j - 1] + h[j + 1]) / 2
-        n = int(TIP * h.shape[1]); q = h[99:112, :n].max(0) * np.interp(np.arange(n) / h.shape[1], (.20, .25), (1, .76)); h[99:112, :n] = 0; h[ROW0, :n] = q   # the painted line is one line, and comes down to the fingertip
+        u = (np.arange(h.shape[1]) + .5) / h.shape[1]; v = (np.arange(h.shape[0])[:, None] + .5) / h.shape[0]
+        e = pen(f); near = (np.abs(u - e - .012) < .016) & (np.abs(v - wave(np.array(e))) < .035); s.touch = float(h[near].max()) if near.any() else .6      # how high the fingertip is where the line ends
+        h[(u < e + .001) & (np.abs(v - wave(np.minimum(u, e))) < .055)] = 0                  # the painted line is drawn as one line, see tube_set
         return h
 
     def amp(s, t):
@@ -216,15 +219,22 @@ class Film:
         for a, v, ty in (('position', P, 'vector'), ('radius', R, 'value'), ('glow', G, 'vector')): b.cu.attributes[a].data.foreach_set(ty, v.ravel())
         b.cu.update_tag()
 
+    def tube_set(s, t, a, power, glow):
+        """The painted line once the drawing stands up: one tube of light, from the canvas's edge to the finger."""
+        b = s.bundle; end = pen(t); x = np.linspace(0, end, b.m); P = np.zeros((b.n, b.m, 3), np.float32); R = np.zeros((b.n, b.m), np.float32); G = np.zeros((b.n, b.m, 3), np.float32)
+        P[..., 0] = U(0) + 7.64 * x; P[..., 1] = V(wave(x)); P[..., 2] = b.z + a * (.63 + (clamp(s.touch, .4, .75) - .63) * np.clip(1 - (end - x) / .05, 0, 1) ** 2); R[0] = mix(.024, .0155, ease((t - 218) / 9)); hot = spectrum(np.array(mix(1., .84, clamp((t - 219) / 6)) * .93)); G[0] = hot * power * np.interp(x, (np.arange(len(glow)) + .5) / len(glow), glow)[:, None]
+        for k, v, ty in (('position', P, 'vector'), ('radius', R, 'value'), ('glow', G, 'vector')): b.cu.attributes[k].data.foreach_set(ty, v.ravel())
+        b.cu.update_tag()
+
     def set(s, f):
         w = s.w; i = s.shot(f); t = float(f); hero = DRAW <= i <= SNAP; b = t / BEAT; rows = [w.keys['brush-key'], w.keys['select-key']]
         late = i == SNAP and t >= 354                                           # the relief is flat again: from here it is the canvas's own picture
-        s.ridges.ob.hide_render = not hero or t >= 351; s.ridges.skin.hide_render = not hero or t >= 348
+        s.ridges.ob.hide_render = not hero or t >= 352; s.ridges.skin.hide_render = not hero or t >= 346
         on = lambda a: .5 + .5 * out((t - a) / 3, 2) + .6 * (t >= a) * math.exp(-max(t - a, 0) / 4)              # the sheets light up one after another
-        s.bundle.ob.hide_render = i > GAP or i == PLAY; s.ring.hide_render = i != BRUSHING; s.head.hide_render = i < DRAW; s.floor.hide_render = t < 358
+        s.bundle.ob.hide_render = i == PLAY or t >= 352; s.ring.hide_render = i != BRUSHING; s.head.hide_render = i < DRAW; s.floor.hide_render = t < 358
         s.floor_node.inputs[0].default_value = (*[v * ease((t - 358) / 8) for v in (.34, .34, .38)], 1)
-        w.state('brush' if i in (KEY, BRUSHING) else 'line' if t < 152 else 'final'); rows[0].hide_render = i not in (KEY, BRUSHING); rows[1].hide_render = i in (KEY, BRUSHING, PLAY)
-        w.picture('screen-final.png' if late or i == CARD else 'screen-grid.png'); s.fade.default_value = ease((t - 343) / 10) if i == SNAP and not late else 0  # while the drawing stands up in 3D, the canvas under it is bare
+        w.state('brush' if i in (KEY, BRUSHING) else 'line' if t < 152 else 'final'); rows[0].hide_render = i not in (KEY, BRUSHING); rows[1].hide_render = i in (KEY, BRUSHING, PLAY, GAP)
+        w.picture('screen-final.png' if late or i == CARD else 'screen-grid.png'); s.fade.default_value = ease((t - 345.5) / 6.5) if i == SNAP and not late else 0  # while the drawing stands up in 3D, the canvas under it is bare
         mine = (s.ridges.ob, s.ridges.skin, s.bundle.ob, s.ring, s.head, *rows)
         for g, e in w.groups.items():
             for o in e.children_recursive:
@@ -254,11 +264,11 @@ class Film:
         elif hero:
             h = s.heights(f); a = s.amp(t); v = (s.heights(min(f + 1, C[CARD])) * s.amp(t + 1) - s.heights(f - 1) * s.amp(t - 1)) / 2 * 30
             u = (np.arange(s.ridges.m) + .5) / s.ridges.m; near = np.exp(-((u - ph) / .011) ** 2); trail = np.where(u < ph, np.exp(-(ph - u) / .045), 0)   # the sound playing now
-            flare = 1 + 1.1 * near + .55 * trail; h2 = h + .045 * (near + .4 * trail) * (h > .1); n = int(TIP * s.ridges.m)
-            col = mix(np.clip((h2 - .10) / .80, 0, 1), h2, ease((t - 338) / 10)); col[ROW0, :n] = np.maximum(col[ROW0, :n], (h2[ROW0, :n] > .3) * mix(1.0, .84, clamp((t - 219) / 6)))
-            fat = np.ones(h.shape, np.float32); fat[ROW0, :n + 8] = mix(2.4, 1.7, ease((t - 218) / 9)) * np.interp(np.arange(n + 8), (n - 14, n + 7), (1, .6))
-            power = 1.5 + .9 * kick(t) + 6.0 * math.exp(-(t - C[DRAW]) / 4.5); glow = np.broadcast_to(flare, h.shape).copy(); glow[ROW0, :n] *= min(1, 2.0 / power); glow *= 1 + 3.0 * (t >= C[OPENS]) * math.exp(-(t - C[OPENS]) / 8) * (h2 < .5)      # the flash is the hand's, the line keeps its light
-            s.ridges.set(h2, amp=a, power=power * (1 - ease((t - 343) / 8)), vel=v / max(a, 1e-3), taper=.035, thick=fat, bare=(ROW0, n - 6), color_of=col, glow=glow, light=(-.55 + .5 * math.sin((t - 218) / 60), .30, .78))
+            flare = 1 + 1.1 * near + .55 * trail; h2 = h + .045 * (near + .4 * trail) * (h > .1); ring = 0 * h
+            if C[OPENS] <= t < 298: rr = np.hypot((u - .664) * 1.654, (np.arange(len(h))[:, None] + .5) / len(h) - .42) - .30 - .40 * (b - 19); body = cv2.dilate((h > .32).astype(np.uint8), np.ones((9, 41), np.uint8)) > 0; low = (np.arange(len(h))[:, None] < .24 * len(h)) & (body.any(0) & (u > .5)); ring = (np.abs(rr) < .06) & (h < .30) & (h > .01) & ~body & ~low      # the wave that leaves the hand: light, hardly any height
+            col = mix(np.clip((h2 - .10) / .80, 0, 1), h2, ease((t - 338) / 10)); col = np.where(ring, .80 * math.exp(-max(0, t - C[OPENS]) / 12) * np.clip(h2 / .16, 0, 1), col); h2 = np.where(ring, h2 * .12, h2)
+            power = 1.5 + .9 * kick(t) + 6.0 * math.exp(-(t - C[DRAW]) / 4.5); s.tube_set(t, a, (2.1 + .5 * kick(t)) * (1 - ease((t - 345.5) / 6.5)), np.broadcast_to(flare, h.shape)[0]); glow = np.broadcast_to(flare, h.shape) * (1 + 3.0 * (t >= C[OPENS]) * math.exp(-(t - C[OPENS]) / 8) * (h2 < .5))      # the flash is the hand's, the line keeps its light
+            s.ridges.set(h2, amp=a, power=power * (1 - ease((t - 345.5) / 6.5)), vel=v / max(a, 1e-3), taper=.035 if t < C[OPENS] else .01, thick=np.full(h.shape, 1 - .97 * ease((t - 346.5) / 5), np.float32), color_of=col, glow=glow, light=(-.55 + .5 * math.sin((t - 218) / 60), .30, .78))
         s.lamps(i, t)
 
     def rake(s, name, i, t, a, b, power, el=0, dist=8., size=(1.4, 6), color=(1, 1, 1), to=None, roll=0):
@@ -284,7 +294,7 @@ class Film:
             s.glow((.6, 1, -.24), .15, (.40, .15, .32), 16)
         elif i == PLAY:                                                        # one key, pressed: light bursts from under it, then nothing
             hit = clamp((t - 200) / .5); off = 1 - clamp((t - 201) / 1.6); f = s.w.groups['footer'].location; p = (PLAYKEY[0], PLAYKEY[1] + f[1], f[2])
-            s.rake('key', i, t, -26, 6, 620 * off, dist=8, size=(2.0, 9)); s.rake('rim', i, t, 74, 62, 200 * off, el=-15, color=cold); L('top', (p[0] - 5, p[1] - 3, p[2] + 2.2), p, (2, 8), 200 * off); L('fill', (p[0], p[1] - .02, p[2] + .035) if not hit else (p[0] - .2, p[1] - .5, p[2] + 1.0), (p[0], p[1], p[2] + 9) if not hit else p, (.40, .40), 2.2 if not hit else 42 * off, (1, .42, .14)); s.glow((.45, 1, -.55), .07 * off, (.40, .17, .34), 6)
+            s.rake('key', i, t, -26, 6, 620 * off, dist=8, size=(2.0, 9)); s.rake('rim', i, t, 74, 62, 200 * off, el=-15, color=cold); L('top', (p[0] - 5, p[1] - 3, p[2] + 2.2), p, (2, 8), 200 * off); L('fill', (p[0], p[1] - .02, p[2] + .035) if not hit else (p[0] + .11, p[1] + .12, p[2] + .45), (p[0], p[1], p[2] + 9) if not hit else p, (.40, .40), 2.2 if not hit else 20 * off, (1, .42, .14)); s.glow((.45, 1, -.55), .07 * off, (.40, .17, .34), 6)
         elif i == GAP: s.glow((0, 1, .02), .010, (.5, .2, .2), 30, base=.0012)
         else:                                                                  # from the drop to the end: the drop's light turns into the studio's
             z = ease((t - 336) / 12); u = 1 + 2.2 * math.exp(-(t - C[DRAW]) / 6); hit = 1 + 2.5 * math.exp(-(t - C[CARD]) / 4) * (i == CARD); g = 1.7 * (1 - .41 * ease((t - C[CARD]) / 14)) * hit; a = ease((t - 384) / 60); M = lambda p, q: tuple(mix(x, y, z) for x, y in zip(p, q))
