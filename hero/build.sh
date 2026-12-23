@@ -30,4 +30,3 @@ python3 "$H/tools/mix.py" "$W/sounds/track.mp3" "$W/sounds" "$W/art" "$W/mix.wav
 python3 "$H/scene/shots.py" --film "$W/film.npz" --out "$W/render" --spp 14
 python3 "$H/tools/comp.py" "$W/render" "$W/master.mp4" --audio "$W/mix.wav"
 ffmpeg -v error -y -i "$W/master.mp4" -c:v libx264 -preset slow -crf 18 -profile:v high -pix_fmt yuv420p -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a copy -movflags +faststart "$H/../ad-artfreq-hookE.mp4"
-ffmpeg -v error -y -i "$H/../ad-artfreq-hookE.mp4" -vf "select=eq(n\,294)" -frames:v 1 -q:v 2 "$H/../ad-artfreq-hookE-cover.jpg"

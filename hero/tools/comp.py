@@ -2,6 +2,7 @@
 
     python3 comp.py <exr dir> <out.mp4> [--audio mix.wav] [--size 1080] [--frames 0-449] [--crf 14]
     python3 comp.py <exr dir> <out dir> --stills 0,250,400
+    --clean: without any words
 
 The words are flat, white and still, and come and go with the cuts. Positions are for 1080x1920 and
 keep clear of the bars, buttons and captions that Reels, TikTok and Shorts lay over a video."""
@@ -81,7 +82,8 @@ def finish(path, f, titles, size):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--crf', default='14'); a = p.parse_args(); t = Titles()
+    p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--clean', action='store_true'); p.add_argument('--crf', default='14'); a = p.parse_args(); t = Titles()
+    if a.clean: t.w = t.c = []                                      # the picture alone, to put other words on
     if a.stills:
         os.makedirs(a.out, exist_ok=True)
         for f in map(int, a.stills.split(',')): Image.fromarray(finish(f'{a.src}/{f:04d}.exr', f, t, a.size)).save(f'{a.out}/{f:04d}.png')

@@ -794,6 +794,7 @@ void filmPicture (const juce::File& outputDir)
 }
 
 #include "HeroTakes.h"
+#include "CarveTakes.h"
 
 //==============================================================================
 /** The product still: ArtFreq with the drawing a new instance opens with (its own name), drawn
@@ -1305,6 +1306,27 @@ int main (int argc, char* argv[])
             check (v.size() == 8, "--place takes eight numbers");
             heroPlacement = { v[0].getFloatValue(), v[1].getFloatValue(), v[2].getFloatValue(), v[3].getFloatValue(), v[4].getFloatValue(), v[5].getFloatValue(), v[6].getFloatValue(), v[7].getFloatValue() };
         }
+        else if (option == "--song")
+            carvePlan.song = cwd.getChildFile (value);
+        else if (option == "--name")
+            carvePlan.name = value;
+        else if (option == "--mode")
+            carvePlan.modes = juce::StringArray::fromTokens (value, ",", {});
+        else if (option == "--pic")
+            for (const auto& one : juce::StringArray::fromTokens (value, ",", {}))
+                carvePlan.pictures.add (cwd.getChildFile (one));
+        else if (option == "--at")
+            for (const auto& one : juce::StringArray::fromTokens (value, ",", {}))
+                carvePlan.beats.add (one.getDoubleValue());
+        else if (option == "--fx")   // ad F: start,end,lowHz,highHz,density,length choice,depth,contrast,level (the last three may be left out)
+        {
+            const auto v = juce::StringArray::fromTokens (value, ",", {});
+            check (v.size() >= 6, "--fx takes six numbers or more");
+            float* to[] = { &carvePlan.start, &carvePlan.end, &carvePlan.lowHz, &carvePlan.highHz, &carvePlan.density, &carvePlan.lengthChoice, &carvePlan.depth, &carvePlan.contrast, &carvePlan.level };
+
+            for (int k = 0; k < juce::jmin (v.size(), 9); ++k)
+                *to[k] = v[k].getFloatValue();
+        }
         else if (option == "--logo")
             logoFile = cwd.getChildFile (value);
         else
@@ -1350,6 +1372,9 @@ int main (int argc, char* argv[])
     if (wanted.contains ("e-play"))      filmHeroPlay (outputDir);
     if (wanted.contains ("e-states"))    filmHeroStates (outputDir);
     if (wanted.contains ("e-emblem"))    filmHeroEmblem (outputDir);
+
+    // Ad F (CarveTakes.h): a song through ArtFreq FX.
+    if (wanted.contains ("f-carve"))     filmCarve (outputDir);
 
     pump (50);
     licensetest::removeRunnerLicensing();

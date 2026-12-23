@@ -1,0 +1,664 @@
+[
+  {
+    "path": "/part",
+    "id": "",
+    "type": "part",
+    "depth": 0,
+    "rect": [
+      0,
+      0,
+      1120,
+      720
+    ]
+  },
+  {
+    "path": "/part/content",
+    "id": "content",
+    "type": "part",
+    "depth": 1,
+    "rect": [
+      0,
+      0,
+      1120,
+      720
+    ]
+  },
+  {
+    "path": "/part/content/header",
+    "id": "header",
+    "type": "part",
+    "depth": 2,
+    "rect": [
+      0,
+      0,
+      1120,
+      52
+    ]
+  },
+  {
+    "path": "/part/content/header/undo",
+    "id": "undo",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      949,
+      10,
+      32,
+      32
+    ],
+    "on": false,
+    "text": "Undo"
+  },
+  {
+    "path": "/part/content/header/redo",
+    "id": "redo",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      985,
+      10,
+      32,
+      32
+    ],
+    "on": false,
+    "text": "Redo"
+  },
+  {
+    "path": "/part/content/header/help",
+    "id": "help",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      1040,
+      10,
+      32,
+      32
+    ],
+    "on": false,
+    "text": "Help"
+  },
+  {
+    "path": "/part/content/header/settings",
+    "id": "settings",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      1076,
+      10,
+      32,
+      32
+    ],
+    "on": false,
+    "text": "Settings"
+  },
+  {
+    "path": "/part/content/header/view-switch",
+    "id": "view-switch",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      476,
+      12,
+      168,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/toolbar",
+    "id": "toolbar",
+    "type": "part",
+    "depth": 2,
+    "rect": [
+      0,
+      52,
+      1120,
+      44
+    ]
+  },
+  {
+    "path": "/part/content/toolbar/tool-select",
+    "id": "tool-select",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      18,
+      62,
+      36,
+      24
+    ],
+    "on": false,
+    "text": "Select"
+  },
+  {
+    "path": "/part/content/toolbar/tool-brush",
+    "id": "tool-brush",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      54,
+      62,
+      36,
+      24
+    ],
+    "on": true,
+    "text": "Brush"
+  },
+  {
+    "path": "/part/content/toolbar/tool-erase",
+    "id": "tool-erase",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      90,
+      62,
+      36,
+      24
+    ],
+    "on": false,
+    "text": "Erase"
+  },
+  {
+    "path": "/part/content/toolbar/part",
+    "id": "",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      161,
+      60,
+      146,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/toolbar/part/slider",
+    "id": "",
+    "type": "slider",
+    "depth": 4,
+    "rect": [
+      195,
+      64,
+      64,
+      20
+    ],
+    "value": 11.0,
+    "proportion": 0.145161290322581
+  },
+  {
+    "path": "/part/content/toolbar/part",
+    "id": "",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      327,
+      60,
+      150,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/toolbar/part/slider",
+    "id": "",
+    "type": "slider",
+    "depth": 4,
+    "rect": [
+      365,
+      64,
+      64,
+      20
+    ],
+    "value": 60.0,
+    "proportion": 0.6
+  },
+  {
+    "path": "/part/content/toolbar/part",
+    "id": "",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      497,
+      60,
+      180,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/toolbar/part/slider",
+    "id": "",
+    "type": "slider",
+    "depth": 4,
+    "rect": [
+      565,
+      64,
+      64,
+      20
+    ],
+    "value": 100.0,
+    "proportion": 1.0
+  },
+  {
+    "path": "/part/content/toolbar/add-text",
+    "id": "add-text",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      784,
+      60,
+      96,
+      28
+    ],
+    "on": false,
+    "text": "Add text"
+  },
+  {
+    "path": "/part/content/toolbar/add-image",
+    "id": "add-image",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      888,
+      60,
+      104,
+      28
+    ],
+    "on": false,
+    "text": "Add image"
+  },
+  {
+    "path": "/part/content/toolbar/clear",
+    "id": "clear",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      1025,
+      60,
+      79,
+      28
+    ],
+    "on": false,
+    "text": "Clear"
+  },
+  {
+    "path": "/part/content/canvas",
+    "id": "canvas",
+    "type": "part",
+    "depth": 2,
+    "rect": [
+      4,
+      108,
+      820,
+      494
+    ]
+  },
+  {
+    "path": "/part/content/inspector",
+    "id": "inspector",
+    "type": "part",
+    "depth": 2,
+    "rect": [
+      841,
+      96,
+      279,
+      512
+    ]
+  },
+  {
+    "path": "/part/content/inspector/layer-list",
+    "id": "layer-list",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      857,
+      188,
+      247,
+      77
+    ]
+  },
+  {
+    "path": "/part/content/inspector/lows",
+    "id": "lows",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      936,
+      564,
+      168,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/inspector/inspector-add-text",
+    "id": "inspector-add-text",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      857,
+      148,
+      119,
+      28
+    ],
+    "on": false,
+    "text": "Add text"
+  },
+  {
+    "path": "/part/content/inspector/inspector-add-image",
+    "id": "inspector-add-image",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      985,
+      148,
+      119,
+      28
+    ],
+    "on": false,
+    "text": "Add image"
+  },
+  {
+    "path": "/part/content/inspector/inspector-size",
+    "id": "inspector-size",
+    "type": "slider",
+    "depth": 3,
+    "rect": [
+      857,
+      353,
+      247,
+      28
+    ],
+    "value": 11.0,
+    "proportion": 0.145161290322581
+  },
+  {
+    "path": "/part/content/inspector/inspector-size/label",
+    "id": "",
+    "type": "label",
+    "depth": 4,
+    "rect": [
+      857,
+      353,
+      247,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/inspector/inspector-softness",
+    "id": "inspector-softness",
+    "type": "slider",
+    "depth": 3,
+    "rect": [
+      857,
+      409,
+      247,
+      28
+    ],
+    "value": 60.0,
+    "proportion": 0.6
+  },
+  {
+    "path": "/part/content/inspector/inspector-softness/label",
+    "id": "",
+    "type": "label",
+    "depth": 4,
+    "rect": [
+      857,
+      409,
+      247,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/inspector/inspector-strength",
+    "id": "inspector-strength",
+    "type": "slider",
+    "depth": 3,
+    "rect": [
+      857,
+      465,
+      247,
+      28
+    ],
+    "value": 100.0,
+    "proportion": 1.0
+  },
+  {
+    "path": "/part/content/inspector/inspector-strength/label",
+    "id": "",
+    "type": "label",
+    "depth": 4,
+    "rect": [
+      857,
+      465,
+      247,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/footer",
+    "id": "footer",
+    "type": "part",
+    "depth": 2,
+    "rect": [
+      0,
+      608,
+      1120,
+      112
+    ]
+  },
+  {
+    "path": "/part/content/footer/density",
+    "id": "density",
+    "type": "slider",
+    "depth": 3,
+    "rect": [
+      24,
+      624,
+      76,
+      80
+    ],
+    "value": 256.0,
+    "proportion": 0.557183146476746
+  },
+  {
+    "path": "/part/content/footer/density/label",
+    "id": "",
+    "type": "label",
+    "depth": 4,
+    "rect": [
+      24,
+      688,
+      76,
+      16
+    ]
+  },
+  {
+    "path": "/part/content/footer/contrast",
+    "id": "contrast",
+    "type": "slider",
+    "depth": 3,
+    "rect": [
+      104,
+      624,
+      76,
+      80
+    ],
+    "value": 40.0,
+    "proportion": 0.466666668653488
+  },
+  {
+    "path": "/part/content/footer/contrast/label",
+    "id": "",
+    "type": "label",
+    "depth": 4,
+    "rect": [
+      104,
+      688,
+      76,
+      16
+    ]
+  },
+  {
+    "path": "/part/content/footer/level",
+    "id": "level",
+    "type": "slider",
+    "depth": 3,
+    "rect": [
+      184,
+      624,
+      76,
+      80
+    ],
+    "value": -6.0,
+    "proportion": 0.899999976158142
+  },
+  {
+    "path": "/part/content/footer/level/label",
+    "id": "",
+    "type": "label",
+    "depth": 4,
+    "rect": [
+      184,
+      688,
+      76,
+      16
+    ]
+  },
+  {
+    "path": "/part/content/footer/length",
+    "id": "length",
+    "type": "combo",
+    "depth": 3,
+    "rect": [
+      308,
+      648,
+      96,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/footer/length/label",
+    "id": "",
+    "type": "label",
+    "depth": 4,
+    "rect": [
+      310,
+      649,
+      68,
+      25
+    ]
+  },
+  {
+    "path": "/part/content/footer/trigger",
+    "id": "trigger",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      420,
+      648,
+      124,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/footer/repeat",
+    "id": "repeat",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      550,
+      648,
+      78,
+      28
+    ],
+    "on": false,
+    "text": "Repeat"
+  },
+  {
+    "path": "/part/content/footer/start-choice",
+    "id": "start-choice",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      476,
+      686,
+      123,
+      20
+    ],
+    "on": false,
+    "text": "Start at"
+  },
+  {
+    "path": "/part/content/footer/tempo-source",
+    "id": "tempo-source",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      644,
+      648,
+      108,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/footer/bpm",
+    "id": "bpm",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      760,
+      648,
+      56,
+      28
+    ]
+  },
+  {
+    "path": "/part/content/footer/preview",
+    "id": "preview",
+    "type": "button",
+    "depth": 3,
+    "rect": [
+      870,
+      640,
+      44,
+      44
+    ],
+    "on": false,
+    "text": "Preview"
+  },
+  {
+    "path": "/part/content/footer/export",
+    "id": "export",
+    "type": "part",
+    "depth": 3,
+    "rect": [
+      932,
+      624,
+      172,
+      80
+    ]
+  },
+  {
+    "path": "/part/content/footer/export/bounce",
+    "id": "bounce",
+    "type": "button",
+    "depth": 4,
+    "rect": [
+      932,
+      648,
+      172,
+      28
+    ],
+    "on": false,
+    "text": "Bounce WAV"
+  },
+  {
+    "path": "/part/part",
+    "id": "",
+    "type": "part",
+    "depth": 1,
+    "rect": [
+      1102,
+      702,
+      18,
+      18
+    ]
+  }
+]
