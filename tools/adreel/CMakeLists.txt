@@ -40,6 +40,7 @@ file(GLOB_RECURSE ARTFREQ_CORE_SOURCES    CONFIGURE_DEPENDS "${ADREEL_ARTFREQ_DI
 file(GLOB_RECURSE ARTFREQ_DSP_SOURCES     CONFIGURE_DEPENDS "${ADREEL_ARTFREQ_DIR}/src/dsp/*.cpp")
 file(GLOB_RECURSE ARTFREQ_UI_SOURCES      CONFIGURE_DEPENDS "${ADREEL_ARTFREQ_DIR}/src/ui/*.cpp")
 file(GLOB         ARTFREQ_LICENSE_SOURCES CONFIGURE_DEPENDS "${ADREEL_ARTFREQ_DIR}/src/license/*.cpp")
+file(GLOB         ARTFREQ_UPDATE_SOURCES  CONFIGURE_DEPENDS "${ADREEL_ARTFREQ_DIR}/src/update/*.cpp")
 file(GLOB         ARTFREQ_FONT_ASSETS     CONFIGURE_DEPENDS "${ADREEL_ARTFREQ_DIR}/assets/fonts/*.ttf")
 
 # The names must stay: the plug-in's src/core/Fonts.cpp includes "ArtFreqAssets.h".
@@ -55,6 +56,7 @@ target_sources(ArtFreqAdReel PRIVATE
     "${ADREEL_ARTFREQ_DIR}/src/PluginProcessor.cpp"
     "${ADREEL_ARTFREQ_DIR}/src/Parameters.cpp"
     ${ARTFREQ_LICENSE_SOURCES}
+    ${ARTFREQ_UPDATE_SOURCES}
     ${ARTFREQ_CORE_SOURCES}
     ${ARTFREQ_DSP_SOURCES}
     ${ARTFREQ_UI_SOURCES})

@@ -41,6 +41,7 @@
 #include "tools/DemoReel.cpp"
 #undef main
 
+#include "ui/Actions.h"
 #include "ui/ShellToolbar.h"
 
 #include <functional>
@@ -152,7 +153,6 @@ struct Take
         width = juce::roundToInt (static_cast<float> (editor->getWidth()) * shotScale);
         height = juce::roundToInt (static_cast<float> (editor->getHeight()) * shotScale);
 
-        pipe = openVideo (name, width, height);
     }
 
     ~Take()
@@ -339,6 +339,9 @@ struct Take
         {
             if (mainFirst < 0)
                 mainFirst = frames;
+
+            if (pipe == nullptr)
+                pipe = openVideo (name, width, height);
 
             const auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, shotScale);
             check (image.getWidth() == width && image.getHeight() == height, name + ": picture size");
@@ -788,6 +791,8 @@ void filmPicture (const juce::File& outputDir)
     take.pressPlay();
     take.filmSeconds (6.3);   // three passes
 }
+
+#include "HeroTakes.h"
 
 //==============================================================================
 /** The product still: ArtFreq with the drawing a new instance opens with (its own name), drawn
@@ -1289,6 +1294,16 @@ int main (int argc, char* argv[])
             shotScale = value.getFloatValue();
         else if (option == "--ceiling")
             hookDCeiling = value.getFloatValue();
+        else if (option == "--bpm")
+            heroBpm = value.getDoubleValue();
+        else if (option == "--only")
+            heroOnly = value;
+        else if (option == "--place")   // ad E: start,end,lowHz,highHz,density,length choice,range low,range high
+        {
+            const auto v = juce::StringArray::fromTokens (value, ",", {});
+            check (v.size() == 8, "--place takes eight numbers");
+            heroPlacement = { v[0].getFloatValue(), v[1].getFloatValue(), v[2].getFloatValue(), v[3].getFloatValue(), v[4].getFloatValue(), v[5].getFloatValue(), v[6].getFloatValue(), v[7].getFloatValue() };
+        }
         else if (option == "--logo")
             logoFile = cwd.getChildFile (value);
         else
@@ -1327,6 +1342,12 @@ int main (int argc, char* argv[])
     const juce::Rectangle<int> hookDUiArea { 560, 44, 560, 446 };
     if (wanted.contains ("d-test"))   filmHookD (outputDir, "d-test", 4.0f, 2.0f, 4.0f, hookDCeiling, hookDUiArea);
     if (wanted.contains ("d-orbit"))  filmHookD (outputDir, "d-orbit", 14.0f, 4.0f, 12.0f, hookDCeiling, hookDUiArea);
+
+    // Ad E (HeroTakes.h): the window taken apart for the 3D scene, and pictures played.
+    if (wanted.contains ("e-ui"))        filmHeroUi (outputDir);
+    if (wanted.contains ("e-density"))   filmHeroDensity (outputDir);
+    if (wanted.contains ("e-play"))      filmHeroPlay (outputDir);
+    if (wanted.contains ("e-states"))    filmHeroStates (outputDir);
 
     pump (50);
     licensetest::removeRunnerLicensing();
