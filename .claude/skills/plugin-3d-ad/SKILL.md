@@ -5,12 +5,13 @@ description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plu
 
 # 3D plug-in ads
 
-Everything lives in `hero/` of the artfreq-ad repository. Two finished ads show the two ways of doing it:
+Everything lives in `hero/` of the artfreq-ad repository. The finished ads show two ways of doing it:
 
 | Ad | Length | Idea | Film code | Build |
 |---|---|---|---|---|
 | E `ad-artfreq-hookE.mp4` | 15 s, 13 shots | fast, cut to the beat | `scene/shots.py` | `build.sh` |
-| F `ad-artfreq-fx.mp4` | 31 s, 3 takes | slow, shows what the plug-in does | `scene/carve.py` | `build_f.sh` |
+| E v2 `ad-artfreq-hookE-v2.mp4` | 15 s | the same film with plainer words | `comp.py --ad e2` | `build.sh` |
+| F `ad-artfreq-fx.mp4` | 31 s, 8 shots | slow, shows what the plug-in does | `scene/carve.py` | `build_f.sh` |
 
 ## Look here before making anything
 
@@ -19,7 +20,7 @@ Everything lives in `hero/` of the artfreq-ad repository. Two finished ads show 
 - **3D models**: `saved/models/*.blend` (the ArtFreq window, the ArtFreq FX window, the big scenes), pictures packed
   inside. In code: `scene/ui3d.py` (`Window`) and `scene/fx_window.py` (`FXWindow`).
 - **Films without words**: `saved/*clean*.mp4`. A cutdown, new words or another language needs only these and
-  `tools/comp.py`: minutes, not hours.
+  `tools/comp.py` (`comp.py saved/clean.mp4 out.mp4 --ad e2`): 2 minutes, not hours.
 - **Recordings and landscapes**: `f/passes.npz`, `saved/film.npz`, `saved/sound/`.
 
 ## What the owner wants
@@ -44,14 +45,33 @@ Everything lives in `hero/` of the artfreq-ad repository. Two finished ads show 
 5. **Style frames**: a handful of frames at `--scale .4 --spp 6`. Look at every one of them before going on.
 6. **Rough cut**: every third frame (`--frames 0-928:3 --scale .4 --spp 6 --no-blur`), then
    `comp.py --step 3 --size 540 --audio`. Have it reviewed, fix, and only then render.
-7. **Render**: `--spp 14`, 15 to 35 s a frame on 4 cores. Start it with `setsid nohup`; frames that exist are skipped.
+7. **Render**: `--spp 9 --low 9`, about 25 s a frame on 4 cores (14 samples look the same and take 40% longer). Go from coarse to fine
+   (`--frames 0-928:8,4-928:8,2-928:4,1-928:2`) into an EMPTY folder: mistakes show after an hour, not at the end. A pane of glass over a canvas doubles the time.
+   Start it with `setsid nohup`; frames that exist are skipped.
    Fix a shot by deleting its frames.
 8. **Finish**: `comp.py` (master), then H.264 at CRF 18. Check length, loudness, black or frozen frames.
 9. **Save**: film without words, models, recordings into `hero/saved/`, commit, push. The machine is wiped afterwards.
 
+## Words: it must not sound like AI
+
+The owner's own test, about a line that failed ("Up is pitch, across is time."): "sounds so ai". What gives it away, and what to do:
+
+- **Say it the way you would tell another producer in the room**: one whole, plain sentence about what is on screen now.
+  Good: "We put a face in this song", "You can drop in a picture too", "It mutes the song where the face is".
+- **No slogans**: nothing you could put on a T-shirt, no mirrored pairs ("up is this, across is that"), no "not X, it's Y",
+  no rule of three, no two-word commands ("Draw it."), no question that answers itself, no "becomes", "meets", "unlock".
+- **No full stops** at the end of captions, and never several captions in a row with the same shape or length.
+- **Leave shots empty.** If the picture says it, write nothing.
+- Under a caption, a smaller plain fact is welcome ("The effect that comes with ArtFreq Pro").
+- The company says "we", never "I".
+- Read all captions aloud in one go, then show them to someone who has not seen the film. Never write "no AI was used".
+
+And the picture must not look like AI either: a neutral dark studio instead of purple haze, little glow, the real flat window
+shown plainly before it turns into 3D, every label on it readable, hard cuts for words, an end card that stands still.
+
 ## Rules that came from mistakes
 
-- **Words** sit at x 80, y 290 to 530, two short lines, on screen 1.5 s or longer, and nothing bright moves behind them.
+- **Words position**: x 80, y 290 to 530, two short lines, on screen 2 s or longer, and nothing bright moves behind them.
   Everything that matters stays inside x 80 to 950, y 270 to 1536: the apps cover the rest. It must work with no sound.
 - **Say only what is true**: no prices, no user counts, no speed claims. ArtFreq FX comes only with ArtFreq Pro. Write down
   in the README what is real and what is styling. Plain words, no em dashes.

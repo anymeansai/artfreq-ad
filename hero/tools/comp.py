@@ -2,7 +2,8 @@
 
     python3 comp.py <exr dir> <out.mp4> [--audio mix.wav] [--size 1080] [--frames 0-449] [--crf 14]
     python3 comp.py <exr dir> <out dir> --stills 0,250,400
-    --clean: without any words      --ad f: the words of Ad F (frames 0-928)
+    python3 comp.py <film without words.mp4> <out.mp4> --audio ...      (new words on a finished film)
+    --clean: without any words      --ad f: the words of Ad F (frames 0-928); --ad e2: Ad E re-worded
 
 The words are flat, white and still, and come and go with the cuts. Positions are for 1080x1920 and
 keep clear of the bars, buttons and captions that Reels, TikTok and Shorts lay over a video."""
@@ -35,6 +36,12 @@ WORDS_F = [                                                         # what we wo
     (582, 690, ('This mode also', 'plays the face'), 'cut', ''),
 ]
 CARD_F = (813, 820, 827, 834)
+WORDS_E2 = [                                                        # Ad E again, said the way we would say it
+    (0, 41, ('We drew', 'this sound'), ''),
+    (87, 144, ('You can draw',), 'cut'),
+    (116, 144, ('', 'or add a picture'), 'cut'),
+    (278, 330, ('This hand is', 'all sine waves'), ''),
+]
 
 
 def text(d, xy, s, f, fill=(255, 255, 255, 255), track=0.):
@@ -51,7 +58,7 @@ def layer(paint):
 
 def words(rows, size=SIZE, lead=LEAD, small=''):
     def p(d, im):
-        for i, r in enumerate(rows): text(d, (L - size * .04, T + size * .74 + i * lead), r, font(size), track=-.022)
+        for i, r in enumerate(rows): r and text(d, (L - size * .04, T + size * .74 + i * lead), r, font(size), track=-.022)
         if small: text(d, (L, T + size * .74 + (len(rows) - 1) * lead + 68), small, font(38, 'Medium'), fill=(255, 255, 255, 205), track=-.005)
     return layer(p)
 
@@ -72,6 +79,14 @@ def card_f(part):
         if part == 1: text(d, (L - 2, 572), 'Put a picture in your song', font(72), track=-.02)
         if part == 2: [text(d, (L, y), s, font(40, 'Medium'), fill=(255, 255, 255, 217), track=-.005) for y, s in ((644, 'Plug-ins for VST3 and AU'), (696, 'ArtFreq FX comes with ArtFreq Pro'))]
         if part == 3: text(d, (L - 2, 782), 'anymeansaudio.com', font(64), track=-.015)
+    return card(0) if part == 0 else layer(p)
+
+
+def card_e2(part):
+    def p(d, im):
+        if part == 1: text(d, (L - 2, 572), 'Put a picture in your song', font(72), track=-.02)
+        if part == 2: text(d, (L, 644), SMALL, font(40, 'Medium'), fill=(255, 255, 255, 217), track=-.005)
+        if part == 3: text(d, (L - 2, 742), 'anymeansaudio.com', font(64), track=-.015)
     return card(0) if part == 0 else layer(p)
 
 
@@ -96,7 +111,7 @@ class Titles:
 
 CARDS = card; BLOOM = .10
 def finish(path, f, titles, size):
-    a = grade(read_exr(path), f, bloom_amount=BLOOM); h = size * 16 // 9
+    a = path if isinstance(path, np.ndarray) else grade(read_exr(path), f, bloom_amount=BLOOM); h = size * 16 // 9
     if a.shape[1] != size: a = np.clip(cv2.resize(a, (size, h), interpolation=cv2.INTER_LANCZOS4 if a.shape[1] < size else cv2.INTER_AREA), 0, 1)
     return (np.clip(titles.over(a, f), 0, 1) * 255 + .5).astype(np.uint8)
 
@@ -104,6 +119,7 @@ def finish(path, f, titles, size):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--clean', action='store_true'); p.add_argument('--ad', default='e'); p.add_argument('--crf', default='14'); p.add_argument('--step', type=int, default=1, help='only every n-th picture was rendered (a rough cut)'); a = p.parse_args()
     if a.ad == 'f': WORDS, CARD, CARDS, SIZE, LEAD, BLOOM = WORDS_F, CARD_F, card_f, 94, 102, .055; a.frames = '0-928' if a.frames == '0-449' else a.frames
+    if a.ad == 'e2': WORDS, CARDS = WORDS_E2, card_e2
     t = Titles()
     if a.clean: t.w = t.c = []                                      # the picture alone, to put other words on
     if a.stills:
@@ -116,6 +132,12 @@ if __name__ == '__main__':
     if a.audio: c += ['-ss', str(lo / 30), '-i', a.audio, '-c:a', 'aac', '-b:a', '320k', '-ar', '48000']
     c += ['-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-t', str((hi - lo + 1) / 30), a.out]
     ff = subprocess.Popen(c, stdin=subprocess.PIPE)
+    if os.path.isfile(a.src):                                       # a film without words: put them on it
+        rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', a.src, '-vf', 'scale=in_color_matrix=bt709:in_range=tv:out_range=pc', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+        for f in range(hi + 1):
+            b = rd.stdout.read(1080 * 1920 * 3)
+            if f >= lo: ff.stdin.write(finish(np.frombuffer(b, np.uint8).reshape(1920, 1080, 3).astype(np.float32) / 255, f, t, a.size).tobytes())
+        ff.stdin.close(); sys.exit(ff.wait())
     with ThreadPoolExecutor(3) as ex:
         for k in range(lo, hi + 1, 12):
             for im in ex.map(lambda f: finish(f'{a.src}/{f - f % a.step:04d}.exr', f, t, a.size), range(k, min(k + 12, hi + 1))): ff.stdin.write(im.tobytes())

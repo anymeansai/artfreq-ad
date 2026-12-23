@@ -42,7 +42,7 @@ class Carve(Film):
         s.sc = sc = rig.reset(); rig.render_setup(sc, a.scale, a.spp, blur=a.blur); sc.cycles.adaptive_min_samples = a.low; sc.cycles.adaptive_threshold = a.noise; sc.cycles_curves.shape = 'THICK_LINEAR'; bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; s.blur = a.blur
         d = np.load(a.passes); s.p = {k: d[k].astype(np.float32) if d[k].ndim == 1 else cv2.resize(d[k].astype(np.float32), (960, LINES), interpolation=cv2.INTER_CUBIC) for k in d.files}; n, m = s.p['hook'].shape; s.uu = (np.arange(m) + .5) / m
         s.w = w = Window(); w.state('f-line'); s.main = fade_nodes(w.screen_mat, 'screen-f-grid.png'); w.knobs['density'].set(2 / 3); s.fx = FXWindow(scale=Z)
-        k = N('plain-pane'); mx = k.n('ShaderNodeMixShader', {0: k.n('ShaderNodeFresnel', {'IOR': 1.5}).outputs[0]}); k.t.links.new(k.n('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); k.t.links.new(k.n('ShaderNodeBsdfGlossy', {'Color': (1, 1, 1), 'Roughness': .03}).outputs[0], mx.inputs[2]); w.pane.data.materials[0] = k.done(mx)
+        w.pane.hide_render = True; next(n for n in w.screen_mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = .07          # the canvas mirrors by itself: a pane over it doubles the time a frame takes
         for g in ('screen', 'picture'): w.groups[g].location.z = .05                       # nearer to the frame's edge, or it hides the numbers along the bottom
         s.rm = Ridges(n, m, w.groups['picture'], w.coll, radius=.0062); s.rf = Ridges(n, m, s.fx.groups['relief'], s.fx.coll, radius=.0043, rect=FXPLOT)
         s.tube = Ridges(40, 700, w.groups['picture'], w.coll, z=-.074, radius=.012, skin=False)
