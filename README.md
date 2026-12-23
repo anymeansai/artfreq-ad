@@ -137,6 +137,35 @@ What is real:
 
 `hero/build.sh <work dir> <ArtFreqAdReel>` makes all of it: the pictures, the recordings, the 3D and the mix.
 
+## Ad F: `ad-artfreq-fx.mp4`, "There's a face in this song" (Reels / TikTok / Shorts)
+
+The slow one: 31 seconds, 1080x1920, three takes, two cuts. It shows what the plug-ins do. Same track, 124 BPM.
+
+| Beats | Picture | Words |
+|---|---|---|
+| 0 to 8 | A song standing up as a landscape, with a sleeping face in it | There's a face in this song. |
+| 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw. Up is pitch. Across is time. |
+| 16 to 24 | A picture of a face falls onto the canvas and is played | Give it a picture. Bright is loud. |
+| 24 to 32 | ArtFreq FX: a finished song runs through it | ArtFreq FX takes your song |
+| 32 to 40 | The drop. Carve: the picture is cut out of the song | and cuts the picture out. |
+| 40 to 56 | Carve + Draw: ArtFreq plays the picture in the gap. Round the face, then everything lies flat: the real window | Or plays it in the gap. What would you put in yours? |
+| 56 to 64 | The window, whole | ArtFreq. Draw in sound. ArtFreq FX comes with ArtFreq Pro |
+
+What is real:
+
+- **Both windows** are the plug-ins' own editors (1.1.2), captured at 8x. Metal, glass, depth, and the bar with the modes standing up are styling.
+- **The landscapes are recordings.** Every hill is how loud one frequency was at one moment of what the plug-in put out
+  (`hero/tools/landscapes.py`). ArtFreq's own face is levelled with one smooth curve over frequency, so that the high
+  half stands as tall as the low half.
+- **The hole and the face are ArtFreq FX's work.** The song went through the plug-in in Carve and in Carve + Draw (Depth -80 dB), and what
+  you hear from beat 32 on is that recording. Nothing is cut out in the mix.
+- **The line and the face alone** (beats 8 to 24) are ArtFreq's own output, with the song quiet underneath.
+- Styling: the falling sheet with the picture on it, the light under the painted line, the impacts and whooshes.
+- The face is MakeHuman's base head (CC0), nobody real. The music is "Rising Forest" by Diego Nava (`hero/sounds.md`).
+
+`hero/build_f.sh <work dir> <ArtFreqAdReel>` makes all of it. What can be used again (3D models of both windows, the film
+without words, the recordings) is in `hero/saved/`. How to make the next one: `.claude/skills/plugin-3d-ad/SKILL.md`.
+
 ## How it is made
 
 ```
@@ -239,4 +268,4 @@ Fonts (Inter, DM Mono) and the AnyMeans lockup are the website's own files, in `
 
 ArtFreq is AGPL-3.0; `tools/adreel` builds on its sources. Inter and DM Mono are under the SIL
 Open Font License (`assets/fonts/OFL-*.txt`), and so is Space Grotesk (`hero/assets/fonts`). The hand in Ad E
-is posed from MakeHuman's base mesh (CC0).
+and the face in Ad F come from MakeHuman's base mesh (CC0).

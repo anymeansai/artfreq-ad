@@ -28,8 +28,8 @@ CARD = (363, 370, 377, 377)                                         # the name l
 SMALL = 'Instrument plug-in for VST3 and AU'
 WORDS_F = [
     (0, 98, ("There's a face", 'in this song.'), ''),
-    (122, 169, ('ArtFreq plays', 'what you draw.'), ''),
-    (176, 222, ('Up is pitch.', 'Across is time.'), ''),
+    (120, 160, ('ArtFreq plays', 'what you draw.'), ''),
+    (166, 208, ('Up is pitch.', 'Across is time.'), ''),
     (238, 284, ('Give it', 'a picture.'), ''),
     (292, 341, ('Bright is loud.',), ''),
     (354, 434, ('ArtFreq FX', 'takes your song'), ''),
