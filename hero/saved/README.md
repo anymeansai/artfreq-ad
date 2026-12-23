@@ -1,4 +1,6 @@
-# Saved from making Ad E, so that nobody has to make it again
+# Saved from making the 3D ads, so that nobody has to make it again
+
+## From Ad E (the hand)
 
 | File | What it is | Took |
 |---|---|---|
@@ -10,6 +12,22 @@
 | `sound/*.flac` | ArtFreq alone: the painted line at 16, 32, 128 and 512 lines, and the finished drawing (`tools/mix.py` reads them as WAV in one folder) | |
 | `window/` | The plug-in's window (1.1.2) at 8 times its size, in five states, and where every part of it is | |
 
-The 3D frames themselves (EXR, 300 MB) are not here: `clean.mp4` replaces them for everything except a new
-colour grade, and `build.sh` can render them again. The music and effects are not here because their licence does
+## From Ad F (the face in the song)
+
+| File | What it is | Took |
+|---|---|---|
+| `models/artfreq-fx-window.blend` | **ArtFreq FX's window in 3D**, like the ArtFreq one: plates, keys, glass and canvas as separate objects, pictures packed inside, in Carve + Draw (the Carve parts are in it too, switched off). True to version 1.1.2: run `tools/save_models_f.py` on new captures if the look changes | half a day |
+| `models/artfreq-fx-song.blend` | The whole scene: the song as a landscape with the face in it, the window, camera and lights | |
+| `models/sleeping-face.blend` | The face, eyes closed (MakeHuman's head, CC0) | |
+| `f-clean-1.mp4`, `f-clean-2.mp4` | The finished, graded film with no words and no sound, 1080x1920, in two halves (GitHub's limit is 100 MB a file) | a night of rendering |
+| `../f/passes.npz` | The landscapes: how loud each of 160 frequencies was at 960 moments of a 2-bar pass, for the song, the carve, the face in the gap, the face alone and the painted line | |
+| `sound/f-line.flac`, `sound/f-face.flac` | ArtFreq alone, playing the painted line and the face | |
+| `../assets/tex/` | Both windows' pictures at 8 times their size, and the two face pictures (`pic-*.png`) | |
+
+The song after ArtFreq FX is not here, because the song's licence does not allow passing it on. `build_f.sh` makes it again in a minute.
+
+## Not here
+
+The 3D frames themselves (EXR) are not here: the films without words replace them for everything except a new
+colour grade, and `build.sh` and `build_f.sh` can render them again. The music and effects are not here because their licence does
 not allow passing the files on: `fetch_sounds.sh` gets them.

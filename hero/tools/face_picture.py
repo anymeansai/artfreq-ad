@@ -1,6 +1,6 @@
 """Depth of the face -> the picture both plug-ins get: near = bright, features pulled out, the face alone.
     python3 face_picture.py <head.npy> <out.png> <height 0..1> <width factor> <how far up 0..1>"""
-import sys
+import os, sys
 import numpy as np, cv2
 src, out, size, wide, up = sys.argv[1], sys.argv[2], *(float(x) for x in sys.argv[3:6]); CUT, FLOOR = .80, .12
 z = np.load(src); lo, hi = np.nanmin(z), np.nanmax(z); q = np.where(np.isnan(z), lo, z).astype(np.float32); H, W = z.shape

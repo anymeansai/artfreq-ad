@@ -49,15 +49,15 @@ class FXWindow:
         s.screen, s.pane, s.bezel, s.nodes = {}, {}, {}, {}
         for k, m, first, second in (('a', s.a, 'screen-fx-grid.png', 'screen-fx-song.png'), ('b', s.b, 'screen-fx-grid.png', 'screen-fx-draw.png')):
             q = CANVAS[k]; g = 'canvas-' + k; mat = picture_material('fx-screen-' + k, img(first)); s.nodes[k] = fade_nodes(mat, second)
-            s.bezel[k] = add(slab('fx-bezel-' + k, at(*q['bezel']), -.12, -.02, [m, s.edge], (12,) * 4, .008, hole_px=at(*q['hole']), hole_r=10, coll=c), g)
-            s.screen[k] = add(plane('fx-screen-' + k, at(*q['screen']), -.085, mat, c, own_uv=True), g); s.pane[k] = add(plane('fx-pane-' + k, at(*q['pane']), -.030, glass_material(), c, (10,) * 4), g)
+            s.bezel[k] = add(slab('fx-bezel-' + k, at(*q['bezel']), -.12, -.07, [m, s.edge], (12,) * 4, .008, hole_px=at(*q['hole']), hole_r=10, coll=c), g)
+            s.screen[k] = add(plane('fx-screen-' + k, at(*q['screen']), -.085, mat, c, own_uv=True), g); s.pane[k] = add(plane('fx-pane-' + k, at(*q['pane']), -.066, glass_material(), c, (10,) * 4), g)
         s.nodes['b']['fade'].default_value = 1; s.layout(0.)
 
     def layout(s, q):
         """q = 0: Carve. 1: Carve + Draw. In between the canvas shrinks and the strip slides out from under the header."""
-        k = 1 + (K - 1) * q; f = (1 - k) / (1 - K); lo = (KX * f, KY * f, -.078 * (1 - k)); b = q >= .5; s.q = q
+        k = 1 + (K - 1) * q; f = (1 - k) / (1 - K); lo = (KX * f, KY * f, -.078 * (1 - k)); b = q > .01; s.q = q
         s.groups['relief'].scale = (k,) * 3; s.groups['relief'].location = lo; s.groups['canvas-a'].scale = (k,) * 3; s.groups['canvas-a'].location = (lo[0], lo[1], 0)
-        j = k / K; s.groups['canvas-b'].scale = (j,) * 3; s.groups['canvas-b'].location = (lo[0] - j * KX, lo[1] - j * KY, 0); s.groups['strip'].location = (0, .32 * (1 - q), -.07 * (1 - q))
+        j = k / K; s.groups['canvas-b'].scale = (j,) * 3; s.groups['canvas-b'].location = (lo[0] - j * KX, lo[1] - j * KY, 0); s.groups['strip'].location = (0, .32 * (1 - q), -.12 * (1 - q))
         s.show(b)
 
     def show(s, b, on=True):

@@ -11,7 +11,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path
 import carve
 
 passes, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-f = carve.Carve(argparse.Namespace(passes=passes, scale=1, spp=64, blur=True))
+f = carve.Carve(argparse.Namespace(passes=passes, scale=1, spp=64, blur=True, low=16, noise=.02))
 
 
 def save(name):

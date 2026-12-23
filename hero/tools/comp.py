@@ -26,18 +26,15 @@ WORDS = [                                                           # first fram
 SIZE, LEAD = 114, 122
 CARD = (363, 370, 377, 377)                                         # the name lands with the slam, the rest on the next two half beats
 SMALL = 'Instrument plug-in for VST3 and AU'
-WORDS_F = [
-    (0, 98, ("There's a face", 'in this song.'), ''),
-    (120, 160, ('ArtFreq plays', 'what you draw.'), ''),
-    (166, 208, ('Up is pitch.', 'Across is time.'), ''),
-    (238, 284, ('Give it', 'a picture.'), ''),
-    (292, 341, ('Bright is loud.',), ''),
-    (354, 434, ('ArtFreq FX', 'takes your song'), ''),
-    (468, 560, ('and cuts the', 'picture out.'), ''),
-    (588, 684, ('Or plays it', 'in the gap.'), ''),
-    (712, 776, ('What would you', 'put in yours?'), ''),
+WORDS_F = [                                                         # what we would say to another producer, not slogans; under it, smaller, a fact
+    (0, 98, ('We put a face', 'in this song'), 'cut', 'Recorded from ArtFreq FX, shown in 3D'),
+    (116, 205, ('ArtFreq plays', 'what you draw'), 'cut', 'Instrument plug-in for VST3 and AU'),
+    (228, 341, ('You can drop in', 'a picture too'), 'cut', ''),
+    (349, 436, ('ArtFreq FX goes', 'on your mix'), 'cut', 'The effect that comes with ArtFreq Pro'),
+    (468, 577, ('It mutes the song', 'where the face is'), 'cut', ''),
+    (582, 690, ('This mode also', 'plays the face'), 'cut', ''),
 ]
-CARD_F = (813, 820, 827, 834); SMALL_F = 'ArtFreq FX comes with ArtFreq Pro'
+CARD_F = (813, 820, 827, 834)
 
 
 def text(d, xy, s, f, fill=(255, 255, 255, 255), track=0.):
@@ -52,9 +49,10 @@ def layer(paint):
     im = Image.new('RGBA', (1080, 1920)); paint(ImageDraw.Draw(im), im); a = np.asarray(im, np.float32) / 255; a[..., :3] *= a[..., 3:]; return a
 
 
-def words(rows, size=SIZE, lead=LEAD):
+def words(rows, size=SIZE, lead=LEAD, small=''):
     def p(d, im):
         for i, r in enumerate(rows): text(d, (L - size * .04, T + size * .74 + i * lead), r, font(size), track=-.022)
+        if small: text(d, (L, T + size * .74 + (len(rows) - 1) * lead + 68), small, font(38, 'Medium'), fill=(255, 255, 255, 205), track=-.005)
     return layer(p)
 
 
@@ -69,8 +67,16 @@ def card(part):
     return layer(p)
 
 
+def card_f(part):
+    def p(d, im):
+        if part == 1: text(d, (L - 2, 572), 'Put a picture in your song', font(72), track=-.02)
+        if part == 2: [text(d, (L, y), s, font(40, 'Medium'), fill=(255, 255, 255, 217), track=-.005) for y, s in ((644, 'Plug-ins for VST3 and AU'), (696, 'ArtFreq FX comes with ArtFreq Pro'))]
+        if part == 3: text(d, (L - 2, 782), 'anymeansaudio.com', font(64), track=-.015)
+    return card(0) if part == 0 else layer(p)
+
+
 class Titles:
-    def __init__(s): s.w = [(a, b, words(r), how) for a, b, r, how in WORDS]; s.c = [card(i) for i in range(4)]
+    def __init__(s): s.w = [(a, b, words(r, SIZE, LEAD, *small), how) for a, b, r, how, *small in WORDS]; s.c = [CARDS(i) for i in range(4)]
 
     def over(s, rgb, f):
         """rgb 0..1, finished picture. Text is laid on last, so nothing in the grade touches it."""
@@ -88,15 +94,16 @@ class Titles:
         return rgb
 
 
+CARDS = card; BLOOM = .10
 def finish(path, f, titles, size):
-    a = grade(read_exr(path), f); h = size * 16 // 9
+    a = grade(read_exr(path), f, bloom_amount=BLOOM); h = size * 16 // 9
     if a.shape[1] != size: a = np.clip(cv2.resize(a, (size, h), interpolation=cv2.INTER_LANCZOS4 if a.shape[1] < size else cv2.INTER_AREA), 0, 1)
     return (np.clip(titles.over(a, f), 0, 1) * 255 + .5).astype(np.uint8)
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('src'); p.add_argument('out'); p.add_argument('--audio'); p.add_argument('--size', type=int, default=1080); p.add_argument('--frames', default='0-449'); p.add_argument('--stills'); p.add_argument('--clean', action='store_true'); p.add_argument('--ad', default='e'); p.add_argument('--crf', default='14'); p.add_argument('--step', type=int, default=1, help='only every n-th picture was rendered (a rough cut)'); a = p.parse_args()
-    if a.ad == 'f': WORDS, CARD, SMALL = WORDS_F, CARD_F, SMALL_F; a.frames = '0-928' if a.frames == '0-449' else a.frames
+    if a.ad == 'f': WORDS, CARD, CARDS, SIZE, LEAD, BLOOM = WORDS_F, CARD_F, card_f, 94, 102, .055; a.frames = '0-928' if a.frames == '0-449' else a.frames
     t = Titles()
     if a.clean: t.w = t.c = []                                      # the picture alone, to put other words on
     if a.stills:
