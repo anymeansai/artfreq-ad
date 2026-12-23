@@ -95,7 +95,7 @@ class Film:
             if n != 'sheen': r.objects.link(s.ridges.skin)                       # the drawing is lit by itself alone
             for o in r.collection_objects: o.light_linking.link_state = 'INCLUDE' if n == 'sheen' else 'EXCLUDE'
         s.head = link(bpy.data.objects.new('playhead', bpy.data.meshes.new('playhead')), c); q = .008; s.head.data.from_pydata([(-q, V(0), 0), (q, V(0), 0), (q, V(1), 0), (-q, V(1), 0)], [], [(0, 1, 2, 3)]); s.head.data.materials.append(emission('playhead', lin('fff6dc'), 2.2)); s.head.parent = w.groups['picture']
-        me = bpy.data.meshes.new('floor'); me.from_pydata([(-40, -3.67, -14), (40, -3.67, -14), (40, -3.67, 90), (-40, -3.67, 90)], [], [(3, 2, 1, 0)]); k = N('floor'); fr_ = k.n('ShaderNodeBsdfGlossy', {'Color': (.34, .34, .38), 'Roughness': .10}); me.materials.append(k.done(fr_)); s.floor = link(bpy.data.objects.new('floor', me), c); s.floor_node = fr_
+        me = bpy.data.meshes.new('floor'); me.from_pydata([(-40, -3.67, -14), (40, -3.67, -14), (40, -3.67, 90), (-40, -3.67, 90)], [], [(3, 2, 1, 0)]); k = N('floor'); fr_ = k.n('ShaderNodeBsdfGlossy', {'Color': (.34, .34, .38), 'Roughness': .10}); there = k.n('ShaderNodeMixShader', {0: 1., 1: k.n('ShaderNodeBsdfTransparent', {}), 2: fr_}); me.materials.append(k.done(there)); s.floor = link(bpy.data.objects.new('floor', me), c); s.floor_node = fr_; s.floor_mix = there
         s.sheets = []                                                            # what lies on each sheet while the window is apart
         for n, g, z in (('hand', 'pane', -.004), ('word', 'screen', -.080)):
             m = picture_material('sheet-' + n, img(f'sheet-{n}.png'), 1.0); Window.decal(m); o = plane('sheet-' + n, PLOT, z, m, c, own_uv=True); o.parent = w.groups[g]; s.sheets.append((o, m.node_tree.nodes['power'].outputs[0]))
@@ -240,7 +240,7 @@ class Film:
         s.ridges.ob.hide_render = not hero or t >= 352; s.ridges.skin.hide_render = not hero or t >= 346
         on = lambda a: .5 + .5 * out((t - a) / 3, 2) + .6 * (t >= a) * math.exp(-max(t - a, 0) / 4)              # the sheets light up one after another
         s.bundle.ob.hide_render = i == PLAY or t >= 352; s.ring.hide_render = i != BRUSHING; s.head.hide_render = i < DRAW; s.floor.hide_render = t < 358
-        s.floor_node.inputs[0].default_value = (*[v * ease((t - 358) / 8) for v in (.34, .34, .38)], 1)
+        s.floor_node.inputs[0].default_value = (*[v * ease((t - 358) / 8) for v in (.34, .34, .38)], 1); s.floor_mix.inputs[0].default_value = ease((t - 357) / 5)      # the camera is under the floor until 357
         w.state('brush' if i in (KEY, BRUSHING) else 'line' if t < 152 else 'final'); rows[0].hide_render = i not in (KEY, BRUSHING); rows[1].hide_render = i in (KEY, BRUSHING, PLAY, GAP)
         w.picture('screen-final.png' if late or i == CARD else 'screen-grid.png'); s.fade.default_value = ease((t - 345.5) / 6.5) if i == SNAP and not late else 0  # while the drawing stands up in 3D, the canvas under it is bare
         mine = (s.ridges.ob, s.ridges.skin, s.bundle.ob, s.ring, s.head, *rows)
@@ -272,9 +272,13 @@ class Film:
         elif hero:
             h = s.heights(f); a = s.amp(t); v = (s.heights(min(f + 1, C[CARD])) * s.amp(t + 1) - s.heights(f - 1) * s.amp(t - 1)) / 2 * 30
             u = (np.arange(s.ridges.m) + .5) / s.ridges.m; near = np.exp(-((u - ph) / .011) ** 2); trail = np.where(u < ph, np.exp(-(ph - u) / .045), 0)   # the sound playing now
-            flare = 1 + 1.1 * near + .55 * trail; h2 = h + .045 * (near + .4 * trail) * (h > .1); ring = 0 * h
+            flare = 1 + 1.1 * near + .55 * trail; h2 = h + .045 * (near + .4 * trail) * (h > .1); ring = 0 * h; soft = 1.
+            if 279 <= t <= 286: v = np.maximum(v, 0)                           # a row the fingers have left must not smear upwards
             if C[OPENS] <= t < 298: rr = np.hypot((u - .664) * 1.654, (np.arange(len(h))[:, None] + .5) / len(h) - .42) - .30 - .40 * (b - 19); body = cv2.dilate((h > .32).astype(np.uint8), np.ones((9, 41), np.uint8)) > 0; low = (np.arange(len(h))[:, None] < .24 * len(h)) & (body.any(0) & (u > .5)); ring = (np.abs(rr) < .06) & (h < .30) & (h > .01) & ~body & ~low      # the wave that leaves the hand: light, hardly any height
-            col = mix(np.clip((h2 - .10) / .80, 0, 1), h2, ease((t - 338) / 10)); col = np.where(ring, .80 * math.exp(-max(0, t - C[OPENS]) / 12) * np.clip(h2 / .16, 0, 1), col); h2 = np.where(ring, h2 * .12, h2)
+            if C[OPENS] <= t < 298:                                            # it goes dark softly before the wrist and before the painted line, and is flat where it is dark
+                vv = (np.arange(len(h))[:, None] + .5) / len(h); wrist = (vv < .24) * np.clip((u - .40) / .10, 0, 1); line = (u < pen(t) + .04) * np.clip(1 - (np.abs(vv - wave(np.minimum(u, pen(t)))) - .05) / .06, 0, 1)
+                soft = (1 - wrist) * (1 - line); soft = soft * soft * (3 - 2 * soft); h2 = np.where((np.abs(rr) < .07) & (h < .30) & ~body & ~ring, 0, h2)
+            col = mix(np.clip((h2 - .10) / .80, 0, 1), h2, ease((t - 338) / 10)); col = np.where(ring, .80 * math.exp(-max(0, t - C[OPENS]) / 12) * np.clip(h2 / .16, 0, 1) * soft, col); h2 = np.where(ring, h2 * .12 * soft, h2)
             power = 1.5 + .9 * kick(t) + 6.0 * math.exp(-(t - C[DRAW]) / 4.5); s.tube_set(t, a, (2.1 + .5 * kick(t)) * (1 - ease((t - 345.5) / 6.5)), np.broadcast_to(flare, h.shape)[0]); glow = np.broadcast_to(flare, h.shape) * (1 + 3.0 * (t >= C[OPENS]) * math.exp(-(t - C[OPENS]) / 8) * (h2 < .5))      # the flash is the hand's, the line keeps its light
             s.ridges.set(h2, amp=a, power=power * (1 - ease((t - 345.5) / 6.5)), vel=v / max(a, 1e-3), taper=.035 if t < C[OPENS] else .01, thick=np.full(h.shape, 1 - .97 * ease((t - 346.5) / 5), np.float32), color_of=col, glow=glow, light=(-.55 + .5 * math.sin((t - 218) / 60), .30, .78))
         s.lamps(i, t)
