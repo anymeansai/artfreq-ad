@@ -1,0 +1,29 @@
+// Add Text, three letters, and the word dragged up and down while it plays.
+plugin instrument
+set length 2
+set repeat 1
+set density 256
+set analyserFft 0
+set analyserCeiling -20
+start 170
+place 905,215
+until 12
+roll on
+move add-text 0.85
+until 13
+click
+mark added
+until 14
+type WOW 0.5
+mark typed
+until 15.8
+move @0.62,1000 0.8
+until 19.7
+down
+move +0,-118 1.6
+until 22
+move +0,-2 1.2
+until 24
+move +0,205 2
+until 28
+up

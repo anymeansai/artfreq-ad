@@ -42,6 +42,7 @@
 #undef main
 
 #include "ui/Actions.h"
+#include "ui/EffectShell.h"
 #include "ui/Emblem.h"
 #include "ui/ShellToolbar.h"
 
@@ -281,7 +282,7 @@ struct Take
                 length = static_cast<int> (playStart - position);
 
             const auto playing = playStart >= 0 && position >= playStart;
-            const auto songSample = playing ? position - playStart : 0;
+            const auto songSample = playing ? position - playStart + songStart : 0;
             transport.set (playing, bpm, songSample);
 
             juce::AudioBuffer<float> buffer (2, length);
@@ -489,6 +490,9 @@ struct Take
         root->setProperty ("rects", rectObject.get());
         root->setProperty ("mainFirst", mainFirst);
 
+        if (! pointer.isEmpty())
+            root->setProperty ("pointer", pointer);
+
         juce::DynamicObject::Ptr cameraObject (new juce::DynamicObject());
 
         for (const auto& c : cameras)
@@ -518,6 +522,8 @@ struct Take
 
     double bpm = 120.0;
     int64_t playStart = -1;   // the take's sample at which the DAW starts playing (-1: stopped)
+    int64_t songStart = 0;    // the song's sample it starts from
+    juce::Array<juce::var> pointer;   // demo takes: picture, x, y (points of the window), button, shape
     Stereo input;             // ArtFreq FX: the song going in, from where the DAW starts
     Stereo output;            // what came out
 
@@ -800,6 +806,7 @@ void filmPicture (const juce::File& outputDir)
 
 #include "HeroTakes.h"
 #include "CarveTakes.h"
+#include "DemoTakes.h"
 
 //==============================================================================
 /** The product still: ArtFreq with the drawing a new instance opens with (its own name), drawn
@@ -1289,7 +1296,7 @@ int main (int argc, char* argv[])
     const auto cwd = juce::File::getCurrentWorkingDirectory();
     const auto outputDir = cwd.getChildFile (argv[1]);
     juce::StringArray wanted;
-    juce::File logoFile;
+    juce::File logoFile, demoScript;
 
     for (int i = 2; i + 1 < argc; i += 2)
     {
@@ -1347,6 +1354,8 @@ int main (int argc, char* argv[])
             for (int k = 0; k < juce::jmin (v.size(), 11); ++k)
                 *to[k] = v[k].getFloatValue();
         }
+        else if (option == "--demo")
+            demoScript = cwd.getChildFile (value);
         else if (option == "--logo")
             logoFile = cwd.getChildFile (value);
         else
@@ -1399,6 +1408,9 @@ int main (int argc, char* argv[])
     if (wanted.contains ("f-type"))      filmCarveTyping (outputDir);
     if (wanted.contains ("f-words"))     filmCaptions (outputDir);
     if (wanted.contains ("f-main"))      filmMainWindow (outputDir);
+
+    // A demo (DemoTakes.h): a pointer that uses the window, step by step.
+    if (wanted.contains ("demo"))        filmDemo (outputDir, demoScript, demoScript.getFileNameWithoutExtension());
 
     pump (50);
     licensetest::removeRunnerLicensing();

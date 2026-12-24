@@ -1,0 +1,43 @@
+// ArtFreq FX with the song running: the same smiley painted into it, with Live on early,
+// so that its picture is full by the time it is shown.
+plugin fx
+set length 2
+set repeat 1
+set mode 1          // Carve + Draw
+set depth -80
+set density 320
+set level -5
+set contrast 55
+set lowEnd 1
+set rangeLow 100
+set analyserFft 0
+set analyserCeiling -20
+start 472
+brush 14 100 100
+place 420,330
+until 47.8
+until 48.2
+move tool-brush 0.8
+click
+until 49.4
+move @0.31,5400 0.8
+down
+path 0.35 0.316,4300 0.309,3000
+up
+move @0.69,5500 0.7
+down
+path 0.35 0.695,4300 0.688,2950
+up
+move @0.19,1350 0.8
+until 52.4
+move @0.2,1300 0.05
+down
+trace 2.35 0.29,700 0.395,424 0.5,370 0.61,436 0.705,680 0.8,1290
+up
+until 55
+move live 0.4
+click
+move +230,120 0.5
+until 63.8
+roll on
+until 81

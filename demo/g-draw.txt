@@ -1,0 +1,32 @@
+// ArtFreq, an empty canvas, the song's drums running: a smiley, drawn just ahead of the playhead.
+plugin instrument
+set length 2        // 1 bar
+set repeat 1
+set density 256
+set analyserFft 0
+set analyserCeiling -20
+start 0
+key b
+brush 14 100 100
+place @0.185,1330
+roll on
+until 0.3
+move @0.2,1244 0.2
+down
+trace 2.4 0.29,620 0.395,356 0.5,311 0.61,372 0.705,590 0.8,1230
+up
+until 3.0
+move @0.314,4700 1.4
+until 4.5
+down
+path 0.35 0.318,3700 0.311,2520
+up
+move @0.69,4760 0.95
+until 6.0
+down
+path 0.35 0.694,3700 0.687,2500
+up
+until 6.6
+move @0.9,300 0.9
+mark drawn
+until 12.5

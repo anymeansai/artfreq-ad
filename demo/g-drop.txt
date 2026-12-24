@@ -1,0 +1,38 @@
+// A picture file dragged in, pulled to size by two corners, played; then Density.
+plugin instrument
+set length 3        // 2 bars
+set repeat 1
+set density 72
+set contrast 40
+set analyserFft 0
+set analyserCeiling -20
+start 330
+place 700,715
+until 27.8
+roll on
+carry demo/moth.png
+move @0.42,1000 1.7
+until 29.7
+drop
+mark dropped
+until 30
+move box-tr 0.4
+down
+move @0.94,13000 0.7
+up
+move box-bl 0.5
+down
+move @0.06,120 0.7
+up
+until 32.6
+move +40,60 0.8
+until 38.6
+move density:0.5,0.45 1.4
+until 40.5
+down
+move +0,-60 2.6
+until 43.5
+move +0,-70 3.4
+until 47.5
+up
+until 48.5
