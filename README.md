@@ -149,13 +149,13 @@ The slow one: 31 seconds, 1080x1920, eight shots of four seconds. It shows what 
 | Beats | Picture | Words |
 |---|---|---|
 | 0 to 8 | A song standing up as a landscape, with a sleeping face in it | We put a face in this song |
-| 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw / VST3 and AU instrument |
+| 8 to 16 | ArtFreq: a brush paints a line, the playhead plays it | ArtFreq plays what you draw / VST3 • AU |
 | 16 to 24 | face_depth.png falls onto the canvas and is played | You can drop in a picture too |
-| 24 to 32 | ArtFreq FX, the plain window, a song running through it; then the picture stands up into hills | ArtFreq FX goes on your mix / The effect that comes with ArtFreq Pro |
+| 24 to 32 | ArtFreq FX, the plain window, a song running through it; then the picture stands up into hills | ArtFreq FX goes on your mix |
 | 32 to 38 | The drop, in Carve + Draw: the face comes up out of the song behind the playhead. The camera stands still | (none) |
 | 38 to 42 | A short fade, then ArtFreq FX's own window, filmed: the same face in the same song | (none) |
 | 42 to 56 | Cut on the beat to a new text box in the same window: two lines are typed, and ArtFreq FX puts them into the song | YOUR NAME HERE, written by the plug-in |
-| 56 to 64 | The window goes on running | ArtFreq. Put a picture in your song. VST3 and AU plug-ins, ArtFreq FX comes with ArtFreq Pro |
+| 56 to 64 | The window goes on running | ArtFreq, VST3 • AU, anymeansaudio.com |
 
 What is real:
 

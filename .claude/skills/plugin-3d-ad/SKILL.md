@@ -87,7 +87,9 @@ The owner's own test, about a line that failed ("Up is pitch, across is time."):
   no rule of three, no two-word commands ("Draw it."), no question that answers itself, no "becomes", "meets", "unlock".
 - **No full stops** at the end of captions, and never several captions in a row with the same shape or length.
 - **Leave shots empty.** If the picture says it, write nothing.
-- Under a caption, a smaller plain fact is welcome ("The effect that comes with ArtFreq Pro").
+- **No small print under a caption**, nothing about editions ("ArtFreq FX comes with ArtFreq Pro" failed: "sounds so ai"), and **never a price**.
+- **The end card is three things**: the name, `VST3 • AU` (never "plug-in"), anymeansaudio.com. No tagline.
+- During a video, "instrument" for ArtFreq and "effect" for ArtFreq FX are fine where they tell the two apart.
 - The company says "we", never "I".
 - Read all captions aloud in one go, then show them to someone who has not seen the film. Never write "no AI was used".
 
@@ -98,7 +100,7 @@ shown plainly before it turns into 3D, every label on it readable, hard cuts for
 
 - **Words position**: x 80, y 290 to 530, two short lines, on screen 2 s or longer, and nothing bright moves behind them.
   Everything that matters stays inside x 80 to 950, y 270 to 1536: the apps cover the rest. It must work with no sound.
-- **Say only what is true**: no prices, no user counts, no speed claims. ArtFreq FX comes only with ArtFreq Pro. Write down
+- **Say only what is true**: no prices, no user counts, no speed claims. Write down
   in the README what is real and what is styling. Plain words, no em dashes.
 - **The first frame** must already be the most striking picture, whole, not half out of the frame.
 - **Unlit lamps and glass** catch the studio lights and look lit: make them matte.

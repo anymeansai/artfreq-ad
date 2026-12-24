@@ -30,9 +30,9 @@ CARD = (363, 370, 377, 377)                                         # the name l
 SMALL = 'Instrument plug-in for VST3 and AU'
 WORDS_F = [                                                         # what we would say to another producer, not slogans; under it, smaller, a fact
     (0, 98, ('We put a face', 'in this song'), 'cut', ''),
-    (116, 205, ('ArtFreq plays', 'what you draw'), 'cut', 'VST3 and AU instrument'),
+    (116, 205, ('ArtFreq plays', 'what you draw'), 'cut', 'VST3 • AU'),
     (232, 341, ('You can drop in', 'a picture too'), 'cut', ''),
-    (349, 436, ('ArtFreq FX goes', 'on your mix'), 'cut', 'The effect that comes with ArtFreq Pro'),
+    (349, 436, ('ArtFreq FX goes', 'on your mix'), 'cut', ''),
 ]                                                                   # and no more: from the drop on, the words are the ones ArtFreq FX writes into the song
 CARD_F = (813, 820, 827, 834); RENDER_F = (0, 549, '3D render')                # on every picture that is not the window itself
 WORDS_E2 = [                                                        # Ad E again, said the way we would say it
@@ -87,9 +87,8 @@ def card(part):
 
 def card_f(part):
     def p(d, im):
-        if part == 1: text(d, (L - 2, 572), 'Put a picture in your song', font(72), track=-.02)
-        if part == 2: [text(d, (L, y), s, font(40, 'Medium'), fill=(255, 255, 255, 217), track=-.005) for y, s in ((644, 'VST3 and AU plug-ins'), (696, 'ArtFreq FX comes with ArtFreq Pro'))]
-        if part == 3: text(d, (L - 2, 796), 'anymeansaudio.com', font(64), track=-.015)
+        if part == 1: text(d, (L, 600), 'VST3 • AU', font(56, 'Medium'), fill=(255, 255, 255, 225), track=-.01)
+        if part == 2: text(d, (L - 2, 740), 'anymeansaudio.com', font(72), track=-.015)          # what it is and where it is, nothing else
     return card(0) if part == 0 else layer(p)
 
 
