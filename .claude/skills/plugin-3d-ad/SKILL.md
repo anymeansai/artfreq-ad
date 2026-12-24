@@ -1,6 +1,6 @@
 ---
 name: plugin-3d-ad
-description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plug-in, in the style of iZotope Ozone ads, with the plug-in's real window, real sound and licensed music. Use when asked for a new ad, a cutdown, new words or a new scene for ArtFreq, ArtFreq FX, LufsMaxx, Creme or Vocalyst, or when changing Ad E (the hand) or Ad F (the face in the song).
+description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plug-in, in the style of iZotope Ozone ads, with the plug-in's real window, real sound and licensed music. Use when asked for a new ad, a cutdown, new words or a new scene for ArtFreq, ArtFreq FX, LufsMaxx, Creme or Vocalyst, or when changing Ad E (the hand), Ad F (the face in the song) or Ad G (the demo: no 3D, a pointer using the real window).
 ---
 
 # 3D plug-in ads
@@ -12,6 +12,7 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 | E `ad-artfreq-hookE.mp4` | 15 s, 13 shots | fast, cut to the beat | `scene/shots.py` | `build.sh` |
 | E v2 `ad-artfreq-hookE-v2.mp4` | 15 s | the same film with plainer words | `comp.py --ad e2` | `build.sh` |
 | F `ad-artfreq-fx.mp4` | 31 s, 7 shots | slow, shows what the plug-in does; ends in the real window, filmed | `scene/carve.py`, `adreel --takes f-type` | `build_f.sh` |
+| G `ad-artfreq-demo.mp4` | 39 s, 10 shots | a demo: somebody uses the real window, and it is heard. No 3D, 8 minutes to build | `demo/g-*.txt`, `demo/plan_g.py` | `demo/build_g.sh` |
 
 ## Look here before making anything
 
@@ -59,6 +60,23 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
    Fix a shot by deleting its frames.
 8. **Finish**: `comp.py` (master), then H.264 at CRF 18. Check length, loudness, black or frozen frames.
 9. **Save**: film without words, models, recordings into `hero/saved/`, commit, push. The machine is wiped afterwards.
+
+## A demo video (the quick way, no 3D)
+
+When they ask to "show what it does", make this, not a 3D film. It lives in `demo/`; a new one is a new set of scripts and a new plan.
+
+1. **Write what the hand does**, one script a scene (`demo/g-draw.txt`; the commands are explained at the top of
+   `tools/adreel/DemoTakes.h`). Times are beats of the song. Film with `--takes demo --demo <script> --scale 1.5` to try, 2.7 to keep.
+2. **Lay it out** in `demo/plan_g.py`: which take, which part of the window, from which beat. ArtFreq's window is 1120 points wide:
+   whole it is too small for a phone, so show the canvas (824) or a close part (405 fills the frame).
+3. **Look at it**: `edit.py plan.py takes out.mp4 --stills 100,200,300` before any full render.
+4. **Mix** (`demo/mix_g.py`): the plug-in 4 to 8 dB under the song, and nothing done to its sound.
+
+What worked: the drawing is heard within the first second; one action, then its result is held for a bar; the drawing is painted just ahead
+of the playhead; a drag while it plays; a knob turned as the song builds; the pointer 2.3 times its size, moving off when it has finished.
+
+What went wrong: a pointer left on a control covers it (park it on empty canvas, never where the end card goes). Every take ends with
+"All checks passed" or it is not used: a drag once let go halfway at full size only. A brush of 4 or 14 px sounds the same.
 
 ## Real, and labelled
 

@@ -181,6 +181,30 @@ What is real:
 `hero/build_f.sh <work dir> <ArtFreqAdReel>` makes all of it. What can be used again (3D models of both windows, the film
 without words, the recordings) is in `hero/saved/`. How to make the next one: `.claude/skills/plugin-3d-ad/SKILL.md`.
 
+## Ad G: `ad-artfreq-demo.mp4`, the demo (Reels / TikTok / Shorts)
+
+1080 x 1920, 39.3 s (20 bars at 122 BPM), no 3D: the real windows, used by hand, and what comes out of them. Everything is in `demo/`.
+
+| Beats | On screen | Sound |
+| --- | --- | --- |
+| 0 - 12 | "ArtFreq plays what you draw": a smiley is painted just ahead of the playhead, then loops | the song's drums, and the smiley |
+| 12 - 28 | Add Text, WOW typed, then dragged up and down while it plays | its pitch goes with the hand |
+| 28 - 40 | "You can drop in a picture too": a moth, pulled large by its corners | the moth, at 72 lines |
+| 40 - 48 | Density turned up from 72 to about 700 lines | the moth fills in as the song opens up |
+| 48 - 60 | "ArtFreq FX goes on your mix": the same smiley painted into the song's own picture (Carve + Draw) | the song, through ArtFreq FX |
+| 60 - 72 | Live: the song scrolls by with the smiley in it | the same |
+| 72 - 80 | ArtFreq, VST3 • AU, anymeansaudio.com | the same |
+
+- **Real**: every picture of the windows, every move in them and every sound of ArtFreq. `ArtFreqAdReel --takes demo` plays a script
+  (`demo/g-*.txt`) of mouse events, keys and a dropped file through the plug-in's own window on the song's clock.
+  From beat 48 the sound is the output of ArtFreq FX with the song at its input.
+- **Added in the edit** (`demo/edit.py`): the pointer (a window never contains it; it is drawn where the events were, enlarged),
+  the thumbnail of the file being carried, the crop, the words and the end card. The words are ArtFreq's own pictures of them.
+- **Not as the plug-in opens**: the analyser's ceiling is -20 dB, so quiet drawings show brightly, and tooltips are held back.
+  Settings are at the top of each script. The Live picture from beat 64 is from a second run with Live switched on earlier, so that it is full.
+- **Music**: "Talent in the Air", Diego Nava, Mixkit (free licence: social media and online ads, not TV, radio or games). Not in this repository.
+- Build: `demo/build_g.sh <ArtFreqAdReel> <473.mp3> <work dir>`, about 8 minutes on 4 cores.
+
 ## How it is made
 
 ```

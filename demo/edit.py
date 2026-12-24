@@ -34,7 +34,7 @@ class Take:
         n = min(f + s.zero, s.last)
         if s.rd is None or n < s.at or n > s.at + 40:
             if s.rd: s.rd.kill()
-            s.rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{(n - s.first) / 30 - .001 if n > s.first else 0}', '-i', s.path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); s.at = n - 1; s.im = None
+            s.rd = subprocess.Popen(['ffmpeg', '-v', 'fatal', '-ss', f'{(n - s.first) / 30 - .001 if n > s.first else 0}', '-i', s.path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); s.at = n - 1; s.im = None
         while s.at < n: s.im = np.frombuffer(s.rd.stdout.read(s.w * s.h * 3), np.uint8).reshape(s.h, s.w, 3); s.at += 1
         return s.im, s.p.get(n)
 

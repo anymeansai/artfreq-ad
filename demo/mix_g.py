@@ -25,8 +25,8 @@ def build(song, d):
     fx = h(48, 64); live = curve((0, 0), (63.97, 0), (64, 1), (81, 1)); b = {}
     b['song'] = s * (1 - fx - live) + put(d, 'g-fx') * fx + put(d, 'g-live') * live
     b['draw'] = put(d, 'g-draw') * h(0, 12) * db(1.5) * curve((0, 1), (3.9, 1), (4.2, db(1.5)), (81, 1.2))
-    b['type'] = put(d, 'g-type') * h(12, 28) * curve((0, db(-9)), (15.9, db(-9)), (16, db(-4.5)), (19.8, db(-4.5)), (20.5, db(-3)), (27, db(-3.5)), (81, 1))
-    b['drop'] = put(d, 'g-drop') * h(28, 48) * curve((0, db(-3)), (32, db(-3)), (40, db(-2.5)), (46, db(-.5)), (48, db(-.5)), (81, 1))
+    b['type'] = put(d, 'g-type') * h(12, 28) * curve((0, db(-9)), (15.9, db(-9)), (16, db(-3)), (19.8, db(-3)), (20.5, db(-1.5)), (27, db(-2)), (81, 1))
+    b['drop'] = put(d, 'g-drop') * h(28, 48) * curve((0, db(-1)), (32, db(-1)), (40, db(-.5)), (46, db(1.5)), (48, db(1.5)), (81, 1))
     out = curve((0, 1), (79, 1), (79.95, 0), (81, 0)); return {k: v * out for k, v in b.items()}
 
 
