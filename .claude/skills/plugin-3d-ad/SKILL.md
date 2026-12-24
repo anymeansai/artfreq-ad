@@ -30,6 +30,8 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 
 - Only the artfreq-ad repository may change. The plug-in repositories are for reading.
 - Original pictures made by running the real plug-in. Real, licensed music, never synthesised.
+- **A different song for every video** ("don't use the same song every time"); which one is up to you. Used so far, both by Diego Nava:
+  "Rising Forest" (Ads E and F), "Talent in the Air" (Ad G). Take another artist next, and add it here.
 - Not rushed: style frames, then a rough cut, then the full render. Ask when a choice is really the owner's.
 - **Say the render time before it starts** (frames x 25 s: 15 s of film = 3 h, 30 s = 5-6 h on 4 cores without a graphics card), show the rough cut
   before the full render, and first ask whether new words or a new cut of a saved film (minutes) would do.
@@ -45,7 +47,7 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 1. **Set up** (10 min): `python3 -m venv` with `bpy numpy scipy opencv-python-headless OpenImageIO pillow soundfile`;
    build `tools/adreel` with CMake and Ninja (`ADREEL_ARTFREQ_DIR`, `ADREEL_JUCE_DIR`; JUCE at the version the plug-in uses).
    It runs under `xvfb-run -a -s "-screen 0 2400x1600x24"`.
-2. **Music**: `fetch_sounds.sh`. The files must stay out of the repository (Mixkit's licence). Cut everything to the
+2. **Music**: a new song each time (see above); `fetch_sounds.sh` gets the one for Ads E and F. The files must stay out of the repository (Mixkit's licence). Cut everything to the
    track's grid; "Rising Forest" is 124 BPM, 14.516 frames a beat, its drop at 46.453 s, key G sharp minor.
 3. **Run the plug-in** with `tools/adreel` (its takes are explained at the top of `HeroTakes.h` and `CarveTakes.h`):
    windows at `--scale 8`, sound as WAV on the song's clock. Check that no take clips.
