@@ -1,0 +1,13 @@
+// ArtFreq playing the same face over 8 bars instead of one: the recording the 3D face is made from (its eyes need the time).
+plugin instrument
+set length 5
+set repeat 1
+set density 210
+set contrast 45
+set rangeLow 1000
+picture face.png 0.36 0.64 1080 19000
+start 0
+place @0.92,900
+until 31
+roll on
+until 32.2

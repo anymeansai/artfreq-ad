@@ -1,0 +1,27 @@
+// ArtFreq: a picture of a face is dropped onto its canvas, pulled large, and played, every two bars.
+// The song's clock: beat 44 is where the shot starts.
+plugin instrument
+set length 3
+set repeat 1
+set density 170
+set contrast 45
+set rangeLow 900
+set analyserFft 0
+set analyserCeiling -20
+start 520
+place @0.80,900
+until 43.8
+roll on
+carry meta/face.png
+move @0.125,3000 1.1
+until 45
+drop
+mark dropped
+until 45.25
+move box-tr 0.4
+down
+move @0.285,18000 0.9
+up
+until 46.7
+move @0.80,900 0.7
+until 72.6

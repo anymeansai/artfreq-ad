@@ -23,6 +23,7 @@
 //   brush <size> <soft> <strength>  the brush's three sliders (before the pictures start)
 //   carry <file> | drop             a file dragged in from outside the window, let go
 //   type <letters> <beats a letter>
+//   expect <text>                   the text box says so now, or the take fails
 //   key <esc|b|v|delete>
 //   mark <name>
 //
@@ -35,6 +36,10 @@ struct Hand
     explicit Hand (Take& t) : take (t) {}
 
     juce::ComponentPeer& peer() const { return *take.editor->getPeer(); }
+
+    /** The film's own clock. By the clock on the wall, a double-click filmed at full size is two slow clicks. */
+    juce::int64 filmTime() const { return begun + static_cast<juce::int64> (take.frames) * 1000 / static_cast<juce::int64> (framesPerSecond); }
+    juce::int64 begun = juce::Time::currentTimeMillis();
 
     void send()
     {
@@ -62,7 +67,7 @@ struct Hand
         }
         else
             peer().handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse, at, held ? juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier) : juce::ModifierKeys(),
-                                     juce::MouseInputSource::defaultPressure, juce::MouseInputSource::defaultOrientation, juce::Time::currentTimeMillis());
+                                     juce::MouseInputSource::defaultPressure, juce::MouseInputSource::defaultOrientation, filmTime());
 
         changedIf (held || file.isNotEmpty());
     }
@@ -432,6 +437,11 @@ void filmDemo (const juce::File& outputDir, const juce::File& scriptFile, const 
             take.content->keyPressed (key);
             hand.changed = take.frames;
             pump (30);
+        }
+        else if (what == "expect")
+        {
+            auto* field = findPart<juce::TextEditor> (*take.editor, "inspector-text");
+            check (field != nullptr && field->getText() == w[1].replaceCharacter ('|', '\n').replaceCharacter ('_', ' '), "the text now says " + w[1]);
         }
         else if (what == "mark")     { take.mark (w[1]); take.noteRects (w[1] + "/"); }
         else
