@@ -1,20 +1,40 @@
+// ArtFreq FX on the beat: Carve is clicked, the tag is typed and goes dark in the song. Then the whole window, for the end.
 plugin fx
 set length 3
 set repeat 1
-set mode 1          // Carve + Draw
+set mode 1          // Carve + Draw, until Carve is clicked
 set depth -80
-set density 320
-set level -14
-set contrast 55
-set lowEnd 1
 set rangeLow 100
 set analyserFft 0
 set analyserCeiling -32
-set mode 0
 text "PROD BY|YOU" 0.03 0.97 170 5000 1
 start 160
-place @0.97,130
-until 23.9
-until 42
+place @0.60,420
+until 44
+move @0.30,2600 0.75
+click
+click
+until 46
+empty
+until 47
+place mode:0.62,2.2
+until 47.9
 roll on
+until 48.1
+move mode#0 0.6
+click
+move inspector-text:0.7,0.6 0.8
+click
 until 50
+type PROD 0.25
+type _BY 0.25
+type | 0.25
+type YOU 0.33
+expect PROD_BY|YOU
+until 56.4
+roll off
+key esc
+place @0.985,130
+until 59.6
+roll on
+until 72.6

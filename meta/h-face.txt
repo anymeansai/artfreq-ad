@@ -1,5 +1,5 @@
-// ArtFreq: a picture of a face is dropped onto its canvas, pulled large, and played, every two bars.
-// The song's clock: beat 44 is where the shot starts.
+// ArtFreq: an image of a face is dropped onto the empty canvas and pulled large; it plays on the next pass.
+// The song's clock: beat 24 is the ad's first picture. The window is on screen from beat 29 to 36.
 plugin instrument
 set length 3
 set repeat 1
@@ -8,20 +8,21 @@ set contrast 45
 set rangeLow 900
 set analyserFft 0
 set analyserCeiling -20
-start 520
-place @0.86,4500
-until 43.8
+start 160
+place @0.90,4500
+until 28.9
 roll on
+until 29.2
 carry meta/face.png
-move @0.226,2600 1.1
-until 45
+move @0.226,2600 0.9
 drop
-mark dropped
-until 45.25
+until 30.35
 move box-tr 0.4
 down
 move @0.49,18000 0.9
 up
-until 46.7
-move @0.90,1400 0.8
-until 72.6
+until 31.75
+move @0.90,1400 0.7
+until 36.4
+roll off
+until 41

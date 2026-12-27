@@ -1,6 +1,6 @@
 ---
 name: plugin-3d-ad
-description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plug-in, in the style of iZotope Ozone ads, with the plug-in's real window, real sound and licensed music. Use when asked for a new ad, a cutdown, new words or a new scene for ArtFreq, ArtFreq FX, LufsMaxx, Creme or Vocalyst, or when changing Ad E (the hand), Ad F (the face in the song), Ad G (the demo: no 3D, a pointer using the real window) or Ad H (the paid ad for Meta: a hidden name, three openings).
+description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plug-in, in the style of iZotope Ozone ads, with the plug-in's real window, real sound and licensed music. Use when asked for a new ad, a cutdown, new words or a new scene for ArtFreq, ArtFreq FX, LufsMaxx, Creme or Vocalyst, or when changing Ad E (the hand), Ad F (the face in the song), Ad G (the demo: no 3D, a pointer using the real window) or Ad H (the two paid ads for Meta: a producer tag or a face, added by ArtFreq and cut out by ArtFreq FX).
 ---
 
 # 3D plug-in ads
@@ -85,21 +85,23 @@ What went wrong: a pointer left on a control covers it (park it on empty canvas,
 
 What Ad H taught. Start from `meta/`: it is the fastest way to a mixed film (real window and 3D), about 50 minutes of machine time.
 
-- **The safe area of a paid Reel is much smaller: x 66-1014, y 285-1248.** Meta's own words and button cover the rest. The key word, the face, and the plug-in named on
-  the end card must all lie in it: in the first cut the word that made sense of the ad was under the button. Draw the two lines into every contact sheet.
-- **One reason to buy, shown three times.** One name typed was read as "a text box demo"; Kyle, Sam and Maya were read as "everybody gets their own".
-- **Two products: one line each that says what kind of thing it is** ("We typed it in with ArtFreq FX", "ArtFreq is an instrument that plays pictures"), and on the end card
-  both, side by side, each under its own title cut from its own window.
-- **The film proves itself**: the finished sound put through a spectrogram, on white paper. It is the shot people want to send on, and it cannot lie: `meta/page.py` computes it from the mix.
-- **Letters that stand up hide themselves.** Let them jump on the beat, then settle at half their height; lower whatever stands in front of them.
-- **A picture dropped into ArtFreq keeps its own proportions** (the head: a third of two bars wide), stands in the middle of the crop, and the window does not move.
-- **3D and window must be the same picture at the cut.** The last camera of `scene_h.Copy` looks straight down at a plain as flat as the plug-in's canvas; `edit_h.match()` works out where the window has to lie.
-- **The first picture of the drop is the brightest.** A dark first picture on a drop looks like a mistake.
-- **Mix for phones**: judge the level between 400 Hz and 10 kHz. 3 dB less bass under the limiter, the limiter at -2.5 dB (AAC adds a decibel), ArtFreq about 6 dB over the song there, no more.
-- **What moves in a window must be heard.** A playhead crossing a face with no sound is a false picture: hold that window still (`tile(..., 358, ...)`).
-- **Three openings cost nothing** if they all end on the same picture (80), and an advertiser wants them.
-- **Never promise** that a name is inaudible, survives an upload, or protects a beat.
-- Prices never, even in a paid ad.
+- **Sketch first.** One picture, eight simple panels with their words, five minutes, then wait for the owner's OK. Three stories were thrown away on Ad H; each would have cost a render.
+- **Know the two products**: ArtFreq adds sound (text, drawings, images). ArtFreq FX does the same drawing but takes sound out of the song. Never let one look like the only one that can do something. The same word
+  added by one and cut out by the other shows it without a lesson.
+- **No stories with invented people** ("Sam's copy", "Kyle's copy": "fucking terrible").
+- **The first picture has everything in it**: the word whole and readable at picture 0, the beat already moving.
+- **Micro, then macro**: start inside one letter or on one eye, then pull back to the whole. One move a shot.
+- **Show somebody using it in both windows**: click, type, draw, drop. Parts of the window under each other, each as wide as the words: title bar, text box, canvas (`edit_h.Film.rows`).
+- **The safe area of a paid Reel is much smaller: x 66-1014, y 285-1248.** Meta's own words and button cover the rest. Draw the two lines into every contact sheet.
+- **Letters cut into a song** are only readable when they are wide and low: the word over two full bars, 170 to 5000 Hz, Depth -80. In 3D: look down steeply (66 to 74 degrees), close the song's own small gaps, and take the shape of
+  the cut from steady noise through the same take.
+- **Letters that stand up hide themselves.** Up over the top on the beat, then settle; what stands beside them half as high; seven units deep for a wide word, so that it fills a tall screen.
+- **3D and window must be the same picture at the cut**: `scene_h.Open` ends looking straight down at a plain exactly where the next window has its canvas.
+- **Mix for phones**: 3 dB less bass under the limiter, the limiter at -2.5 dB (AAC adds a decibel).
+- **What moves in a window must be heard.** A playhead crossing a face with no sound is a false picture.
+- **The end card they approved**: emblem and name; VST3 • AU; under it, on a line of its own, the emblems of the three systems (words on the same line: "sloppy as fuck"); the site; small under it "No subscription"; the two windows
+  side by side; "ArtFreq is included with ArtFreq FX" ("ArtFreq Pro comes with both" was not liked).
+- **Never promise** that something is inaudible, survives an upload, or protects a beat. Prices never, even in a paid ad.
 
 **The film tool**: `expect <text>` in a script fails the take if the text box does not say that. Film with it. Take a window at scale 2 (letters turn purple at 4), and only a close look at a text box at 4.
 
@@ -115,7 +117,7 @@ What Ad H taught. Start from `meta/`: it is the fastest way to a mixed film (rea
 - **Look for the plug-in's own label under the canvas in every capture: it must say "Your track".** "Stand-in song" is made-up noise the plug-in
   shows until it has heard a pass; it once ended up in a finished film. The window must be painted once and stay open 2.5 s before the song starts.
 - **Two pictures of the same thing at different sizes must not dissolve into each other** (two faces at once). Fade out to the bare ground and in again, the middle on a beat.
-- **Never show a hole.** Carve alone leaves a black shape: "a black hole where the face was. Looks like shit." Use Carve + Draw.
+- **Never leave a black hole where a picture was.** "a black hole where the face was. Looks like shit." Use Carve + Draw for pictures. Carved words are fine when the shot is about cutting.
 - ArtFreq FX writing words over a song: Level -8 dB and 320 lines are readable and still musical. At -4.5 dB the highs get 9 dB louder and hurt.
 
 ## Words: it must not sound like AI

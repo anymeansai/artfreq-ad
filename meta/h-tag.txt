@@ -1,0 +1,20 @@
+// ArtFreq with the tag on its canvas, playing every two bars. Filmed for the whole window (beats 28.5 to 31) and for the end.
+// The song's clock in all these takes: beat 24 is the ad's first picture, beat 36 the drop. The song starts at its bar 15.
+plugin instrument
+set length 3
+set repeat 1
+set density 320
+set contrast 55
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 100
+text "PROD BY|YOU" 0.03 0.97 170 5000 1
+start 160
+place @0.985,130
+until 28.4
+roll on
+until 31
+roll off
+until 59.6
+roll on
+until 72.6

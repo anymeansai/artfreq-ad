@@ -1,30 +1,37 @@
-"""The sound of Ad H.   python3 mix_h.py <song.wav> <takes dir> <out.wav> [level of ArtFreq in dB]
-The song goes through ArtFreq FX for the whole ad except while ArtFreq plays its picture (beats 48 to 56: the song as it is).
+"""The sound of the two Meta ads.   python3 mix_h.py <song.wav> <takes dir> <out dir> [keys.wav]
+Writes mix-tag.wav and mix-face.wav, and stems.npz, from which heights_h.py reads what stands up in the 3D shots.
+The song is on its own until ArtFreq FX takes over at beat 24; ArtFreq is an instrument, so its sound is simply added to it.
 Nothing is done to what the plug-ins put out but level; over the sum lie 3 dB less bass and one limiter."""
 import sys
 import numpy as np, soundfile as sf
 SR, B, FR = 48000, 60 / 135, 1600
-N = 640 * FR; AT = 320 * FR                                             # the ad starts 24 beats into the prepared song
+N = 640 * FR; AT = 24                                                   # the ad starts 24 beats into the prepared song
+START = 160 * FR                                                        # "start" in the takes' scripts: where their -ad.wav begins on the song's clock
+TAG, FACE, PICS = 2., -3., 0.                                           # dB over what ArtFreq puts out at its default level
 
 
-START = {'h-fx': 160, 'h-face': 520}                                   # "start" in the takes' scripts: picture 0 of their -ad.wav on the song's clock
+def beats(b): return round(b * B * SR)
 
 
-def take(d, n):
-    """a take's sound, from the ad's first picture on"""
-    x = sf.read(f'{d}/{n}-ad.wav', dtype='float32')[0]; out = np.zeros((N, 2), np.float32); k = (START[n] - 320) * FR; a = max(0, k); m = min(N - a, len(x) - (a - k)); out[a:a + m] = x[a - k:a - k + m]; return out
+def take(d, n, at, a, b, soft=.006):
+    """what take n sounds like at the song's beats (at + a) to (at + b), laid at the ad's beats a to b"""
+    x = sf.read(f'{d}/{n}-ad.wav', dtype='float32')[0]; out = np.zeros((N, 2), np.float32); i, j = max(0, beats(a)), min(N, beats(b)); k = beats(at) - START; q = x[max(0, i + k):j + k]; m = len(q); f = round(soft * SR); e = np.ones(m, np.float32)
+    if a > 0: e[:f] = np.linspace(0, 1, f)
+    e[-f:] = np.linspace(1, 0, f) if b < 48 else 1; out[i:i + m] = q * e[:, None]; return out
 
 
-KEYS = ((9.5, 4.17, 0), (10, 5.61, 5), (10.5, 8.20, 0), (12, .695, 0), (13, 1.175, -4), (14, 1.975, -4), (15, 3.175, -4))          # S A M, M A Y A: beat of the ad, second of the recording, dB (a clap on beat 10, a quiet bar at the end)
+KEYS = [(7 + .375 * i, 0) for i in range(4)] + [(8.5 + .25 * i, 0) for i in range(3)] + [(10, 0), (10.25, 0), (10.75, 0), (11.25, 0)]          # beat of the ad, dB: PROD BY, Enter, YOU
+LATER = [(16 + .33 * i, -2) for i in range(3)] + [(26 + .25 * i, -2) for i in range(8)] + [(28 + .33 * i, -2) for i in range(3)]             # HEY, and the tag in ArtFreq FX
+HITS = (4.17, 5.61, 8.20, .695, 1.175, 1.975, 3.175)                    # seconds of single keys in the recording
 
 
-def keys(path, db):
+def keys(path, db, which):
     """a computer key under every letter that is typed (Mixkit 2531): the one thing in the mix that is neither the song nor a plug-in"""
     from scipy.signal import butter, sosfilt
     x = sf.read(path, dtype='float32')[0]; x = x if x.ndim == 2 else np.stack([x, x], 1); out = np.zeros((N, 2), np.float32); band = butter(2, (1000, 8000), 'band', fs=SR, output='sos')
-    for b, t, more in KEYS:
-        a = int(t * SR); near = np.abs(x[a:a + int(.12 * SR)]).max(1); a += max(0, int(np.argmax(near > .25 * near.max())) - 240); q = x[a:a + int(.075 * SR)].copy(); q[:48] *= np.linspace(0, 1, 48)[:, None]; q[-1600:] *= np.linspace(1, 0, 1600)[:, None]
-        q *= 10 ** ((db + more) / 20) / np.sqrt((sosfilt(band, q, axis=0) ** 2).mean() + 1e-12); top = 10 ** (-9 / 20); q = np.tanh(q / top) * top; k = int(b * B * SR) - 240; out[k:k + len(q)] += q          # equally loud where a phone plays them
+    for i, (b, more) in enumerate(which):
+        a = int(HITS[i * 3 % 7] * SR); near = np.abs(x[a:a + int(.12 * SR)]).max(1); a += max(0, int(np.argmax(near > .25 * near.max())) - 240); q = x[a:a + int(.075 * SR)].copy(); q[:48] *= np.linspace(0, 1, 48)[:, None]; q[-1600:] *= np.linspace(1, 0, 1600)[:, None]
+        q *= 10 ** ((db + more) / 20) / np.sqrt((sosfilt(band, q, axis=0) ** 2).mean() + 1e-12); top = 10 ** (-9 / 20); q = np.tanh(q / top) * top; k = beats(b) - 240; out[k:k + len(q)] += q          # equally loud where a phone plays them
     return out
 
 
@@ -36,10 +43,6 @@ def shelf(x, f, db):
     return lfilter(np.array(b) / a[0], np.array(a) / a[0], x, axis=0).astype(np.float32)
 
 
-def gate(a, b, soft=.012):
-    t = np.arange(N) / SR / B; return np.clip((t - a) / soft / 2.25 + .5, 0, 1) * np.clip((b - t) / soft / 2.25 + .5, 0, 1)
-
-
 def limiter(x, top):
     from scipy.ndimage import minimum_filter1d, uniform_filter1d
     from scipy.signal import resample_poly
@@ -47,15 +50,22 @@ def limiter(x, top):
     g = uniform_filter1d(minimum_filter1d(g, 2 * n + 1), n); return x * g[:, None]
 
 
+def layers(song, d):
+    """the ad's two versions, before the limiter: {name: (song or ArtFreq FX, ArtFreq)}"""
+    g = lambda v: 10 ** (v / 20); y = sf.read(song, dtype='float32')[0][beats(AT):beats(AT) + N]
+    t = np.arange(N) / SR / B; k = np.clip((t - 24) / .012 + .5, 0, 1)[:, None]; base = y * (1 - k) + take(d, 'h-cut', 24, 0, 48) * k
+    end = take(d, 'h-tag', 24, 36, 48) * g(TAG); pics = take(d, 'h-pics', 24, 16, 24) * g(PICS)
+    tag = take(d, 'h-tag', 24, 0, 6.5) * g(TAG) + take(d, 'h-type', 24, 6.5, 12) * g(TAG) + take(d, 'h-face-play', 12, 12, 16) * g(FACE)
+    face = take(d, 'h-face-play', 24, 0, 5) * g(FACE) + take(d, 'h-face', 24, 5, 12) * g(FACE) + take(d, 'h-tag', 12, 12, 16) * g(TAG)
+    return {'tag': (base, tag + pics + end), 'face': (base, face + pics + end)}
+
+
 if __name__ == '__main__':
-    song = sf.read(sys.argv[1], dtype='float32')[0][AT:AT + N]; d = sys.argv[2]; fx, art = take(d, 'h-fx'), take(d, 'h-face'); lvl = float(sys.argv[4]) if len(sys.argv) > 4 else -3.
-    pic = gate(24, 32)[:, None]; k = int(4 * B * SR); again = np.zeros_like(art); again[k:] = art[:-k]          # the same pass once more, a bar later, for the 3D face
-    art = (art * gate(24, 28)[:, None] + again * gate(28, 32)[:, None]) * 10 ** (lvl / 20)
-    x = fx * (1 - pic) + song * pic + art
-    if len(sys.argv) > 5: x = x + keys(sys.argv[5], -31)
-    x = shelf(x, 100, -3)
-    db = lambda v: 10 * np.log10((v ** 2).mean() + 1e-12); s = lambda a, b: slice(int(a * B * SR), int(b * B * SR)); hi = lambda v: np.diff(v, axis=0)
-    print('ArtFreq while it plays', round(db(art[s(24.4, 26.2)]), 1), 'song there', round(db(song[s(24.4, 26.2)]), 1), 'fx lag check', round(float(np.corrcoef(fx[s(4.6, 8)].mean(1), song[s(4.6, 8)].mean(1))[0, 1]), 3))
     import pyloudnorm as pl
-    for _ in range(3): x = limiter(x * 10 ** ((-14 - pl.Meter(SR).integrated_loudness(x)) / 20), 10 ** (-2.5 / 20))
-    x[:96] *= np.linspace(0, 1, 96)[:, None]; print('LUFS', pl.Meter(SR).integrated_loudness(x), 'peak', abs(x).max()); sf.write(sys.argv[3], x, SR, subtype='PCM_24')
+    song, d, out = sys.argv[1:4]; db = lambda v: round(10 * np.log10((v ** 2).mean() + 1e-12), 1); s = lambda a, b: slice(beats(a), beats(b))
+    for name, (base, art) in layers(song, d).items():
+        print(name, 'song / ArtFreq, dB, every 4 beats:', ' '.join(f'{db(base[s(b, b + 4)])}/{db(art[s(b, b + 4)])}' for b in range(0, 48, 4))); x = base + art
+        if len(sys.argv) > 4: x = x + keys(sys.argv[4], -31, (KEYS if name == 'tag' else []) + LATER)
+        x = shelf(x, 100, -3)
+        for _ in range(3): x = limiter(x * 10 ** ((-14 - pl.Meter(SR).integrated_loudness(x)) / 20), 10 ** (-2.5 / 20))
+        x[:96] *= np.linspace(0, 1, 96)[:, None]; print('LUFS', round(pl.Meter(SR).integrated_loudness(x), 2), 'peak', round(20 * np.log10(abs(x).max()), 2)); sf.write(f'{out}/mix-{name}.wav', x, SR, subtype='PCM_24')

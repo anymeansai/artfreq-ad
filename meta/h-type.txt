@@ -1,35 +1,30 @@
-// The same tag, typed: the text box is emptied before the pictures start, then PROD BY goes in at the pace of the hats
-// and Enter, Y, O, U on the four beats before the drop.
-// The song's clock: beat 24 is the ad's first picture (10 2/3 s in), the drop is beat 40.
-plugin fx
+// The same tag, typed: the box is emptied before the pictures start, then PROD BY and Enter, Y, O, U.
+plugin instrument
 set length 3
 set repeat 1
-set mode 1          // Carve + Draw
-set depth -80
 set density 320
-set level -14
 set contrast 55
-set lowEnd 1
-set rangeLow 100
 set analyserFft 0
 set analyserCeiling -20
-text "PROD BY|YOU" 0.03 0.57 170 15000 1
+set rangeLow 100
+text "PROD BY|YOU" 0.03 0.97 170 5000 1
 start 160
-place @0.62,420
-until 28.4
-move @0.33,1300 0.75
+place @0.985,130
+until 26
+move @0.30,2600 0.75
 click
 click
-until 30
+until 28
 empty
-until 31.8
+until 29.9
 roll on
-until 33
-type PROD 0.5
+until 31
+type PROD 0.375
 type _BY 0.25
-until 36
-type |YOU 1
+until 34
+type | 0.25
+type YOU 0.5
 expect PROD_BY|YOU
-until 40.4
-key esc
-until 72.6
+until 36.4
+roll off
+until 41

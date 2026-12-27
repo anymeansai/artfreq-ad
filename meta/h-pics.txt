@@ -1,0 +1,49 @@
+// ArtFreq, an empty canvas: a word is typed, a smiley drawn, an image dropped in, each just ahead of the playhead.
+plugin instrument
+set length 3
+set repeat 1
+set density 256
+set contrast 45
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 300
+text "HEY" 0.03 0.35 1300 16000 1
+start 160
+key b
+brush 16 50 100
+key v
+until 36
+move @0.19,4600 0.75
+click
+click
+until 38
+empty
+until 39.5
+roll on
+until 40
+type HEY 0.33
+until 41.1
+key esc
+key b
+move @0.455,5200 0.35
+down
+path 0.3 0.455,5200 0.455,3300
+up
+move @0.565,5200 0.3
+down
+path 0.3 0.565,5200 0.565,3300
+up
+move @0.40,1700 0.35
+down
+path 0.9 0.44,1050 0.51,820 0.58,1050 0.62,1700
+up
+key v
+carry meta/face.png
+move @0.83,2300 0.8
+drop
+move box-tr 0.3
+down
+move @0.965,5600 0.5
+up
+move @0.965,340 0.6
+until 48.4

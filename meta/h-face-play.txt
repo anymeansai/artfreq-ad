@@ -1,0 +1,14 @@
+// The same face, already there: what is heard while it fills the screen.
+plugin instrument
+set length 3
+set repeat 1
+set density 170
+set contrast 45
+set rangeLow 900
+set analyserFft 0
+set analyserCeiling -20
+picture meta/face.png 0.155 0.49 1000 18500
+start 160
+until 59
+roll on
+until 59.5
