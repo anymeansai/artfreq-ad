@@ -224,9 +224,9 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
   The sound is what the plug-ins put out: ArtFreq's own output laid over the song, and from picture 320 the song as ArtFreq FX lets it through (`mix_h.py`).
 - **3D shots** carry "3D render". What stands up was read back from recordings (`heights_h.py`). The holes: the song as it goes in, less what ArtFreq FX takes out, measured with steady noise through the very same
   take, because drums smear the lower row for an analyser. Styling: the song beside the tag stands half as high (a kick in front of a letter hides it), gaps in the song smaller than a letter's stroke are closed in the shot with
-  the holes, the light that runs along with the sound, the lens. In the opening the song fades as the tag lies down, because ArtFreq's window shows only ArtFreq. The 3D face comes from the same picture played over
+  the holes and the tag stands there once (the real one repeats every two bars), the light that runs along with the sound, the lens. In the opening the song fades as the tag lies down, because ArtFreq's window shows only ArtFreq. The 3D face comes from the same picture played over
   8 bars on 210 lines, because 2 bars are too short for eyes at that size.
-- **Added in the edit** (`edit_h.py`): the pointer, the thumbnail of the file being carried, crops (rows of settings between the title and the canvas are left out), words, end card.
+- **Added in the edit** (`edit_h.py`): the pointer, the thumbnail of the file being carried, crops (rows of settings between the title and the canvas are left out), words, end card. Sixteen single pictures of a window are replaced by the one next to them (`Film.HOLD`), where the canvas redraws just before a cut.
 - **Added to the sound**: a laptop key under each typed letter, 3 dB less bass for phones, a limiter. -14 LUFS.
 - **True, and checked in the product**: ArtFreq Pro is the edition with ArtFreq FX and it contains ArtFreq, which is why the end card may say "included"; one-time purchase; VST3 on all three systems, AU on macOS. ArtFreq FX can add too (Carve + Draw, Draw); the ads do not say so.
 - **Not claimed, and not to be claimed**: that nobody can hear it, that it survives MP3 or an upload, that it protects a beat.

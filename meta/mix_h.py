@@ -7,7 +7,7 @@ import numpy as np, soundfile as sf
 SR, B, FR = 48000, 60 / 135, 1600
 N = 640 * FR; AT = 24                                                   # the ad starts 24 beats into the prepared song
 START = 160 * FR                                                        # "start" in the takes' scripts: where their -ad.wav begins on the song's clock
-TAG, FACE, PICS = 2., -3., 0.                                           # dB over what ArtFreq puts out at its default level
+TAG, TYPE, FACE, PICS = 2., -5., -3., 0.                                           # dB over what ArtFreq puts out at its default level; TYPE: the big half-typed letters, or they are louder than the drop after them
 
 
 def beats(b): return round(b * B * SR)
@@ -55,7 +55,7 @@ def layers(song, d):
     g = lambda v: 10 ** (v / 20); y = sf.read(song, dtype='float32')[0][beats(AT):beats(AT) + N]
     t = np.arange(N) / SR / B; k = np.clip((t - 24) / .012 + .5, 0, 1)[:, None]; base = y * (1 - k) + take(d, 'h-cut', 24, 0, 48) * k
     end = take(d, 'h-tag', 24, 36, 48) * g(TAG); pics = take(d, 'h-pics', 24, 16, 24) * g(PICS)
-    tag = take(d, 'h-tag', 24, 0, 6.5) * g(TAG) + take(d, 'h-type', 24, 6.5, 12) * g(TAG) + take(d, 'h-face-play', 12, 12, 16) * g(FACE)
+    tag = take(d, 'h-tag', 24, 0, 6.5) * g(TAG) + take(d, 'h-type', 24, 6.5, 12) * g(TYPE) + take(d, 'h-face-play', 12, 12, 16) * g(FACE)
     face = take(d, 'h-face-play', 24, 0, 5) * g(FACE) + take(d, 'h-face', 24, 5, 12) * g(FACE) + take(d, 'h-tag', 12, 12, 16) * g(TAG)
     return {'tag': (base, tag + pics + end), 'face': (base, face + pics + end)}
 

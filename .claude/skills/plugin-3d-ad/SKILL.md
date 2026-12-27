@@ -97,6 +97,8 @@ What Ad H taught. Start from `meta/`: it is the fastest way to a mixed film (rea
   the cut from steady noise through the same take.
 - **Letters that stand up hide themselves.** Up over the top on the beat, then settle; what stands beside them half as high; seven units deep for a wide word, so that it fills a tall screen.
 - **3D and window must be the same picture at the cut**: `scene_h.Open` ends looking straight down at a plain exactly where the next window has its canvas.
+- **The drop has to get louder**, also above 500 Hz: big half-typed letters just before it are loud (-5 dB for that take).
+- **Look at the three pictures before and after every cut**: a canvas that starts its next pass or redraws there looks like a stutter (`Film.HOLD`). Half letters of a repeating tag at the edge read as a typo.
 - **Mix for phones**: 3 dB less bass under the limiter, the limiter at -2.5 dB (AAC adds a decibel).
 - **What moves in a window must be heard.** A playhead crossing a face with no sound is a false picture.
 - **The end card they approved**: emblem and name; VST3 • AU; under it, on a line of its own, the emblems of the three systems (words on the same line: "sloppy as fuck"); the site; small under it "No subscription"; the two windows

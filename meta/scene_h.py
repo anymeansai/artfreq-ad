@@ -80,7 +80,7 @@ class Drop(Tag):
 class Holes(Song):
     """What ArtFreq FX leaves of the song: the letters are where nothing sounds any more. From down in one of them, back and up over the whole tag."""
     amp = .60
-    CAM = Track((427, (-.62, 3.70, .10), 12, 44, 3.0, 30, 9), (432, (-.60, 3.68, .10), 11, 45, 3.1, 30, 9), (453, (0, 2.25, .10), 0, 66, 10.3, 34, 20), (481, (0, 2.22, .10), 0, 70, 9.9, 34, 20))
+    CAM = Track((427, (-.62, 3.70, .10), 12, 44, 3.0, 30, 9), (432, (-.60, 3.68, .10), 11, 45, 3.1, 30, 9), (453, (0, 1.95, .10), 0, 66, 10.3, 34, 20), (481, (0, 1.92, .10), 0, 70, 9.9, 34, 20))
 
     def pose(s, f):
         t = (f - s.first) / BEAT - s.u; glow = .78 * (1 - s.w) * s.near * (1 + .9 * np.exp(-np.maximum(t, 0) / .6) * ss(-.10, .02, t))

@@ -20,7 +20,7 @@ if __name__ == '__main__':
     # ArtFreq FX: the song as it goes in, and of that the part it takes out, measured with steady noise through the very same take (drums smear the lower row for an analyser)
     q, _ = sf.read(sys.argv[4], dtype='float32'); c = rd('h-cut-noise'); z = np.zeros((n + SR, 2), np.float32); z[M.START:M.START + len(c)] = c; LS.PASS = 24 * B; look = lambda x, top, rng, blur: LS.land(x.mean(1), 48 * B, 150, 19000, cols=2160, lines=260, slope=3.1, top=top, rng=rng, blur=blur)
     cut = np.clip(((look(q, -20., 100., (3., .6)) - look(z, -20., 100., (3., .6))) * 100 - 5) / 12, 0, 1); m = np.clip((look(y, -42., 60., (2., .4)) - .1) / .8, 0, 1).astype(np.float32)
-    m = cv2.GaussianBlur(cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 7))), (0, 0), sigmaX=3, sigmaY=.7); r['holes'] = m * (1 - cut); r['holes_words'] = cut
+    m = cv2.GaussianBlur(cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 7))), (0, 0), sigmaX=3, sigmaY=.7); cut[:, :712] = 0; cut[:, 1448:] = 0; r['holes'] = m * (1 - cut); r['holes_words'] = cut          # one tag: half letters of the passes before and after would read as a typo
     p = dict(start=0., end=1., low=1000., high=20000., density=210, beats=32, bpm=135., first=0., contrast=45.); e = HT.heights(f'{d}/h-eyes-ad.wav', 3600, p); hz = HT.line_hz(p)
     k = cv2.GaussianBlur((e ** 2).astype(np.float32), (0, 0), sigmaX=16, sigmaY=.01) ** .5; low = np.clip((2300 - hz) / 250, 0, 1)[:, None]; e = e * (1 - low) + k * low          # down there neighbouring lines beat with each other
     f = HT.to_unit(e, p)[(hz > 1070) & (hz < 19100)][:, int(.355 * 3600):int(.645 * 3600)]
