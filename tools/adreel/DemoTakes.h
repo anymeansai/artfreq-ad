@@ -23,6 +23,7 @@
 //   brush <size> <soft> <strength>  the brush's three sliders (before the pictures start)
 //   carry <file> | drop             a file dragged in from outside the window, let go
 //   type <letters> <beats a letter>
+//   empty                           everything in the text box selected and deleted
 //   expect <text>                   the text box says so now, or the take fails
 //   key <esc|b|v|delete>
 //   mark <name>
@@ -436,6 +437,18 @@ void filmDemo (const juce::File& outputDir, const juce::File& scriptFile, const 
             const auto key = w[1] == "esc" ? juce::KeyPress (juce::KeyPress::escapeKey) : w[1] == "delete" ? juce::KeyPress (juce::KeyPress::deleteKey)
                                                                                          : juce::KeyPress (w[1][0], juce::ModifierKeys(), w[1][0]);
             take.content->keyPressed (key);
+            hand.changed = take.frames;
+            pump (30);
+        }
+        else if (what == "empty")
+        {
+            if (auto* field = findPart<juce::TextEditor> (*take.editor, "inspector-text"))
+            {
+                field->grabKeyboardFocus();
+                field->selectAll();
+                field->insertTextAtCaret ({});
+            }
+
             hand.changed = take.frames;
             pump (30);
         }

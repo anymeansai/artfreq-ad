@@ -1,0 +1,35 @@
+// h-type.txt once more, filmed larger and only while the tag is typed: for the close look at the text box.
+// The song's clock: beat 24 is the ad's first picture (10 2/3 s in), the drop is beat 40.
+plugin fx
+set length 3
+set repeat 1
+set mode 1          // Carve + Draw
+set depth -80
+set density 320
+set level -14
+set contrast 55
+set lowEnd 1
+set rangeLow 100
+set analyserFft 0
+set analyserCeiling -20
+text "PROD BY|YOU" 0.03 0.57 170 15000 1
+start 160
+place @0.62,420
+until 28.4
+move @0.33,1300 0.75
+click
+click
+until 30
+empty
+until 31.8
+roll on
+until 33
+type PROD 0.5
+type _BY 0.25
+until 36
+type |YOU 1
+expect PROD_BY|YOU
+until 40.4
+roll off
+key esc
+until 72.6
