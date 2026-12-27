@@ -37,6 +37,10 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 - **Say the render time before it starts** (frames x 25 s: 15 s of film = 3 h, 30 s = 5-6 h on 4 cores without a graphics card), show the rough cut
   before the full render, and first ask whether new words or a new cut of a saved film (minutes) would do.
 - **No cover image.** They pick one from the video, so make sure several frames would work as one.
+- **Never cut parts out of the plug-in's window and lay them out anew** (a bigger text box over a bigger canvas): "FAKE parts instead of the real plug-in".
+  Show the whole window, or move the view in on it, like a screen recording.
+- **No 3D pictures of a sound wave or spectrogram**: "nobody gives a single fuck about seeing a 3D render of a sound wave".
+- **Show somebody using the plug-in**: the pointer, the click, the typing, the brush, the file dragged in. Most of the film, not a third.
 - **Only real examples of what the plug-in can do** ("I don't want to false advertise"). See "Real, and labelled" below.
 - **The camera stays still while something happens.** "Flying the camera all over the place, it's hard to see even what this
   plugin does." One slow move into a shot at most, then it stops.

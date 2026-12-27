@@ -40,9 +40,8 @@ class Words:
         t = comp.T; comp.T = 288; w = lambda rows, k=94, d=104: comp.words(rows, k, d); l = lambda rows, k=88, d=98: comp.lit(rows, k, d); tag = ad == 'tag'
         s.all = [(0, FLAT - 1, w(('We hid a producer tag', 'in this beat'), 86, 98) if tag else w(('We hid a face', 'in this beat')), 'cut'), (WINDOW + 4 * tag, DROP - 1, l(('ArtFreq adds it', 'to the beat')), 'play'),
                  (PICS + 3, CUT - 1, l(('It adds drawings', 'and images too') if tag else ('It adds text', 'and drawings too')), 'play'), (CUT + 3, HOLES - 1, l(('ArtFreq FX cuts it', 'out of the beat')), 'play')]
-        k = comp.layer(lambda d, im: comp.text(d, (66, 1236), '3D render', comp.font(30, 'Medium'), fill=(255, 255, 255, 225))); dark = np.clip(cv2.GaussianBlur(k[..., 3], (0, 0), 9) * 2.6, 0, .6)[..., None]; s.tag = np.concatenate([k[..., :3], k[..., 3:] + dark * (1 - k[..., 3:])], 2)
-        s.tags = [(0, FLAT - 1 if tag else WINDOW - 1), (DROP, PICS - 1), (HOLES, BOTH - 1)]; comp.T = t; s.card = s.end()
-        s.names = comp.layer(lambda d, im: [comp.text(d, (66, y), n, comp.font(64), track=-.02) for y, n in ((338, 'Add with ArtFreq'), (832, 'Cut out with ArtFreq FX'))])
+        comp.T = t; s.card = s.end()
+        s.names = comp.layer(lambda d, im: [comp.text(d, (66, y), n, comp.font(64), track=-.02) for y, n in ((338, 'Add with ArtFreq'), (872, 'Cut out with ArtFreq FX'))])
         s.shade = np.clip(cv2.GaussianBlur((s.all[0][2][..., 3] > .1).astype(np.float32), (0, 0), 38) * 1.5, 0, .62)[..., None] if not tag else 0.          # the face is behind the first words
 
     @staticmethod
@@ -61,8 +60,6 @@ class Words:
             if b == 0: a = a * (1 - s.shade)
             if how == 'play' and f - b < 10: x = 66 + 1000 * (f - b + 1) / 10; k = k * np.clip((x - np.arange(W, dtype=np.float32)) / 24 + .5, 0, 1)[None, :, None]          # plays in from the left, as ArtFreq would
             a = a * (1 - k[..., 3:]) + k[..., :3]
-        for b, e in s.tags:
-            if b <= f <= e: a = a * (1 - s.tag[..., 3:]) + s.tag[..., :3]
         for b, k in ((END, s.card), (BOTH, s.names)):
             if f >= b: return a * (1 - k[..., 3:]) + k[..., :3]
         return a
@@ -96,50 +93,35 @@ class Film:
             if kind != 'none' and (X0 - 60 <= cx <= X0 + pw + 60 and Y0 - 4 <= cy <= Y0 + ph - 8): s.cursor(a, cx, cy, down, kind)
         return a
 
-    def cursor(s, a, x, y, down, kind, size=2.3):
+    def cursor(s, a, x, y, down, kind, size=1.9):
         s.press += ((1. if down else 0.) - s.press) * .55; key = round(size * (1 - .14 * s.press), 2)
         if key not in s.curs: s.curs[key] = pointer(key)
         o, i, off = s.curs[key]; put = edit.Edit.paste
         if kind == 'file': h = s.thumb; e = np.full((h.shape[0] + 8, h.shape[1] + 8), .9, np.float32); put(None, a, (.92, .92, .94), e, x + 14, y + 14); put(None, a, h, np.full(h.shape[:2], .97, np.float32), x + 18, y + 18)
         sh = cv2.GaussianBlur(np.pad(o, 14), (0, 0), 5) * .55; put(None, a, (0, 0, 0), sh, x - off - 13, y - off - 9); put(None, a, (1, 1, 1), o, x - off, y - off); put(None, a, (.03, .03, .04), i, x - off, y - off)
 
-    def af(s, a, take, f, cursor=True):
-        """ArtFreq: its title bar, and right under it the canvas; the row of brush settings between them is left out"""
-        z = 948 / 824; a = s.tile(a, take, f, (0, 0, 824, 52), (66, 502), z, 0, cursor=False); return s.tile(a, take, f, (0, 108, 824, 494), (66, 502 + 52 * z), z, 0, cursor=cursor)
-
-    def rows(s, a, take, f, parts, held, y=486, gap=12):
-        """parts of one window under each other, each as wide as the words; the last one is the canvas, `held` the picture it shows"""
-        at = None; p = take.picture(f)[1]
-        for x0, y0, w, h, cur in parts:
-            z = 948 / w; a = s.tile(a, take, held if (x0, y0) == parts[-1][:2] else f, (x0, y0, w, h), (66, y), z, 10, cursor=False)
-            if cur and p and p[3] != 'none' and x0 <= p[0] <= x0 + w and y0 <= p[1] <= y0 + h: at = 66 + (p[0] - x0) * z, y + (p[1] - y0) * z
-            y += round(h * z) + gap
-        if at: s.cursor(a, *at, p[2], p[3])                                                     # over all of them, so that no part covers it
-        return a
+    def win(s, a, take, f, x=20, y=506, w=1040, cursor=True):
+        """The whole window as it is on somebody's screen. Never cut parts out of it and put them together again: "fake parts instead of the real plug-in"."""
+        W0, H0 = take.w / take.scale, take.h / take.scale; return s.tile(a, take, f, (0, 0, W0, H0), (x, y), w / W0, 12 * w / 1040, light=w > 500, cursor=cursor)
 
     # single pictures of a window that are not shown: the canvas starts its next pass three pictures before a cut (424, 530, 637), redraws the letters twice in a row (130-135, 159), or is still empty (67, 68). The one next to it stands for them.
     HOLD = {'h-cut': {424: 423, 425: 423, 426: 423, 530: 529, 531: 529, 532: 529, 637: 636, 638: 636, 639: 636}, 'h-type': {130: 129, 131: 129, 132: 133, 134: 135, 159: 158}, 'h-face': {67: 69, 68: 69}}
-
-    CARVE = 329                                                                                     # the picture on which Carve + Draw becomes Carve: its window loses a row of settings, the rest moves up
 
     def shot(s, f):
         g = s.ground.copy(); tag = s.ad == 'tag'; held = lambda n: s.HOLD[n].get(f, f)
         if f < WINDOW:
             if not tag: return s.three('face', f)
-            k = ss(FLAT, WINDOW, f); a = s.three('open', f); return a if k <= 0 else a * (1 - k) + s.af(g, s.take('h-tag'), f, False) * k          # the same picture in the same place: it turns into the window
+            k = ss(FLAT, WINDOW, f); a = s.three('open', f); return a if k <= 0 else a * (1 - k) + s.win(g, s.take('h-tag'), f, cursor=False) * k          # the same picture in the same place: it turns into the window
         if f < DROP:
-            if not tag: return s.af(g, s.take('h-face'), held('h-face'))
-            return s.af(g, s.take('h-tag'), f, False) if f < TYPE else s.rows(g, s.take('h-type'), f, ((0, 0, 640, 50, False), (853, 162, 254, 71, False), (0, 222, 824, 330, False)), held('h-type'))
+            if not tag: return s.win(g, s.take('h-face'), held('h-face'))
+            return s.win(g, s.take('h-tag'), f, cursor=False) if f < TYPE else s.win(g, s.take('h-type'), held('h-type'), cursor=False)
         if f < PICS: return s.three('face', f - DROP) if tag else s.three('drop', f)
-        if f < CUT: return s.af(g, s.take('h-pics'), f)
-        if f < HOLES: d = f < s.CARVE; return s.rows(g, s.take('h-cut'), f, ((0, 0, 408, 43, f < 340), (481, 96 + 32 * d, 230, 51, f < 347), (3, 113 + 16 * d, 457, 199, False)), held('h-cut'))
+        if f < CUT: return s.win(g, s.take('h-pics'), f)
+        if f < HOLES: return s.win(g, s.take('h-cut'), held('h-cut'), cursor=f < 347)
         if f < BOTH: return s.three('holes', f)
         t, c = s.take('h-tag'), s.take('h-cut')
-        if f < END: a = s.tile(g, t, f, (48, 230, 776, 312), (66, 372), 948 / 776, 12, cursor=False); return s.tile(a, c, held('h-cut'), (44, 90, 655, 262), (66, 866), 948 / 655, 12, cursor=False)
-        a = g; f = held('h-cut')
-        for t, name, crop, x in ((t, (0, 4, 146, 44), (48, 185, 776, 355), 66), (c, (0, 0, 146, 44), (44, 62, 655, 300), 548)):
-            a = s.tile(a, t, f, name, (x, 758), 2.1, 8, light=False, cursor=False); a = s.tile(a, t, f, crop, (x, 758 + 98), 466 / crop[2], 8, cursor=False)
-        return a
+        if f < END: a = s.win(g, t, f, 66, 366, 690, False); return s.win(a, c, held('h-cut'), 66, 900, 690, False)
+        a = s.win(g, t, held('h-cut'), 66, 762, 466, False); return s.win(a, c, held('h-cut'), 548, 762, 466, False)
 
     def three(s, name, f):
         d = f'{s.d3}/{name}'; p = f'{d}/{f:04d}.exr'
