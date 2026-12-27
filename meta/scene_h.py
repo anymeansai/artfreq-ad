@@ -45,21 +45,21 @@ class Song:
 class Copy(Song):
     """One move: from between the letters, back and up, until the plain lies under the lens as flat as the plug-in draws it."""
     M, amp = Song.MID, 1.25
-    CAM = Track((0, (M - .55, 3.95, .95), 14, 30, 3.1, 26, 7), (6, (M - .52, 3.93, .94), 13.6, 31, 3.2, 26, 7), (34, (M, 3.42, .40), 2, 57, 9.0, 34, 11), (52, (M, 3.02, .20), 0, 72, 10.0, 36, 12), (70, (M, 2.30, 0), 0, 90, 10.6, 40, 16), (80, (M, 2.30, 0), 0, 90, 10.6, 40, 16))
+    CAM = Track((0, (M - .55, 3.95, .95), 14, 30, 3.1, 26, 7), (6, (M - .52, 3.93, .94), 13.6, 31, 3.2, 26, 7), (32, (M, 2.88, .40), 2, 53, 10.0, 34, 11), (50, (M, 2.62, .20), 0, 71, 10.5, 37, 13), (68, (M, 2.0, 0), 0, 90, 10.6, 40, 16), (80, (M, 2.0, 0), 0, 90, 10.6, 40, 16))
 
     def pose(s, f):
-        k = float(ss(48, 72, f)); s.land.set(s.h, amp=s.amp, power=1.15 + .15 * k, taper=.02, light=(-.55, .30, .78), shade=.75 * (1 - k) + .15 * k, glow=s.lit(f, .42 + .25 * k), color_of=s.tone()); s.lie(1 - .985 * k)
+        k = float(ss(33, 66, f)); s.land.set(s.h, amp=s.amp, power=1.15 + .15 * k, taper=.02, light=(-.55, .30, .78), shade=.75 * (1 - k) + .15 * k, glow=s.lit(f, .42 + .25 * k), color_of=s.tone()); s.lie(1 - .985 * k)
         e = s.land.ob.parent; e.scale = (1, 1 + (s.FLAT / s.D - 1) * k, 1); e.location.y = (s.D - s.FLAT) * .42 * k
 
 
 class Maya(Song):
     M, amp = Song.MID, 1.25
-    CAM = Track((213, (M, 2.80, .40), 0, 57, 8.6, 32, 11), (267, (M, 2.80, .40), 0, 59, 8.2, 32, 11))
+    CAM = Track((213, (M, 2.45, .40), 0, 50, 8.9, 32, 11), (267, (M, 2.45, .40), 0, 52, 7.9, 32, 11))
 
     def pose(s, f):
         """stands up on the drop, the first letters first"""
         u = np.maximum((f - 213 - 3.5 * np.clip((s.u - .2) / 4.4, 0, 1)) / 12, 0); up = 1 - np.exp(-5.2 * u) * np.cos(6.0 * u)
-        s.land.set(s.h, amp=s.amp, power=1.15, taper=.02, light=(-.55, .30, .78), glow=s.lit(f, .42) * (.6 + .4 * np.clip(up, 0, 1)), color_of=s.tone()); s.lie(up)
+        s.land.set(s.h, amp=s.amp, power=1.15, taper=.02, light=(-.55, .30, .78), glow=s.lit(f, .42) * (1 + 1.3 * math.exp(-max(0, f - 213) / 4)), color_of=s.tone()); s.lie(up)
 
 
 class Face:
@@ -75,7 +75,7 @@ class Face:
         s.g = cv2.GaussianBlur((g * eyes + h * (1 - eyes)).astype(np.float32), (0, 0), sigmaX=6, sigmaY=1.1) * ss(0, .12, cv2.GaussianBlur(h, (0, 0), 3))
 
     def pose(s, f):
-        t = (f - 360) / BEAT - (1.3 + 2.24 * s.u); g = .85 + 1.0 * np.exp(-np.maximum(t, 0) / .5) * ss(-.12, .02, t)
+        t = (f - 360) / BEAT - (1.40 + 1.90 * s.u); g = .85 + 1.0 * np.exp(-np.maximum(t, 0) / .5) * ss(-.12, .02, t)
         s.land.set(s.g, amp=2.2, power=1.35, thick=np.clip(s.h / .05, 0, 1), light=(-.50, .42, .76), glow=g * ss(1, .95, (np.arange(len(s.h))[:, None] + .5) / len(s.h)), color_of=s.tone)
 
 

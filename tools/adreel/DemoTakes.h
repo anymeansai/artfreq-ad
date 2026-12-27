@@ -351,6 +351,7 @@ void filmDemo (const juce::File& outputDir, const juce::File& scriptFile, const 
         else if (what == "up")       hand.press (false);
         else if (what == "click")
         {
+            pump (120);           // the display's own events of the way here come late; one that lands inside a click makes it a drag
             hand.press (true);
 
             for (int i = 0; i < 3; ++i)
@@ -441,7 +442,7 @@ void filmDemo (const juce::File& outputDir, const juce::File& scriptFile, const 
         else if (what == "expect")
         {
             auto* field = findPart<juce::TextEditor> (*take.editor, "inspector-text");
-            check (field != nullptr && field->getText() == w[1].replaceCharacter ('|', '\n').replaceCharacter ('_', ' '), "the text now says " + w[1]);
+            check (field != nullptr && field->getText() == w[1].replaceCharacter ('|', '\n').replaceCharacter ('_', ' '), "the text now says " + w[1] + (field != nullptr ? " (it says " + field->getText().replaceCharacter ('\n', '|') + ")" : juce::String (" (no text box)")));
         }
         else if (what == "mark")     { take.mark (w[1]); take.noteRects (w[1] + "/"); }
         else

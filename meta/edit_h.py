@@ -13,9 +13,9 @@ from edit import Take, W, H, ARROW, shape, pointer
 from look import read_exr, grade
 comp.L = 66
 FRAMES, BEAT = 640, 40 / 3
-OPEN, WINDOW, TYPE, RISE, DROP, FACE, PAGE, END = 0, 80, 124, 213, 267, 360, 427, 533          # first pictures of the shots
+OPEN, WINDOW, TYPE, RISE, DROP, FACE, PAGE, END = 0, 80, 107, 213, 267, 360, 427, 533          # first pictures of the shots
 FXW, FXH, AFW, AFH = 720., 440., 1120., 720.
-CLEAR = 72                                                                                      # from here the plain lies flat and is the plug-in's own picture
+CLEAR = 70                                                                                      # from here the plain lies flat and is the plug-in's own picture
 
 
 def ss(a, b, x): t = min(1., max(0., (x - a) / (b - a))); return t * t * (3 - 2 * t)
@@ -31,14 +31,12 @@ class Words:
     """White over the 3D shots, made with ArtFreq over the windows, black on the printed page."""
     def __init__(s, open_):
         t = comp.T; comp.T = 288; w = lambda rows, k=94, d=104: comp.words(rows, k, d); l = lambda rows, k=88, d=98: comp.lit(rows, k, d)
-        first = {'a': w(("There's a name", 'hidden in this beat'), 90, 100), 'b': None, 'c': l(('ArtFreq FX puts it', 'in your mix'))}[open_]
-        black = w(('We ran this ad', 'through a spectrogram'), 84, 94); black[..., :3] = black[..., 3:] * .06
-        s.all = [(OPEN, 66, first, 'cut'), (WINDOW + 11, 147, l(('ArtFreq FX puts it', 'in your mix')), 'play'), (150, RISE - 1, l(('Maya gets', 'a different one')), 'play'),
-                 (DROP + 1, FACE - 1, l(('ArtFreq plays', 'the picture you drop in'), 78, 90), 'play'), (PAGE, END - 1, black, 'cut')]
-        if open_ == 'b': b2 = w(("There's a name", 'hidden in this beat'), 90, 100); b2[..., :3] = b2[..., 3:] * .06; s.all[0] = (0, WINDOW - 1, b2, 'cut')
-        if open_ == 'c': s.all[0] = (0, WINDOW - 1, w(("There's a name", 'hidden in this beat'), 90, 100), 'cut')
+        hook = w(('We hid a name', 'in this beat'), 94, 104); black = w(('We ran this ad', 'through a spectrogram'), 84, 94); black[..., :3] = black[..., 3:] * .06
+        if open_ == 'b': hook[..., :3] = hook[..., 3:] * .06
+        s.all = [(OPEN, CLEAR + 2, hook, 'cut'), (WINDOW + 10, 139, l(('We typed it in', 'with ArtFreq FX')), 'play'), (140, RISE - 1, l(('Then one for Sam', 'and one for Maya')), 'cut'),
+                 (DROP, FACE - 1, l(('ArtFreq is an instrument', 'that plays pictures'), 76, 90), 'cut'), (PAGE, END - 1, black, 'cut')]
         tag = comp.layer(lambda d, im: comp.text(d, (66, 1236), '3D render', comp.font(30, 'Medium'), fill=(255, 255, 255, 225))); dark = np.clip(cv2.GaussianBlur(tag[..., 3], (0, 0), 9) * 2.6, 0, .6)[..., None]; s.tag = np.concatenate([tag[..., :3], tag[..., 3:] + dark * (1 - tag[..., 3:])], 2)
-        s.tags = [(RISE, DROP - 1), (FACE, PAGE - 1)] + ([(0, CLEAR + 4)] if open_ == 'a' else []); comp.T = t; s.card = s.end()
+        s.tags = [(RISE, DROP - 1), (FACE, PAGE - 1)] + ([(0, CLEAR + 2)] if open_ == 'a' else []); comp.T = t; s.card = s.end()
 
     @staticmethod
     def end():
@@ -97,21 +95,26 @@ class Film:
     def match(s):
         z = s.MATCH; x, y, w, h = s.PLOT; import math
         flat, D = 8. * 268.5 / 583 * math.log(19000 / 150) / math.log(200), 5.5; up = (D - flat) * .42 + flat * math.log(20000 / 150) / math.log(19000 / 150)      # the height of 20 kHz over the plain's front edge
-        return z, 540 - (x + .30 * w) * z, 960 - (up - 2.30) * 1920 / (10.6 * 36 / 40) - y * z
+        return z, 540 - (x + .30 * w) * z, 960 - (up - 2.0) * 1920 / (10.6 * 36 / 40) - y * z
+
+    FACE_AT = (250., 361.)                                                                       # the middle of the picture in ArtFreq's window
 
     def shot(s, f):
         g = s.ground.copy()
         if f < WINDOW: return s.opening(f)
         if f < TYPE:                                                                            # from the match to the whole window
-            z, X, Y = s.match(); k = ease(WINDOW + 1, WINDOW + 13, f); k = k * k * (3 - 2 * k) if k < 1 else 1; z1, X1, Y1 = 1.5, 0., 520.; q = np.exp(np.log(z) * (1 - k) + np.log(z1) * k); t = (z - q) / (z - z1)
-            return s.tile(g, s.fx, f, (0, 0, FXW, FXH), (X + (X1 - X) * t, Y + (Y1 - Y) * t), q, 14)
-        if f < RISE:                                                                            # the box he types in, and under it what it does
-            a = s.tile(g, s.fx, f, (54, 86, 418, 300), (0, 819), 1080 / 418, 0); return s.tile(a, s.box, f, (472, 112, 248, 71), (0, 496), 1080 / 248, 0)
+            z, X, Y = s.match(); k = ease(WINDOW + 1, WINDOW + 12, f); k = k * k * (3 - 2 * k) if k < 1 else 1; z1, X1, Y1 = 1.5, 0., 520.; q = np.exp(np.log(z) * (1 - k) + np.log(z1) * k); t = (z - q) / (z - z1)
+            return s.tile(g, s.fx, f, (0, 0, FXW, FXH), (X + (X1 - X) * t, Y + (Y1 - Y) * t), q, 14, cursor=f > WINDOW + 3)
+        if f < RISE:                                                                            # the box somebody types in, and under it what that does
+            typing = 126 <= f < 145 or f >= 157                                                 # a Mac hides the pointer while you type
+            a = s.tile(g, s.fx, f, (54, 92, 418, 348), (66, 688), 948 / 418, 14, cursor=False); return s.tile(a, s.box, f, (478, 128, 242, 50), (66, 482), 948 / 242, 14, cursor=not typing)
         if f < DROP: return s.three(f)
-        if f < FACE: return s.tile(g, s.af, f, (0, 0, AFW, AFH), (0, 500), 1080 / 620, 0)
+        if f < FACE:                                                                            # the window behind an opening that stands still; it comes closer until the picture fills it
+            k = ss(306, 350, f); z = 1080 / 620 * (1.12 ** k); cx, cy = (310 * (1 - k) + s.FACE_AT[0] * k), ((1420 / 2) * 620 / 1080 * (1 - k) + s.FACE_AT[1] * k); my = 500 + 710 * (1 - k) + 390 * k
+            x, y = max(0, cx - 540 / z), max(0, cy - (my - 500) / z); return s.tile(g, s.af, f, (x, y, 1080 / z, min(1420 / z, AFH - y)), (0, 500), z, 0)
         if f < PAGE: return s.three(f)
         if f < END: return s.printed(f)
-        a = s.tile(g, s.fx, f, (0, 0, FXW, FXH), (66, 668), 880 / FXW, 12, cursor=False); return s.tile(a, s.af, f, (0, 0, AFW, AFH), (66, 1228), 880 / AFW, 12, cursor=False)
+        a = s.tile(g, s.af, 358, (0, 0, AFW, AFH), (66, 668), 880 / AFW, 12, cursor=False); return s.tile(a, s.fx, f, (0, 0, FXW, FXH), (66, 1256), 880 / FXW, 12, cursor=False)          # ArtFreq is not heard here, so it stands still
 
     def three(s, f):
         p = f'{s.d3}/{f:04d}.exr'
@@ -120,9 +123,11 @@ class Film:
 
     # ---- the three openings --------------------------------------------------------------------------------------------------
     def opening(s, f):
-        if s.open == 'a': return s.three(f)
+        z, X, Y = s.match(); k = ss(CLEAR, WINDOW, f); window = lambda: s.tile(s.ground.copy(), s.fx, f, (0, 0, FXW, FXH), (X, Y), z, 14, cursor=False)
         if s.open == 'b': return s.printed_name(f)
-        z, X, Y = s.match(); return s.tile(s.ground.copy(), s.fx, f, (0, 0, FXW, FXH), (X, Y), z, 14)
+        if s.open == 'c': x, y, w, h = s.PLOT; a = s.tile(s.ground.copy(), s.fx, f, s.PLOT, (X + x * z, Y + y * z), z, 0, cursor=False)          # only its canvas, the words stand above it
+        else: a = s.three(f)
+        return a if k <= 0 else a * (1 - k) + window() * k                                      # the same picture in the same place: it turns into the window
 
     def strips(s):
         if s.rows is None: s.rows = page.strips(s.mix)
@@ -131,13 +136,15 @@ class Film:
     def printed(s, f):
         a = np.full((H, W, 3), .965, np.float32)
         for i, (y, h, v) in enumerate(s.strips()):
-            n = page.RW * min(1, max(0, (f - PAGE + 7 - i * BEAT) / BEAT)); k = np.clip((n - np.arange(page.RW)) / 3, 0, 1)[None]; a[y:y + h, page.X0:page.X0 + page.RW] = (.965 * (1 - k) + (.035 + .965 * v) * k)[..., None]          # loud is light
-        return a
+            n = page.RW * min(1, max(0, (f - PAGE + 5 - i * 2 * BEAT) / (2 * BEAT))); k = np.clip((n - np.arange(page.RW)) / 3, 0, 1)[None]; a[y:y + h, page.X0:page.X0 + page.RW] = (.965 * (1 - k) + (.035 + .965 * v) * k)[..., None]          # loud is light
+        k = ss(497, 540, f) * .05
+        return a if k <= 0 else cv2.warpAffine(a, np.float32([[1 + k, 0, -540 * k], [0, 1 + k, -490 * k]]), (W, H), flags=cv2.INTER_CUBIC, borderValue=(.965,) * 3)
 
     def printed_name(s, f):
-        """opening b: the first two bars of the finished sound, printed large as they play"""
-        if not hasattr(s, 'big'): import soundfile as sf; s.big = page.strip(sf.read(s.mix, dtype='float32')[0].mean(1), 0, 5.2 * 60 / 135, 1080, 1150)
-        a = np.full((H, W, 3), .965, np.float32); n = 1080 * min(1, .34 + .66 * ss(0, 40, f)); k = np.clip((n - np.arange(1080)) / 3, 0, 1)[None]; a[520:1670] = (.965 * (1 - k) + (.035 + .965 * s.big) * k)[..., None]; return a
+        """opening b: the first two bars of the finished sound, printed large as they play, exactly where the window has its canvas a moment later"""
+        z, X, Y = s.match(); x, y, w, h = s.PLOT; x0, y0, ph = round(X + x * z), round(Y + y * z), round(h * z); pw = W - x0
+        if not hasattr(s, 'big'): import soundfile as sf; s.big = page.strip(sf.read(s.mix, dtype='float32')[0].mean(1), 0, pw / (w * z) * 8 * 60 / 135, pw, ph, lo=100, hi=20000)
+        a = np.full((H, W, 3), .965, np.float32); n = pw * min(1, .36 + .64 * f / 62); k = np.clip((n - np.arange(pw)) / 3, 0, 1)[None]; a[y0:y0 + ph, x0:] = (.965 * (1 - k) + (.035 + .965 * s.big) * k)[..., None]; return a
 
     def frame(s, f):
         a = np.clip(s.shot(f), 0, 1)

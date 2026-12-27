@@ -3,7 +3,7 @@
 import sys
 import numpy as np, cv2, soundfile as sf
 B = 60 / 135; X0, RW = 66, 948
-ROWS = [(0., 8., 502, 238), (16., 8., 756, 238), (24., 8., 1010, 238)]         # first beat, beats, top, height
+ROWS = [(0., 8., 510, 188), (16., 8., 710, 188), (24., 8., 910, 330)]         # first beat, beats, top, height
 
 
 def strip(x, t0, dur, w, h, lo=130, hi=17000, sr=48000, n=4096, slope=4.0, top=-29., rng=50., gamma=1.3):

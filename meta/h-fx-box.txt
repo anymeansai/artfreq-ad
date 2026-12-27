@@ -1,4 +1,4 @@
-// h-fx.txt once more, filmed larger and only while the name is typed: for the close look at the text box.
+// h-fx.txt once more, filmed larger and only while the names are typed: for the close look at the text box.
 // The song's clock: beat 24 is the ad's first picture (10 2/3 s in), the drop is beat 40.
 plugin fx
 set length 3
@@ -14,20 +14,26 @@ set analyserFft 0
 set analyserCeiling -20
 text "KYLE'S|COPY" 0.03 0.57 170 15000 1
 start 160
-place @0.82,260
+place @0.62,420
 until 23.9
-until 31.8
-move @0.30,1500 1.0
+until 30.55
+move @0.33,1300 0.75
+click
+click
+until 31.85
 roll on
-click
-click
-until 33.6
-move inspector-text:0.11,0.24 0.9
+until 32.35
+move inspector-text:0.11,0.24 0.65
 click
 click
 mark marked
-until 35.2
-move +8,60 0.5
+until 33.5
+type SAM 0.5
+expect SAM'S|COPY
+until 35.05
+move inspector-text:0.12,0.27 0.2
+click
+click
 until 36
 type MAYA 1
 expect MAYA'S|COPY
