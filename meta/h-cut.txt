@@ -1,0 +1,20 @@
+plugin fx
+set length 3
+set repeat 1
+set mode 1          // Carve + Draw
+set depth -80
+set density 320
+set level -14
+set contrast 55
+set lowEnd 1
+set rangeLow 100
+set analyserFft 0
+set analyserCeiling -32
+set mode 0
+text "PROD BY|YOU" 0.03 0.97 170 5000 1
+start 160
+place @0.97,130
+until 23.9
+until 42
+roll on
+until 50
