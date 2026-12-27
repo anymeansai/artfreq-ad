@@ -33,7 +33,7 @@ class Words:
         t = comp.T; comp.T = 288; w = lambda rows, k=94, d=104: comp.words(rows, k, d); l = lambda rows, k=88, d=98: comp.lit(rows, k, d)
         hook = w(('We hid a name', 'in this beat'), 94, 104); black = w(('We ran this ad', 'through a spectrogram'), 84, 94); black[..., :3] = black[..., 3:] * .06
         if open_ == 'b': hook[..., :3] = hook[..., 3:] * .06
-        s.all = [(OPEN, CLEAR + 2, hook, 'cut'), (WINDOW + 10, 139, l(('We typed it in', 'with ArtFreq FX')), 'play'), (140, RISE - 1, l(('Then one for Sam', 'and one for Maya')), 'cut'),
+        s.all = [(OPEN, CLEAR + 2, hook, 'cut'), (WINDOW + 10, 139, l(('We typed it in', 'with ArtFreq FX')), 'play'), (140, RISE - 1, l(('Sam gets his own copy', 'and so does Maya'), 82, 95), 'cut'),
                  (DROP, FACE - 1, l(('ArtFreq is an instrument', 'that plays pictures'), 76, 90), 'cut'), (PAGE, END - 1, black, 'cut')]
         tag = comp.layer(lambda d, im: comp.text(d, (66, 1236), '3D render', comp.font(30, 'Medium'), fill=(255, 255, 255, 225))); dark = np.clip(cv2.GaussianBlur(tag[..., 3], (0, 0), 9) * 2.6, 0, .6)[..., None]; s.tag = np.concatenate([tag[..., :3], tag[..., 3:] + dark * (1 - tag[..., 3:])], 2)
         s.tags = [(RISE, DROP - 1), (FACE, PAGE - 1)] + ([(0, CLEAR + 2)] if open_ == 'a' else []); comp.T = t; s.card = s.end()
@@ -97,24 +97,24 @@ class Film:
         flat, D = 8. * 268.5 / 583 * math.log(19000 / 150) / math.log(200), 5.5; up = (D - flat) * .42 + flat * math.log(20000 / 150) / math.log(19000 / 150)      # the height of 20 kHz over the plain's front edge
         return z, 540 - (x + .30 * w) * z, 960 - (up - 2.0) * 1920 / (10.6 * 36 / 40) - y * z
 
-    FACE_AT = (250., 361.)                                                                       # the middle of the picture in ArtFreq's window
-
-    def shot(s, f):
+    def shot(s, f, sub=0.):
         g = s.ground.copy()
         if f < WINDOW: return s.opening(f)
         if f < TYPE:                                                                            # from the match to the whole window
-            z, X, Y = s.match(); k = ease(WINDOW + 1, WINDOW + 12, f); k = k * k * (3 - 2 * k) if k < 1 else 1; z1, X1, Y1 = 1.5, 0., 520.; q = np.exp(np.log(z) * (1 - k) + np.log(z1) * k); t = (z - q) / (z - z1)
+            z, X, Y = s.match(); k = ease(WINDOW + 1, WINDOW + 12, f + sub); k = k * k * (3 - 2 * k) if k < 1 else 1; z1, X1, Y1 = 1.5, 0., 520.; q = np.exp(np.log(z) * (1 - k) + np.log(z1) * k); t = (z - q) / (z - z1)
             return s.tile(g, s.fx, f, (0, 0, FXW, FXH), (X + (X1 - X) * t, Y + (Y1 - Y) * t), q, 14, cursor=f > WINDOW + 3)
         if f < RISE:                                                                            # the box somebody types in, and under it what that does
             typing = 126 <= f < 145 or f >= 157                                                 # a Mac hides the pointer while you type
-            a = s.tile(g, s.fx, f, (54, 92, 418, 348), (66, 688), 948 / 418, 14, cursor=False); return s.tile(a, s.box, f, (478, 128, 242, 50), (66, 482), 948 / 242, 14, cursor=not typing)
+            a = s.tile(g, s.fx, f, (54, 87, 418, 296), (66, 698), 948 / 418, 14, cursor=False); return s.tile(a, s.box, f, (483, 130, 226, 48), (66, 488), 948 / 226, 10, cursor=not typing)
         if f < DROP: return s.three(f)
-        if f < FACE:                                                                            # the window behind an opening that stands still; it comes closer until the picture fills it
-            k = ss(306, 350, f); z = 1080 / 620 * (1.12 ** k); cx, cy = (310 * (1 - k) + s.FACE_AT[0] * k), ((1420 / 2) * 620 / 1080 * (1 - k) + s.FACE_AT[1] * k); my = 500 + 710 * (1 - k) + 390 * k
-            x, y = max(0, cx - 540 / z), max(0, cy - (my - 500) / z); return s.tile(g, s.af, f, (x, y, 1080 / z, min(1420 / z, AFH - y)), (0, 500), z, 0)
+        if f < FACE:                                                                            # its title bar, and right under it the canvas: the row of brush settings between them is left out
+            z = 948 / 668; a = s.tile(g, s.af, f, (0, 0, 668, 52), (66, 502), z, 0, cursor=False); return s.tile(a, s.af, f, (0, 108, 668, 494), (66, 502 + 52 * z), z, 0)
         if f < PAGE: return s.three(f)
         if f < END: return s.printed(f)
-        a = s.tile(g, s.af, 358, (0, 0, AFW, AFH), (66, 668), 880 / AFW, 12, cursor=False); return s.tile(a, s.fx, f, (0, 0, FXW, FXH), (66, 1256), 880 / FXW, 12, cursor=False)          # ArtFreq is not heard here, so it stands still
+        a = g; still = 416                                                                      # ArtFreq is not heard here, so it stands still, its playhead past the picture
+        for take, k, name, crop, x in ((s.af, still, (0, 4, 146, 44), (3, 110, 583, 485), 66), (s.fx, f, (0, 0, 146, 44), (77, 90, 330, 274.5), 548)):
+            a = s.tile(a, take, k, name, (x, 664), 2.1, 8, light=False, cursor=False); a = s.tile(a, take, k, crop, (x, 664 + 44 * 2.1 + 6), 466 / crop[2], 8, cursor=False)
+        return a
 
     def three(s, f):
         p = f'{s.d3}/{f:04d}.exr'
@@ -135,10 +135,9 @@ class Film:
 
     def printed(s, f):
         a = np.full((H, W, 3), .965, np.float32)
-        for i, (y, h, v) in enumerate(s.strips()):
-            n = page.RW * min(1, max(0, (f - PAGE + 5 - i * 2 * BEAT) / (2 * BEAT))); k = np.clip((n - np.arange(page.RW)) / 3, 0, 1)[None]; a[y:y + h, page.X0:page.X0 + page.RW] = (.965 * (1 - k) + (.035 + .965 * v) * k)[..., None]          # loud is light
-        k = ss(497, 540, f) * .05
-        return a if k <= 0 else cv2.warpAffine(a, np.float32([[1 + k, 0, -540 * k], [0, 1 + k, -490 * k]]), (W, H), flags=cv2.INTER_CUBIC, borderValue=(.965,) * 3)
+        for i, (l, y, v) in enumerate(s.strips()):
+            h, w = v.shape; n = w * min(1, max(0, (f - PAGE + 5 - i * 2 * BEAT) / (2 * BEAT))); k = np.clip((n - np.arange(w)) / 3, 0, 1)[None]; a[y:y + h, l:l + w] = (.965 * (1 - k) + (.035 + .965 * v) * k)[..., None]          # loud is light
+        return a
 
     def printed_name(s, f):
         """opening b: the first two bars of the finished sound, printed large as they play, exactly where the window has its canvas a moment later"""
@@ -148,6 +147,7 @@ class Film:
 
     def frame(s, f):
         a = np.clip(s.shot(f), 0, 1)
+        if WINDOW < f < WINDOW + 9: a = (np.mean([np.clip(s.shot(f, k / 17 * .5), 0, 1) ** 2.2 for k in range(-8, 9)], 0)) ** (1 / 2.2)          # half a picture of shutter on the one fast move
         if s.words: a = s.words.over(a, f)
         return (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
 

@@ -15,16 +15,16 @@ def take(d, n):
     x = sf.read(f'{d}/{n}-ad.wav', dtype='float32')[0]; out = np.zeros((N, 2), np.float32); k = (START[n] - 320) * FR; a = max(0, k); m = min(N - a, len(x) - (a - k)); out[a:a + m] = x[a - k:a - k + m]; return out
 
 
-KEYS = ((9.5, 4.17), (10, 5.61), (10.5, 8.20), (12, .695), (13, 1.175), (14, 1.975), (15, 3.175))          # S A M, M A Y A: beat of the ad, second of the recording
+KEYS = ((9.5, 4.17, 0), (10, 5.61, 5), (10.5, 8.20, 0), (12, .695, 0), (13, 1.175, -4), (14, 1.975, -4), (15, 3.175, -4))          # S A M, M A Y A: beat of the ad, second of the recording, dB (a clap on beat 10, a quiet bar at the end)
 
 
 def keys(path, db):
     """a computer key under every letter that is typed (Mixkit 2531): the one thing in the mix that is neither the song nor a plug-in"""
     from scipy.signal import butter, sosfilt
     x = sf.read(path, dtype='float32')[0]; x = x if x.ndim == 2 else np.stack([x, x], 1); out = np.zeros((N, 2), np.float32); band = butter(2, (1000, 8000), 'band', fs=SR, output='sos')
-    for b, t in KEYS:
+    for b, t, more in KEYS:
         a = int(t * SR); near = np.abs(x[a:a + int(.12 * SR)]).max(1); a += max(0, int(np.argmax(near > .25 * near.max())) - 240); q = x[a:a + int(.075 * SR)].copy(); q[:48] *= np.linspace(0, 1, 48)[:, None]; q[-1600:] *= np.linspace(1, 0, 1600)[:, None]
-        q *= 10 ** (db / 20) / np.sqrt((sosfilt(band, q, axis=0) ** 2).mean() + 1e-12); k = int(b * B * SR) - 240; out[k:k + len(q)] += q          # equally loud where a phone plays them
+        q *= 10 ** ((db + more) / 20) / np.sqrt((sosfilt(band, q, axis=0) ** 2).mean() + 1e-12); top = 10 ** (-9 / 20); q = np.tanh(q / top) * top; k = int(b * B * SR) - 240; out[k:k + len(q)] += q          # equally loud where a phone plays them
     return out
 
 

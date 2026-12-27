@@ -20,11 +20,11 @@ P
 [ -f meta/face.png ] || { python3 meta/face_open.py "$MH" "$W" .78; cp "$W/face-078.png" meta/face.png; }
 # the plug-ins, filmed. Every take has to say "All checks passed".
 film() { xvfb-run -a -s "-screen 0 4000x3000x24" "$TOOL" "$D" --takes demo --bpm 135 --scale "$1" --song "$2" --demo "$3"; }
-awk '/^roll/{next} /^type|^expect/{print; next} {print}' meta/h-fx.txt > "$W/h-only.txt"
+cp meta/h-fx.txt "$W/h-only.txt"          # once more over next to nothing: what ArtFreq FX alone puts in
 film 2 "$W/song.wav" meta/h-fx.txt & a=$!; film 4 "$W/song.wav" meta/h-fx-box.txt & b=$!; film 2 "$W/song.wav" meta/h-face.txt & c=$!; all $a $b $c
 film 1.5 "$W/quiet.wav" "$W/h-only.txt" & a=$!; (cd meta; film 1.5 "$W/song.wav" h-eyes.txt) & b=$!; all $a $b
 # the words ArtFreq wrote are in hero/assets/words (tools/adreel --takes f-words --scale 3 --font 1 --words 500,2500,0,30 --text "...")
-python3 meta/mix_h.py "$W/song.wav" "$D" "$W/mix.wav" 0 "$KEYS"
+python3 meta/mix_h.py "$W/song.wav" "$D" "$W/mix.wav" -3 "$KEYS"
 python3 meta/heights_h.py "$D" "$W/land.npz"
 mkdir "$W/3d"          # it has to be new: pictures that are there already are skipped
 python3 meta/scene_h.py "$W/land.npz" "$W/3d" copy --frames 0-79; python3 meta/scene_h.py "$W/land.npz" "$W/3d" maya --frames 213-267; python3 meta/scene_h.py "$W/land.npz" "$W/3d" face --frames 360-427

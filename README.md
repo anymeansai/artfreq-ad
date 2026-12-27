@@ -205,6 +205,35 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
 - **Music**: "Talent in the Air", Diego Nava, Mixkit (free licence: social media and online ads, not TV, radio or games). Not in this repository.
 - Build: `demo/build_g.sh <ArtFreqAdReel> <473.mp3> <work dir>`, about 8 minutes on 4 cores.
 
+## Ad H: `ad-artfreq-meta-a.mp4`, `-b`, `-c`, "We hid a name in this beat" (paid ad for Meta: Reels, Stories, feed)
+
+1080 x 1920, 21.3 s (12 bars at 135 BPM), one film with three openings to test against each other. Everything is in `meta/`.
+
+| Pictures | On screen | Sound |
+| --- | --- | --- |
+| 0 - 79 | "We hid a name in this beat": the beat as a landscape, KYLE'S COPY standing in it, which lies down and turns into the real window | the song, through ArtFreq FX |
+| 80 - 212 | "We typed it in with ArtFreq FX", "Sam gets his own copy and so does Maya": the real window, two names typed over the first, MAYA a letter a beat | the same, a key under every letter |
+| 213 - 266 | The drop: MAYA'S COPY stands up out of the song | the same |
+| 267 - 359 | "ArtFreq is an instrument that plays pictures": a face dropped into the real window, pulled large, played | the plain song, and ArtFreq |
+| 360 - 426 | ArtFreq's lines standing up as the face, from one eye to the whole of it | the end of that pass, then the same pass again, a bar later |
+| 427 - 532 | "We ran this ad through a spectrogram": KYLE, MAYA and the two faces, printed from this film's own finished sound | the song, through ArtFreq FX |
+| 533 - 639 | ArtFreq, VST3 • AU, anymeansaudio.com, both windows | the same |
+
+Openings: **a** the 3D landscape, **b** the spectrogram of the first two bars on white paper, **c** the plug-in's own canvas. From picture 80 on they are the same film.
+
+- **Real**: both windows, every move, key and dropped file in them (`h-fx.txt`, `h-fx-box.txt`, `h-face.txt`; ArtFreq FX 1.1.2 in Carve + Draw, Level -14 dB,
+  320 lines, on the real song), everything heard from the plug-ins, and the printed page (`page.py`, computed from the finished mix; it shows beats 0-4.5, 16-20.5 and 24-32 of the ad, the faces from 800 Hz up).
+- **3D shots** carry "3D render". What stands up was read back from recordings (`heights_h.py`). Styling: the song around the letters is dimmed (and half as high on the drop, where a kick hid two
+  letters), the light that runs along with the sound, the lens. The 3D face comes from the same picture played over 8 bars on 210 lines, because 2 bars are too short for eyes at that size; its low lines are smoothed and four weak ones are
+  read from their neighbours, and the eyes are lit but do not stand up.
+- **Added in the edit** (`edit_h.py`): the pointer (hidden while typing, as on a Mac), the thumbnail of the file being carried, crops (over ArtFreq's canvas the row of brush settings is left out), blur in the one fast zoom, words, end card. ArtFreq stands still on the end card because it is not heard there.
+- **Added to the sound** (`mix_h.py`): a laptop key under each of the seven letters, 3 dB less bass for phones, a limiter. The second face in the sound is a copy of the first, one bar later.
+- **Not claimed, and not to be claimed**: that nobody can hear the name, that it survives MP3 or an upload, that it protects a beat or proves who leaked it.
+- **Everything that matters is inside x 66-1014, y 285-1248**: Meta puts its own words and buttons over the rest of a paid Reel.
+- **The face**: MakeHuman's head with its eyes open (CC0), `face_open.py`.
+- **Music**: "21", Arulo, Mixkit 445 (free licence: online ads are allowed; not TV, radio or games). Keys: Mixkit 2531. Neither is in this repository.
+- Build: `meta/build_h.sh <ArtFreqAdReel> <445.mp3> <2531.wav> <makehuman dir> <work dir>`, about 50 minutes on 4 cores, 40 of them the 3D. New words or a new cut: `meta/finish_h.sh`, 5 minutes.
+
 ## How it is made
 
 ```

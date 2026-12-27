@@ -1,6 +1,6 @@
 ---
 name: plugin-3d-ad
-description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plug-in, in the style of iZotope Ozone ads, with the plug-in's real window, real sound and licensed music. Use when asked for a new ad, a cutdown, new words or a new scene for ArtFreq, ArtFreq FX, LufsMaxx, Creme or Vocalyst, or when changing Ad E (the hand), Ad F (the face in the song) or Ad G (the demo: no 3D, a pointer using the real window).
+description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plug-in, in the style of iZotope Ozone ads, with the plug-in's real window, real sound and licensed music. Use when asked for a new ad, a cutdown, new words or a new scene for ArtFreq, ArtFreq FX, LufsMaxx, Creme or Vocalyst, or when changing Ad E (the hand), Ad F (the face in the song), Ad G (the demo: no 3D, a pointer using the real window) or Ad H (the paid ad for Meta: a hidden name, three openings).
 ---
 
 # 3D plug-in ads
@@ -13,6 +13,7 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 | E v2 `ad-artfreq-hookE-v2.mp4` | 15 s | the same film with plainer words | `comp.py --ad e2` | `build.sh` |
 | F `ad-artfreq-fx.mp4` | 31 s, 7 shots | slow, shows what the plug-in does; ends in the real window, filmed | `scene/carve.py`, `adreel --takes f-type` | `build_f.sh` |
 | G `ad-artfreq-demo.mp4` | 39 s, 10 shots | a demo: somebody uses the real window, and it is heard. No 3D, 8 minutes to build | `demo/g-*.txt`, `demo/plan_g.py` | `demo/build_g.sh` |
+| H `ad-artfreq-meta-a/b/c.mp4` | 21 s, 7 shots | **the paid ad**: a hidden name, both plug-ins, half 3D and half real window, three openings to test | `meta/scene_h.py`, `meta/h-*.txt`, `meta/edit_h.py` | `meta/build_h.sh` |
 
 ## Look here before making anything
 
@@ -30,8 +31,8 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 
 - Only the artfreq-ad repository may change. The plug-in repositories are for reading.
 - Original pictures made by running the real plug-in. Real, licensed music, never synthesised.
-- **A different song for every video** ("don't use the same song every time"); which one is up to you. Used so far, both by Diego Nava:
-  "Rising Forest" (Ads E and F), "Talent in the Air" (Ad G). Take another artist next, and add it here.
+- **A different song for every video** ("don't use the same song every time"); which one is up to you. Used so far, the first two by Diego Nava:
+  "Rising Forest" (Ads E and F), "Talent in the Air" (Ad G). "21" by Arulo (Ad H). Take another one next, and add it here.
 - Not rushed: style frames, then a rough cut, then the full render. Ask when a choice is really the owner's.
 - **Say the render time before it starts** (frames x 25 s: 15 s of film = 3 h, 30 s = 5-6 h on 4 cores without a graphics card), show the rough cut
   before the full render, and first ask whether new words or a new cut of a saved film (minutes) would do.
@@ -79,6 +80,28 @@ of the playhead; a drag while it plays; a knob turned as the song builds; the po
 
 What went wrong: a pointer left on a control covers it (park it on empty canvas, never where the end card goes). Every take ends with
 "All checks passed" or it is not used: a drag once let go halfway at full size only. A brush of 4 or 14 px sounds the same.
+
+## A paid ad (Meta)
+
+What Ad H taught. Start from `meta/`: it is the fastest way to a mixed film (real window and 3D), about 50 minutes of machine time.
+
+- **The safe area of a paid Reel is much smaller: x 66-1014, y 285-1248.** Meta's own words and button cover the rest. The key word, the face, and the plug-in named on
+  the end card must all lie in it: in the first cut the word that made sense of the ad was under the button. Draw the two lines into every contact sheet.
+- **One reason to buy, shown three times.** One name typed was read as "a text box demo"; Kyle, Sam and Maya were read as "everybody gets their own".
+- **Two products: one line each that says what kind of thing it is** ("We typed it in with ArtFreq FX", "ArtFreq is an instrument that plays pictures"), and on the end card
+  both, side by side, each under its own title cut from its own window.
+- **The film proves itself**: the finished sound put through a spectrogram, on white paper. It is the shot people want to send on, and it cannot lie: `meta/page.py` computes it from the mix.
+- **Letters that stand up hide themselves.** Let them jump on the beat, then settle at half their height; lower whatever stands in front of them.
+- **A picture dropped into ArtFreq keeps its own proportions** (the head: a third of two bars wide), stands in the middle of the crop, and the window does not move.
+- **3D and window must be the same picture at the cut.** The last camera of `scene_h.Copy` looks straight down at a plain as flat as the plug-in's canvas; `edit_h.match()` works out where the window has to lie.
+- **The first picture of the drop is the brightest.** A dark first picture on a drop looks like a mistake.
+- **Mix for phones**: judge the level between 400 Hz and 10 kHz. 3 dB less bass under the limiter, the limiter at -2.5 dB (AAC adds a decibel), ArtFreq about 6 dB over the song there, no more.
+- **What moves in a window must be heard.** A playhead crossing a face with no sound is a false picture: hold that window still (`tile(..., 358, ...)`).
+- **Three openings cost nothing** if they all end on the same picture (80), and an advertiser wants them.
+- **Never promise** that a name is inaudible, survives an upload, or protects a beat.
+- Prices never, even in a paid ad.
+
+**The film tool**: `expect <text>` in a script fails the take if the text box does not say that. Film with it. Take a window at scale 2 (letters turn purple at 4), and only a close look at a text box at 4.
 
 ## Real, and labelled
 

@@ -28,6 +28,17 @@
 
 The song after ArtFreq FX is not here, because the song's licence does not allow passing it on. `build_f.sh` makes it again in a minute.
 
+## From Ad H (the paid ad)
+
+| File | What it is | Took |
+|---|---|---|
+| `models/name-in-the-song.blend` | The song as a landscape with KYLE'S COPY standing in it, camera and light as at picture 40. `python meta/scene_h.py hero/saved/h-land.npz x copy --frames 40 --save y.blend` makes one of any moment | |
+| `models/name-on-the-drop.blend` | The same with MAYA'S COPY, settled after the drop | |
+| `models/face-awake.blend` | The face with its eyes open, made of ArtFreq's own 202 lines | |
+| `h-land.npz` | The recordings read back as heights: both messages in the song, the messages alone, the face. All that `meta/scene_h.py` needs | |
+| `h-clean.mp4` | The finished, graded film of opening a with no words and no sound, 1080x1920: put other words on it | 35 min of rendering |
+| `../../meta/face.png` | The face ArtFreq plays, eyes open (MakeHuman's head, CC0) | |
+
 ## Not here
 
 The 3D frames themselves (EXR) are not here: the films without words replace them for everything except a new

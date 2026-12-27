@@ -1,9 +1,10 @@
-"""The finished sound of the ad, printed: three strips of a plain spectrogram, loud is light, on white paper.
+"""The finished sound of the ad, printed: three pieces of a plain spectrogram, loud is light, on white paper.
     python3 page.py <mix.wav> <out.png>      (strips(): the same for the edit, how far each strip is printed)"""
 import sys
 import numpy as np, cv2, soundfile as sf
-B = 60 / 135; X0, RW = 66, 948
-ROWS = [(0., 8., 510, 188), (16., 8., 710, 188), (24., 8., 910, 330)]         # first beat, beats, top, height
+B = 60 / 135
+# first beat, beats, left, top, width, height, lowest and highest frequency: KYLE and MAYA side by side, the two faces under them
+ROWS = [(0., 4.55, 66, 510, 468, 340, 130, 17000), (16., 4.55, 546, 510, 468, 340, 130, 17000), (24., 8., 66, 862, 948, 386, 800, 20000)]
 
 
 def strip(x, t0, dur, w, h, lo=130, hi=17000, sr=48000, n=4096, slope=4.0, top=-29., rng=50., gamma=1.3):
@@ -15,10 +16,10 @@ def strip(x, t0, dur, w, h, lo=130, hi=17000, sr=48000, n=4096, slope=4.0, top=-
 
 
 def strips(wav):
-    x = sf.read(wav, dtype='float32')[0].mean(1); return [(y, h, strip(x, b * B, k * B, RW, h)) for b, k, y, h in ROWS]
+    x = sf.read(wav, dtype='float32')[0].mean(1); return [(l, y, strip(x, b * B, k * B, w, h, lo, hi)) for b, k, l, y, w, h, lo, hi in ROWS]
 
 
 if __name__ == '__main__':
     im = np.full((1920, 1080), 246, np.uint8)
-    for y, h, v in strips(sys.argv[1]): im[y:y + h, X0:X0 + RW] = (9 + 246 * v).astype(np.uint8)
+    for l, y, v in strips(sys.argv[1]): im[y:y + v.shape[0], l:l + v.shape[1]] = (9 + 246 * v).astype(np.uint8)
     cv2.imwrite(sys.argv[2], im)

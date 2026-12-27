@@ -54,11 +54,14 @@ class Copy(Song):
 
 class Maya(Song):
     M, amp = Song.MID, 1.25
-    CAM = Track((213, (M, 2.45, .40), 0, 50, 8.9, 32, 11), (267, (M, 2.45, .40), 0, 52, 7.9, 32, 11))
+    CAM = Track((213, (M - .06, 1.90, .30), 0, 52, 8.8, 32, 11), (267, (M - .06, 1.94, .30), 0, 54, 7.9, 32, 11))
+
+    def __init__(s, *a):
+        super().__init__(*a); w = cv2.GaussianBlur(s.w, (0, 0), sigmaX=6, sigmaY=1.5); s.h = s.h * (.5 + .5 * np.clip(w * 1.4, 0, 1))          # the song stands half as high as the name: a kick in front of COPY hid two of its letters
 
     def pose(s, f):
-        """stands up on the drop, the first letters first"""
-        u = np.maximum((f - 213 - 3.5 * np.clip((s.u - .2) / 4.4, 0, 1)) / 12, 0); up = 1 - np.exp(-5.2 * u) * np.cos(6.0 * u)
+        """jumps up on the drop, the first letters first, and settles at half its height: higher, the letters hide themselves"""
+        u = np.maximum((f - 213 - 3.5 * np.clip((s.u - .2) / 4.4, 0, 1)) / 12, 0); up = 1 - np.exp(-5.2 * u) * np.cos(6.0 * u); up = up * (.52 + .48 * np.exp(-np.maximum(u - .35, 0) * 3.2))
         s.land.set(s.h, amp=s.amp, power=1.15, taper=.02, light=(-.55, .30, .78), glow=s.lit(f, .42) * (1 + 1.3 * math.exp(-max(0, f - 213) / 4)), color_of=s.tone()); s.lie(up)
 
 
@@ -75,7 +78,8 @@ class Face:
         s.g = cv2.GaussianBlur((g * eyes + h * (1 - eyes)).astype(np.float32), (0, 0), sigmaX=6, sigmaY=1.1) * ss(0, .12, cv2.GaussianBlur(h, (0, 0), 3))
 
     def pose(s, f):
-        t = (f - 360) / BEAT - (1.40 + 1.90 * s.u); g = .85 + 1.0 * np.exp(-np.maximum(t, 0) / .5) * ss(-.12, .02, t)
+        g = .85
+        for first in (-1.76, 2.24): t = (f - 360) / BEAT - (first + 2.68 * s.u); g = g + 1.0 * np.exp(-np.maximum(t, 0) / .5) * ss(-.12, .02, t)          # what sounds shines: the end of the pass in the window, then the next one
         s.land.set(s.g, amp=2.2, power=1.35, thick=np.clip(s.h / .05, 0, 1), light=(-.50, .42, .76), glow=g * ss(1, .95, (np.arange(len(s.h))[:, None] + .5) / len(s.h)), color_of=s.tone)
 
 
@@ -84,7 +88,7 @@ def build(land, shot):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); [p.add_argument(k) for k in ('land', 'out', 'shot')]; p.add_argument('--frames'); p.add_argument('--scale', type=float, default=1.); p.add_argument('--spp', type=int, default=9); p.add_argument('--threads', type=int, default=4); p.add_argument('--no-blur', action='store_true'); a = p.parse_args()
+    p = argparse.ArgumentParser(); [p.add_argument(k) for k in ('land', 'out', 'shot')]; p.add_argument('--frames'); p.add_argument('--scale', type=float, default=1.); p.add_argument('--spp', type=int, default=9); p.add_argument('--threads', type=int, default=4); p.add_argument('--no-blur', action='store_true'); p.add_argument('--save', help='keep the scene as it stands in the first of the frames: a .blend'); a = p.parse_args()
     sc = rig.reset(); rig.render_setup(sc, a.scale, a.spp, blur=not a.no_blur); sc.cycles.adaptive_min_samples = min(9, a.spp); sc.cycles_curves.shape = 'THICK_LINEAR'; sc.render.threads_mode = 'FIXED'; sc.render.threads = a.threads
     bg = next(n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.055, .055, .062, 1); bg.inputs[1].default_value = 0
     c = bpy.data.cameras.new('cam'); o = link(bpy.data.objects.new('cam', c)); sc.camera = o; o.rotation_mode = 'QUATERNION'; c.sensor_fit = 'VERTICAL'; c.sensor_height = 36; c.clip_start = .01; c.dof.use_dof = True
@@ -100,4 +104,6 @@ if __name__ == '__main__':
         for k in (f - 1, f, f + 1):
             q, pos, lens, fstop, focus = s.CAM(k); o.location, o.rotation_quaternion = pos, q; o.keyframe_insert('location', frame=k); o.keyframe_insert('rotation_quaternion', frame=k)
         q, pos, lens, fstop, focus = s.CAM(f); c.lens, c.dof.aperture_fstop, c.dof.focus_distance = lens, fstop / 10, focus
-        s.pose(f); sc.frame_set(f); sc.render.filepath = os.path.abspath(out)[:-4] + '.part.exr'; bpy.ops.render.render(write_still=True); os.replace(os.path.abspath(out)[:-4] + '.part.exr', out); print('FRAME', f, round(time.time() - t0, 1), flush=True)
+        s.pose(f); sc.frame_set(f)
+        if a.save: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save), compress=True); break
+        sc.render.filepath = os.path.abspath(out)[:-4] + '.part.exr'; bpy.ops.render.render(write_still=True); os.replace(os.path.abspath(out)[:-4] + '.part.exr', out); print('FRAME', f, round(time.time() - t0, 1), flush=True)
