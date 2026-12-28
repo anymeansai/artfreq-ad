@@ -1,20 +1,20 @@
-"""Puts the two Meta ads together: the 3D pictures (scene_h.py), the filmed windows (tools/adreel), the words.
+"""Puts the two Meta ads together: the filmed windows of the plug-ins (tools/adreel) and of Audacity (meta/audacity), the words.
 
-    python3 edit_h.py <takes dir> <3D dir> <out.mp4> --ad tag|face [--frames 0-639] [--stills 0,60] [--no-words]
+    python3 edit_h.py <takes dir> <out.mp4> --ad tag|face [--frames 0-639] [--stills 0,60] [--no-words]
 
-tag: opens on the producer tag, the face comes on the drop. face: the other way round. From ArtFreq FX to the end they are the same.
-Nothing in a window is retouched: it is cut out, scaled and laid on a dark ground. Only the pointer is drawn, where the real one was."""
-import argparse, os, subprocess, sys
+tag: opens on the producer tag. face: opens on the face. From ArtFreq FX to the end they are nearly the same.
+Every window is shown as it is on a screen, whole or closer, never cut up; nothing in it is retouched. Only the pointer is drawn, where the real one was."""
+import argparse, json, os, subprocess, sys
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../demo', HERE + '/../hero/tools']
 import comp, edit
 from edit import Take, W, H, pointer
-from look import read_exr, grade
 comp.L = 66
 FRAMES, BEAT = 640, 40 / 3
-FLAT, WINDOW, TYPE, DROP, PICS, CUT, HOLES, BOTH, END = 60, 67, 87, 160, 213, 320, 427, 480, 533          # first pictures of the shots; from FLAT the plain is the plug-in's own picture
+USE, DROP, PICS, CUT, SPEC, END = 67, 160, 213, 320, 454, 533          # first pictures of the shots; before USE and from SPEC to END: the finished beat in a spectrogram
+TOP = 506                                                              # where every window begins, under the words
 
 
 def ss(a, b, x): t = min(1., max(0., (x - a) / (b - a))); return t * t * (3 - 2 * t)
@@ -34,15 +34,27 @@ class Cuts(Take):
         return s.now, s.p.get(s.order[i])
 
 
+class Screen:
+    """A recording of another program's window (Audacity): picture k is k / 30 s after its playhead started at the left."""
+    def __init__(s, d, name): s.j = json.load(open(f'{d}/{name}.json')); s.w, s.h, s.scale = s.j['width'], s.j['height'], s.j['scale']; s.path = f'{d}/{name}.mkv'; s.pipe = None; s.at = -2
+
+    def picture(s, k):
+        k = min(max(0, k), s.j['frames'] - 1)
+        if s.pipe is None or k < s.at or k > s.at + 40:
+            if s.pipe: s.pipe.kill()
+            s.pipe = subprocess.Popen(['ffmpeg', '-v', 'fatal', '-ss', f'{max(0, k / 30 - .001)}', '-i', s.path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); s.at = k - 1
+        while s.at < k: s.now = np.frombuffer(s.pipe.stdout.read(s.w * s.h * 3), np.uint8).reshape(s.h, s.w, 3); s.at += 1
+        return s.now, None
+
+
 class Words:
-    """White over the 3D shots, made with ArtFreq over the windows."""
+    """White over the spectrogram, made with ArtFreq over the plug-ins' windows."""
     def __init__(s, ad):
         t = comp.T; comp.T = 288; w = lambda rows, k=94, d=104: comp.words(rows, k, d); l = lambda rows, k=88, d=98: comp.lit(rows, k, d); tag = ad == 'tag'
-        s.all = [(0, FLAT - 1, w(('We hid a producer tag', 'in this beat'), 86, 98) if tag else w(('We hid a face', 'in this beat')), 'cut'), (WINDOW + 4 * tag, DROP - 1, l(('ArtFreq adds it', 'to the beat')), 'play'),
-                 (PICS + 3, CUT - 1, l(('It adds drawings', 'and images too') if tag else ('It adds text', 'and drawings too')), 'play'), (CUT + 3, HOLES - 1, l(('ArtFreq FX cuts it', 'out of the beat')), 'play')]
+        s.all = [(0, USE - 1, w(('We hid a producer tag', 'in this beat'), 86, 98) if tag else w(('We hid a face', 'in this beat')), 'cut'), (USE, PICS - 1, l(('ArtFreq adds it', 'to the beat')), 'play'),
+                 (PICS + 3, CUT - 1, l(('It adds drawings', 'and images too') if tag else ('It adds text', 'and drawings too')), 'play'), (CUT + 3, SPEC - 1, l(('ArtFreq FX cuts it', 'out of the beat')), 'play'),
+                 (SPEC, END - 1, w(('You can see it', 'in a spectrogram')), 'cut')]
         comp.T = t; s.card = s.end()
-        s.names = comp.layer(lambda d, im: [comp.text(d, (66, y), n, comp.font(64), track=-.02) for y, n in ((338, 'Add with ArtFreq'), (872, 'Cut out with ArtFreq FX'))])
-        s.shade = np.clip(cv2.GaussianBlur((s.all[0][2][..., 3] > .1).astype(np.float32), (0, 0), 38) * 1.5, 0, .62)[..., None] if not tag else 0.          # the face is behind the first words
 
     @staticmethod
     def end():
@@ -57,22 +69,19 @@ class Words:
     def over(s, a, f):
         for b, e, k, how in s.all:
             if not b <= f <= e: continue
-            if b == 0: a = a * (1 - s.shade)
             if how == 'play' and f - b < 10: x = 66 + 1000 * (f - b + 1) / 10; k = k * np.clip((x - np.arange(W, dtype=np.float32)) / 24 + .5, 0, 1)[None, :, None]          # plays in from the left, as ArtFreq would
             a = a * (1 - k[..., 3:]) + k[..., :3]
-        for b, k in ((END, s.card), (BOTH, s.names)):
-            if f >= b: return a * (1 - k[..., 3:]) + k[..., :3]
-        return a
+        return a * (1 - s.card[..., 3:]) + s.card[..., :3] if f >= END else a
 
 
 class Film:
-    def __init__(s, takes, d3, ad='tag', words=True):
-        s.takes, s.d3, s.ad = takes, d3, ad; s.words = Words(ad) if words else None; s.press = 0.; s.curs = {}; s.open_ = {}
+    def __init__(s, takes, ad='tag', words=True):
+        s.takes, s.ad = takes, ad; s.words = Words(ad) if words else None; s.press = 0.; s.curs = {}; s.open_ = {}
         im = cv2.imread(HERE + '/face.png'); im = cv2.resize(im, (150, round(150 * im.shape[0] / im.shape[1])), interpolation=cv2.INTER_AREA); s.thumb = im.astype(np.float32) / 255
         y, x = np.mgrid[0:H, 0:W].astype(np.float32); v = .050 + .026 * np.exp(-((y - 700) / 620) ** 2 - ((x - 540) / 700) ** 2); s.ground = v[..., None] * np.float32([.98, .98, 1.04])
 
     def take(s, n):
-        if n not in s.open_: s.open_[n] = Cuts(s.takes, n)
+        if n not in s.open_: s.open_[n] = (Screen if n.startswith('aud-') else Cuts)(s.takes, n)
         return s.open_[n]
 
     # ---- windows -------------------------------------------------------------------------------------------------------------
@@ -100,33 +109,35 @@ class Film:
         if kind == 'file': h = s.thumb; e = np.full((h.shape[0] + 8, h.shape[1] + 8), .9, np.float32); put(None, a, (.92, .92, .94), e, x + 14, y + 14); put(None, a, h, np.full(h.shape[:2], .97, np.float32), x + 18, y + 18)
         sh = cv2.GaussianBlur(np.pad(o, 14), (0, 0), 5) * .55; put(None, a, (0, 0, 0), sh, x - off - 13, y - off - 9); put(None, a, (1, 1, 1), o, x - off, y - off); put(None, a, (.03, .03, .04), i, x - off, y - off)
 
-    def win(s, a, take, f, x=20, y=506, w=1040, cursor=True):
-        """The whole window as it is on somebody's screen. Never cut parts out of it and put them together again: "fake parts instead of the real plug-in"."""
+    def win(s, a, take, f, x=20, y=TOP, w=1040, cursor=True):
+        """The whole window as it is on somebody's screen. Never cut parts out of it and put them together again: "FAKE parts instead of the real plug-in"."""
         W0, H0 = take.w / take.scale, take.h / take.scale; return s.tile(a, take, f, (0, 0, W0, H0), (x, y), w / W0, 12 * w / 1040, light=w > 500, cursor=cursor)
 
-    # single pictures of a window that are not shown: the canvas starts its next pass three pictures before a cut (424, 530, 637), redraws the letters twice in a row (130-135, 159), or is still empty (67, 68). The one next to it stands for them.
-    HOLD = {'h-cut': {424: 423, 425: 423, 426: 423, 530: 529, 531: 529, 532: 529, 637: 636, 638: 636, 639: 636}, 'h-type': {130: 129, 131: 129, 132: 133, 134: 135, 159: 158}, 'h-face': {67: 69, 68: 69}}
+    def view(s, a, take, f, cam, cursor=True):
+        """The same window, and how close the eye is to it. cam: (picture, times larger than the whole window, the place across the window that is in the middle), ...
+        It only moves towards what the hand is doing, or away from it, and rests in between. The window's top edge stays where it is."""
+        z, x = cam[0][1:]
+        for (f0, z0, x0), (f1, z1, x1) in zip(cam, cam[1:]):
+            if f >= f0: k = 1 - (1 - min(1., max(0., (f - f0) / (f1 - f0)))) ** 3 if z1 > z0 and f1 - f0 < 9 else ss(f0, f1, f); z, x = z0 * (z1 / z0) ** k, x0 + (x1 - x0) * k
+        w = 1040 * z; X = 20 if z <= 1.0001 else min(20, max(1060 - w, 540 - x * w)); return s.win(a, take, f, X, TOP, w, cursor)
+
+    # single pictures of a window that are not shown, and the one next to it that stands for them: a canvas that redraws or starts its next pass just before a cut looks like a stutter
+    HOLD = {}
+
+    CAM = {'i-tag': ((USE, 1.62, .80), (84, 1.62, .80), (100, 1, .5), (DROP, 1, .5), (DROP + 7, 1.44, .368)),
+           'i-face': ((USE, 1, .5), (DROP, 1, .5), (DROP + 7, 1.62, .49)),
+           'i-draw': ((PICS, 1.5, .30), (258, 1.5, .30), (272, 1, .5)),
+           'i-text': ((PICS, 1.62, .80), (226, 1.62, .80), (242, 1, .5)),
+           'i-cut': ((CUT, 1, .5), (424, 1, .5), (433, 1.44, .325))}
 
     def shot(s, f):
-        g = s.ground.copy(); tag = s.ad == 'tag'; held = lambda n: s.HOLD[n].get(f, f)
-        if f < WINDOW:
-            if not tag: return s.three('face', f)
-            k = ss(FLAT, WINDOW, f); a = s.three('open', f); return a if k <= 0 else a * (1 - k) + s.win(g, s.take('h-tag'), f, cursor=False) * k          # the same picture in the same place: it turns into the window
-        if f < DROP:
-            if not tag: return s.win(g, s.take('h-face'), held('h-face'))
-            return s.win(g, s.take('h-tag'), f, cursor=False) if f < TYPE else s.win(g, s.take('h-type'), held('h-type'), cursor=False)
-        if f < PICS: return s.three('face', f - DROP) if tag else s.three('drop', f)
-        if f < CUT: return s.win(g, s.take('h-pics'), f)
-        if f < HOLES: return s.win(g, s.take('h-cut'), held('h-cut'), cursor=f < 347)
-        if f < BOTH: return s.three('holes', f)
-        t, c = s.take('h-tag'), s.take('h-cut')
-        if f < END: a = s.win(g, t, f, 66, 366, 690, False); return s.win(a, c, held('h-cut'), 66, 900, 690, False)
-        a = s.win(g, t, held('h-cut'), 66, 762, 466, False); return s.win(a, c, held('h-cut'), 548, 762, 466, False)
-
-    def three(s, name, f):
-        d = f'{s.d3}/{name}'; p = f'{d}/{f:04d}.exr'
-        if not os.path.exists(p): p = min((f'{d}/{n}' for n in os.listdir(d) if n.endswith('.exr') and '.part' not in n), key=lambda q: abs(int(os.path.basename(q)[:4]) - f)); s.missing = getattr(s, 'missing', 0) + 1
-        a = grade(read_exr(p), f); return a if a.shape[0] == H else cv2.resize(a, (W, H), interpolation=cv2.INTER_CUBIC)
+        g = s.ground.copy(); tag = s.ad == 'tag'; held = lambda n: s.HOLD.get(n, {}).get(f, f); see = lambda n: s.view(g, s.take(n), held(n), s.CAM[n])
+        if f < USE: return s.win(g, s.take('aud-open-' + s.ad), f)
+        if f < PICS: return see('i-tag' if tag else 'i-face')
+        if f < CUT: return see('i-draw' if tag else 'i-text')
+        if f < SPEC: return see('i-cut')
+        if f < END: return s.win(g, s.take('aud-end-' + s.ad), round(f - 32 * BEAT))
+        a = s.win(g, s.take('h-tag'), f, 66, 762, 466, False); return s.win(a, s.take('i-cut'), held('i-cut'), 548, 762, 466, False)
 
     def frame(s, f):
         a = np.clip(s.shot(f), 0, 1)
@@ -135,8 +146,8 @@ class Film:
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); [p.add_argument(k) for k in ('takes', 'd3', 'out')]; p.add_argument('--ad', default='tag', choices=('tag', 'face')); p.add_argument('--frames', default='0-639'); p.add_argument('--stills'); p.add_argument('--no-words', action='store_true'); p.add_argument('--crf', default='8'); p.add_argument('--step', type=int, default=1); p.add_argument('--small', type=float, default=1.); a = p.parse_args()
-    s = Film(a.takes, a.d3, a.ad, not a.no_words); cv2.setNumThreads(2)
+    p = argparse.ArgumentParser(); [p.add_argument(k) for k in ('takes', 'out')]; p.add_argument('--ad', default='tag', choices=('tag', 'face')); p.add_argument('--frames', default='0-639'); p.add_argument('--stills'); p.add_argument('--no-words', action='store_true'); p.add_argument('--crf', default='8'); p.add_argument('--step', type=int, default=1); p.add_argument('--small', type=float, default=1.); a = p.parse_args()
+    s = Film(a.takes, a.ad, not a.no_words); cv2.setNumThreads(2)
     if a.stills:
         os.makedirs(a.out, exist_ok=True)
         for f in map(int, a.stills.split(',')): cv2.imwrite(f'{a.out}/{f:04d}.png', s.frame(f)[..., ::-1])
@@ -145,4 +156,3 @@ if __name__ == '__main__':
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(30 / a.step), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_trc', 'bt709', '-color_primaries', 'bt709', '-color_range', 'tv', a.out], stdin=subprocess.PIPE)
     for f in range(b, e + 1, a.step): im = s.frame(f); ff.stdin.write((im if a.small == 1 else cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)).tobytes())
     ff.stdin.close(); ff.wait()
-    if getattr(s, 'missing', 0): print(s.missing, '3D pictures were missing: the nearest one stands in')

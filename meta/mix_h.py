@@ -1,13 +1,13 @@
 """The sound of the two Meta ads.   python3 mix_h.py <song.wav> <takes dir> <out dir> [keys.wav]
-Writes mix-tag.wav and mix-face.wav, and stems.npz, from which heights_h.py reads what stands up in the 3D shots.
-The song is on its own until ArtFreq FX takes over at beat 24; ArtFreq is an instrument, so its sound is simply added to it.
+Writes mix-tag.wav and mix-face.wav, and with --beats the finished beat that the spectrogram program opens and plays in the first shot and near the end.
+ArtFreq is an instrument, so its sound is simply added to the song; from beat 24 to 34 the song goes through ArtFreq FX.
 Nothing is done to what the plug-ins put out but level; over the sum lie 3 dB less bass and one limiter."""
 import sys
 import numpy as np, soundfile as sf
 SR, B, FR = 48000, 60 / 135, 1600
 N = 640 * FR; AT = 24                                                   # the ad starts 24 beats into the prepared song
 START = 160 * FR                                                        # "start" in the takes' scripts: where their -ad.wav begins on the song's clock
-TAG, TYPE, FACE, PICS = 2., -5., -3., 0.                                           # dB over what ArtFreq puts out at its default level; TYPE: the big half-typed letters, or they are louder than the drop after them
+TAG, TYPE, FACE, PICS = 5., -3., 8., 0.                                    # dB over what ArtFreq puts out at its default level; TYPE: the big half-typed letters, or they are louder than the drop after them
 
 
 def beats(b): return round(b * B * SR)
@@ -52,16 +52,25 @@ def limiter(x, top):
 
 def layers(song, d):
     """the ad's two versions, before the limiter: {name: (song or ArtFreq FX, ArtFreq)}"""
-    g = lambda v: 10 ** (v / 20); y = sf.read(song, dtype='float32')[0][beats(AT):beats(AT) + N]
-    t = np.arange(N) / SR / B; k = np.clip((t - 24) / .012 + .5, 0, 1)[:, None]; base = y * (1 - k) + take(d, 'h-cut', 24, 0, 48) * k
-    end = take(d, 'h-tag', 24, 36, 48) * g(TAG); pics = take(d, 'h-pics', 24, 16, 24) * g(PICS)
-    tag = take(d, 'h-tag', 24, 0, 6.5) * g(TAG) + take(d, 'h-type', 24, 6.5, 12) * g(TYPE) + take(d, 'h-face-play', 12, 12, 16) * g(FACE)
-    face = take(d, 'h-face-play', 24, 0, 5) * g(FACE) + take(d, 'h-face', 24, 5, 12) * g(FACE) + take(d, 'h-tag', 12, 12, 16) * g(TAG)
-    return {'tag': (base, tag + pics + end), 'face': (base, face + pics + end)}
+    g = lambda v: 10 ** (v / 20); y = sf.read(song, dtype='float32')[0][beats(AT):beats(AT) + N]; t = (np.arange(N) / SR / B)[:, None]
+    k = np.clip((t - 24) / .012 + .5, 0, 1) * np.clip((34 - t) / .012 + .5, 0, 1); base = y * (1 - k) + take(d, 'i-cut', 24, 0, 40) * k
+    rise = g(TYPE + (TAG - TYPE) * np.clip((t - 11.9) / .1, 0, 1))                                                            # the tag at its full level from the drop on
+    end = take(d, 'h-tag', 24, 34, 48) * g(TAG)
+    tag = take(d, 'h-tag', 24, 0, 5) * g(TAG) + take(d, 'i-tag', 24, 5, 16) * rise + take(d, 'i-draw', 24, 16, 24) * g(PICS) + end
+    face = take(d, 'h-face-play', 24, 0, 5) * g(FACE) + take(d, 'i-face', 24, 5, 16) * g(FACE) + take(d, 'i-text', 24, 16, 24) * g(PICS) + take(d, 'h-face-play', -8, 34, 40) * g(FACE) + take(d, 'h-tag', 24, 40, 48) * g(TAG)
+    return {'tag': (base, tag), 'face': (base, face)}
+
+
+def finished(song, d, out):
+    """two bars each, as they sound in the ad: the beat with the tag, with the face, and with the tag cut out"""
+    g = lambda v: 10 ** (v / 20); y = sf.read(song, dtype='float32')[0]; n = beats(8); bars = lambda b: y[beats(b):beats(b) + n]; part = lambda name, b: take(d, name, b, 0, 8)[:n]
+    for name, x in {'open-tag': bars(24) + part('h-tag', 24) * g(TAG), 'open-face': bars(24) + part('h-face-play', 24) * g(FACE), 'end-tag': bars(56) + part('h-tag', 56) * g(TAG),
+                    'end-face': bars(56) + part('h-face-play', 24) * g(FACE), 'end-cut': part('i-cut', 56)}.items(): sf.write(f'{out}/{name}.wav', shelf(x, 100, -3) * g(-4), SR, subtype='PCM_24')
 
 
 if __name__ == '__main__':
     import pyloudnorm as pl
+    if '--beats' in sys.argv: finished(*sys.argv[1:4]); sys.exit()
     song, d, out = sys.argv[1:4]; db = lambda v: round(10 * np.log10((v ** 2).mean() + 1e-12), 1); s = lambda a, b: slice(beats(a), beats(b))
     for name, (base, art) in layers(song, d).items():
         print(name, 'song / ArtFreq, dB, every 4 beats:', ' '.join(f'{db(base[s(b, b + 4)])}/{db(art[s(b, b + 4)])}' for b in range(0, 48, 4))); x = base + art

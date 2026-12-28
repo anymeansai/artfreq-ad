@@ -1,0 +1,25 @@
+// ArtFreq, an empty canvas: Add text is clicked, the tag is typed over what it offers and pulled large; from beat 36 it plays.
+// The song's clock: beat 24 is the ad's first picture, beat 36 the drop. The window is on screen from beat 29 to 40.
+plugin instrument
+set length 3
+set repeat 1
+set density 320
+set contrast 55
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 100
+start 160
+place @0.86,620
+until 28.9
+roll on
+move inspector-add-text 0.6
+click
+until 30.25
+type PROD 0.25
+type _BY 0.25
+type | 0.25
+type YOU 0.25
+expect PROD_BY|YOU
+until 40.2
+roll off
+until 41

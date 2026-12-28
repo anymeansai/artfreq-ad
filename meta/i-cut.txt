@@ -1,0 +1,41 @@
+// ArtFreq FX on the beat, nothing drawn yet. Carve is clicked, + Text is clicked, the tag is typed over the offered word,
+// two corners are pulled out to the canvas's edges, the settings are closed: from beat 56 the tag is dark in the song for whole passes.
+plugin fx
+set length 3
+set repeat 1
+set mode 1          // Carve + Draw, until Carve is clicked
+set depth -80
+set rangeLow 100
+set analyserFft 0
+set analyserCeiling -32
+start 160
+place @0.60,420
+until 47.4
+place mode:0.62,2.2
+until 47.8
+roll on
+until 48.1
+move mode#0 0.6
+until 48.8
+click
+until 49.05
+move add-text 0.7
+until 49.8
+click
+until 50.6
+type PROD 0.25
+type _BY 0.25
+type | 0.25
+type YOU 0.25
+expect PROD_BY|YOU
+move box-tl 0.55
+down
+move @0.03,5000 0.45
+up
+move box-br 0.55
+down
+move @0.97,170 0.45
+up
+move inspector-close 0.4
+click
+until 72.6
