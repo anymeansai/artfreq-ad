@@ -1,0 +1,20 @@
+// ArtFreq FX with the tag drawn into the beat: both on one screen. The first shot of the tag ad, and what is heard in it.
+// The song's clock: beat 24 is the ad's first picture.
+plugin fx
+set length 3
+set repeat 1
+set analyserFft 0
+set mode 1
+set depth -80
+set level -7
+set density 320
+set contrast 55
+set analyserCeiling -24
+set rangeLow 100
+set rangeHigh 8000
+text "PROD BY|YOU" 0.03 0.97 150 5400 0
+start 160
+place 326,80
+until 23.6
+roll on
+until 29.4

@@ -1,0 +1,21 @@
+"""The cameras of the three 3D shots. A shot is the window it looks at, its pictures, and where the camera is: (picture of the shot, position, looks at, lens, roll, f-stop), ...
+One slow move that comes to rest. The sheet is flat in x and y; z is towards the camera. ArtFreq is 11.2 x 7.2, ArtFreq FX 9.72 x 5.94."""
+import math
+SIZE = {'af': (11.2, 7.2), 'fx-a': (9.72, 5.94), 'fx-b': (9.72, 5.94)}
+SHOTS = {  # name: window, pictures, first picture in the ad, camera: from, to, and how many pictures the move takes
+    'open':  dict(win='fx-b', n=67, at=0,   a=((-1.6, -7.2, 15.2), (-.05, -.15, 0), 46, -.10, 0), b=((1.5, -8.2, 17.6), (0, -.05, 0), 46, .05, 0), move=66, ease='line'),
+    'drop':  dict(win='af',   n=53, at=160, a=((-2.55, -1.75, 1.75), (-1.92, .50, 0), 46, -.20, 2.0), b=((-2.2, -5.0, 9.5), (-1.28, -.22, 0), 46, .05, 0), move=44, ease='out'),
+    'holes': dict(win='fx-a', n=53, at=427, a=((2.6, -2.9, 2.4), (1.55, .25, 0), 46, .16, 2.2), b=((1.8, -8.2, 17.4), (0, -.10, 0), 46, -.17, 0), move=44, ease='out')}
+
+
+def cam(name, i):
+    """picture i of the shot: position, target, lens, roll, f-stop"""
+    s = SHOTS[name]; t = i / s['move']; k = t if s['ease'] == 'line' else 1 - (1 - min(1, max(0, t))) ** 3; k = k + .012 * max(0, t - 1) if s['ease'] != 'line' else k          # it never quite stops
+    m = lambda x, y: x + (y - x) * k; p0, q0, l0, r0, f0 = s['a']; p1, q1, l1, r1, f1 = s['b']; d = lambda p, q: math.dist(p, q)
+    q = tuple(map(m, q0, q1)); v0 = [a - b for a, b in zip(p0, q0)]; v1 = [a - b for a, b in zip(p1, q1)]; r = d(p0, q0) * (d(p1, q1) / d(p0, q0)) ** k; v = [m(a / d(p0, q0), b / d(p1, q1)) for a, b in zip(v0, v1)]; n = math.hypot(*v)          # turns and moves away evenly, whatever the distance
+    return tuple(a + r * b / n for a, b in zip(q, v)), q, m(l0, l1), m(r0, r1), f0 or f1
+
+
+def keys(name):
+    """the pictures whose metal is rendered; between them it is moved along (film3d.py)"""
+    s = SHOTS[name]; n = s['n']; return sorted({*range(0, n, 6), n - 1}) if s['ease'] == 'line' else sorted({0, 1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 22, 26, 30, 35, 40, 46, n - 1})

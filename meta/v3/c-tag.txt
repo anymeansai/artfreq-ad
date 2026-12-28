@@ -1,0 +1,17 @@
+// ArtFreq FX with the tag cut out of the beat (Carve), after the typing of i-cut.txt.
+// The song's clock: beat 24 is the ad's first picture.
+plugin fx
+set length 3
+set repeat 1
+set analyserFft 0
+set mode 0
+set depth -80
+set analyserCeiling -32
+set rangeLow 100
+set rangeHigh 8000
+text "PROD BY|YOU" 0.03 0.97 170 5000 0
+start 160
+place 326,80
+until 55.6
+roll on
+until 60.4

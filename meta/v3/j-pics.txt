@@ -1,0 +1,56 @@
+// ArtFreq: HEY is typed into the text box, the brush is clicked and a smiley drawn, an image carried in from outside the window and pulled large, each just ahead of the playhead.
+// The song's clock: beat 24 is the ad's first picture. On screen from beat 40 to 48; a pass begins at 40.
+plugin instrument
+set length 3
+set repeat 1
+set density 256
+set contrast 45
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 300
+text "HEY" 0.03 0.35 1300 16000 0
+start 160
+key b
+brush 26 50 100
+key v
+until 36
+move @0.19,4600 0.75
+click
+click
+until 38
+empty
+move inspector-text:0.6,0.7 0.8
+until 39.6
+roll on
+until 40.1
+type HEY 0.28
+expect HEY
+move tool-brush 0.6
+click
+move @0.455,9000 0.35
+until 42.25
+down
+path 0.24 0.455,9000 0.455,5200
+up
+move @0.565,9000 0.2
+until 42.8
+down
+path 0.24 0.565,9000 0.565,5200
+up
+move @0.395,2300 0.24
+until 43.4
+down
+path 0.75 0.395,2300 0.44,1250 0.51,850 0.58,1250 0.625,2300
+up
+move 1150,430 0.4
+carry meta/face.png
+move @0.80,2300 0.8
+drop
+move box-tr 0.3
+down
+move @0.972,9500 0.5
+up
+move 960,572 0.6
+until 48.4
+roll off
+until 49

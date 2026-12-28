@@ -1,0 +1,17 @@
+// ArtFreq with the tag on its canvas: the drop of the face ad.
+// The song's clock: beat 24 is the ad's first picture.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set density 320
+set contrast 55
+set analyserCeiling -20
+set rangeLow 100
+set rangeHigh 8000
+text "PROD BY|YOU" 0.03 0.97 150 5400 0
+start 160
+place 1000,740
+until 35.8
+roll on
+until 40.4
