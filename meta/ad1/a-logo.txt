@@ -1,0 +1,24 @@
+// Ad 1, pictures 319-442 (beat 39 to 48): AnyMeans' own mark carried in from outside the window, let go, pulled large just ahead of the playhead.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set density 256
+set contrast 45
+set rangeLow 300
+start 0
+place 420,760
+until 38.5
+roll on
+carry hero/assets/img/anymeans-mark.png
+until 39.1
+move @0.52,1500 1.0
+until 40.2
+drop
+move box-tr 0.4
+down
+move @0.80,15500 0.7
+up
+move @0.95,420 0.8
+until 48.6

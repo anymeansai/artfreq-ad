@@ -1,0 +1,44 @@
+// Ad 1, pictures 0-221. The song's clock, 130 BPM: beat 16 is the ad's first picture and the drop; a pass is 8 beats, 3.7 s.
+// Before the ad begins: Add text is clicked, its box pulled large, the offered word taken out. Then the word is typed, plays, and Live is clicked.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set density 320
+set contrast 55
+set rangeLow 100
+start 0
+place 832,74
+until 3
+click
+until 4
+type X 0.2
+move box-tr 0.5
+down
+move @0.97,6500 0.6
+up
+move box-bl 0.7
+down
+move @0.06,180 0.6
+up
+until 10
+move 960,190 0.6
+click
+until 11.5
+empty
+until 13
+type A 0.2
+until 15.5
+roll on
+until 16.4
+type NY 0.5
+type MEANS 0.4
+expect ANYMEANS
+until 20.6
+move view-switch#1 1.6
+until 24.5
+click
+until 25.2
+move 1090,300 1.2
+until 32.8

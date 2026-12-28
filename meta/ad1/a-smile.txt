@@ -1,0 +1,31 @@
+// Ad 1, pictures 222-318 (beat 32 to 39): a smiley, drawn ahead of the playhead, which then crosses it.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set density 256
+set contrast 45
+set rangeLow 300
+start 0
+brush 34 50 100
+place @0.38,12500
+until 26
+key b
+until 31.5
+roll on
+until 32.15
+move @0.52,11500 0.35
+down
+path 0.3 0.52,5200
+up
+move @0.70,11500 0.3
+down
+path 0.3 0.70,5200
+up
+move @0.40,2700 0.4
+down
+trace 1.35 0.44,1450 0.51,800 0.61,600 0.71,800 0.78,1450 0.82,2700
+up
+move @0.93,1300 0.6
+until 40.6
