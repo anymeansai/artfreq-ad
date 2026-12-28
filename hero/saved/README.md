@@ -44,3 +44,12 @@ The song after ArtFreq FX is not here, because the song's licence does not allow
 The 3D frames themselves (EXR) are not here: the films without words replace them for everything except a new
 colour grade, and `build.sh` and `build_f.sh` can render them again. The music and effects are not here because their licence does
 not allow passing the files on: `fetch_sounds.sh` gets them.
+
+## The 3D shots of the paid ads (Ad H, `meta/v3`)
+
+`h3-3d-tag.mp4` and `h3-3d-face.mp4`: the plug-ins as 3D objects with their real recordings on the screen, no words, no sound, 30 pictures a second.
+
+- `tag`: 0-66 ArtFreq FX with the beat and PROD BY YOU, 67-119 ArtFreq with the face, 120-172 ArtFreq FX with the letters cut out.
+- `face`: 0-66 ArtFreq FX with the beat and the face, 67-119 ArtFreq with PROD BY YOU.
+
+Another text or picture on the same shots: film a new take, render the plates once with `meta/v3/plate.py` (about 15 minutes), then `meta/v3/film3d.py` lays any take on them in a minute.
