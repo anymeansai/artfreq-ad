@@ -42,11 +42,11 @@ struct Hand
     juce::int64 filmTime() const { return begun + static_cast<juce::int64> (take.frames) * 1000 / static_cast<juce::int64> (framesPerSecond); }
     juce::int64 begun = juce::Time::currentTimeMillis();
 
-    void send()
+    void send (bool pointerToo = true)
     {
         // The (virtual) display's own pointer goes along, because buttons ask where it is. Not with the button held: the
         // display knows of no button, and its own events would let go of what is being dragged.
-        if (! held)
+        if (! held && pointerToo)
             juce::Desktop::setMousePosition (at.roundToInt());
 
         // An event of the display's own (a window came or went under the pointer) carries the buttons of the last event it
@@ -142,7 +142,7 @@ struct Hand
             const auto j = juce::jlimit<size_t> (1, fine.size() - 1, k);
             const auto span = length[j] - length[j - 1];
             at = fine[j - 1] + (fine[j] - fine[j - 1]) * (span > 0.0f ? (want - length[j - 1]) / span : 1.0f);
-            send();
+            send (i % steps == 0);
 
             if (i % steps == 0)
                 picture();
@@ -348,7 +348,7 @@ void filmDemo (const juce::File& outputDir, const juce::File& scriptFile, const 
         else if (what == "roll")     { take.writeMain = w[1] == "on"; if (take.writeMain) { take.canvas->repaint(); take.settle(); } }
         else if (what == "move")     hand.moveTo (where (w[1]), beatsToPictures (w[2]));
         else if (what == "place")    { hand.at = where (w[1]); hand.send(); pump (20); }
-        else if (what == "down")     hand.press (true);
+        else if (what == "down")     { pump (500); hand.press (true); }   // the same: a late event of the way here would drag the stroke across the canvas (much later on a busy machine)
         else if (what == "up")       hand.press (false);
         else if (what == "click")
         {

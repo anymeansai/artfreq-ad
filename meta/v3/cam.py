@@ -11,13 +11,13 @@ SHOTS = {  # name: window, pictures, first picture in the ad, camera: from, to, 
     # both plug-ins side by side, two plates of one picture: from the name in ArtFreq FX back to where the end card has the two windows
     'endl':  dict(win='af',   n=54, at=587, move=50, ease='land', put=(-5.792, 1.158, 1.)),
     'endr':  dict(win='fx-a', n=54, at=587, move=50, ease='land', put=(5.792, 1.336, 11.2 / 9.72))}
-TIGER = {  # the third ad (meta/t): its first picture of every shot is in meta/t/edit.py. 'step': a plate every so many pictures
-    'x-open':  dict(win='fx-b', n=117, at=0,    a=((5.21, -7.08, 11.9), (.16, .35, 0), 46, .10, 0), b=((-2.4, -8.3, 22.4), (0, -.74, 0), 46, -.03, 0), move=112, ease='out', step=6),
-    'x-dens':  dict(win='af',   n=116, at=465,  a=((-8.4, -8.6, 5.4), (-3.7, -1.1, 0), 38, 0, 0), still=True),
-    'x-level': dict(win='af',   n=88,  at=842,  a=((.6, -9.2, 6.4), (-2.0, -1.3, 0), 34, 0, 0), still=True),
+TIGER = {  # the third ad (meta/t): its first picture of every shot is in meta/t/edit.py. 'step': a plate every so many pictures; 'up': the window stays upright, as a sketch with the same numbers shows it
+    'x-open':  dict(win='fx-b', n=117, at=0,    a=((5.21, -7.08, 11.9), (.16, .35, 0), 46, .10, 0), b=((-2.4, -8.3, 22.4), (0, -.74, 0), 46, -.03, 0), move=112, ease='land', step=6, up=True),
+    'x-dens':  dict(win='af',   n=116, at=465,  a=((-5.5, -8.9, 5.3), (-3.35, -1.0, 0), 36, 0, 0), still=True),
+    'x-level': dict(win='af',   n=88,  at=842,  a=((-3.4, -8.9, 4.6), (-1.42, -1.35, 0), 25, 0, 0), still=True),
     'x-cut':   dict(win='fx-a', n=116, at=930,  a=((-3.9, -3.6, 1.9), (-1.9, -.2, 0), 46, -.22, 2.2), b=((-3.0, -8.0, 21.5), (0, -.74, 0), 46, .04, 0), move=70, ease='out'),
-    'x-depth': dict(win='fx-a', n=116, at=1452, a=((5.8, 5.6, 7.4), (.9, .3, 0), 34, 0, 0), still=True),
-    'x-logo':  dict(win='af',   n=88,  at=1568, a=((1.3, 2.6, 2.3), (-1.3, .3, 0), 46, .16, 2.0), b=((.8, -4.6, 15.4), (-1.22, -.3, 0), 46, -.03, 0), move=76, ease='out')}
+    'x-depth': dict(win='fx-a', n=116, at=1452, a=((4.3, 4.9, 9.2), (.32, 1.0, 0), 26.5, 0, 0), still=True),
+    'x-logo':  dict(win='af',   n=88,  at=1568, a=((1.3, 2.6, 2.3), (-1.3, .3, 0), 46, .16, 2.0), b=((.8, -4.6, 15.4), (-1.22, -.3, 0), 46, -.03, 0), move=76, ease='out', up=True)}
 STILL = {  # the dials: the camera stands still while something is turned
     'dens':  dict(win='af',   n=53, at=320, a=((-3.75, -8.4, 5.6), (-3.6, -1.7, 0), 38, 0, 0)),
     'depth': dict(win='fx-a', n=53, at=427, a=((2.1, 6.2, 6.6), (1.65, .2, 0), 30, 0, 0))}

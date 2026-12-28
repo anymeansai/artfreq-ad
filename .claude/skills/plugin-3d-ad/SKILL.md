@@ -32,7 +32,7 @@ Everything lives in `hero/` of the artfreq-ad repository. The finished ads show 
 - Only the artfreq-ad repository may change. The plug-in repositories are for reading.
 - Original pictures made by running the real plug-in. Real, licensed music, never synthesised.
 - **A different song for every video** ("don't use the same song every time"); which one is up to you. Used so far, the first two by Diego Nava:
-  "Rising Forest" (Ads E and F), "Talent in the Air" (Ad G). "21" by Arulo (Ad H). Take another one next, and add it here.
+  "Rising Forest" (Ads E and F), "Talent in the Air" (Ad G). "21" by Arulo (Ad H), "Rising Forest" again for Ad I (the owner picked it). For a new ad offer three or four songs as clips that play in the chat, not as links, and ask what picture to use before building on one.
 - Not rushed: style frames, then a rough cut, then the full render. Ask when a choice is really the owner's.
 - **Say the render time before it starts** (frames x 25 s: 15 s of film = 3 h, 30 s = 5-6 h on 4 cores without a graphics card), show the rough cut
   before the full render, and first ask whether new words or a new cut of a saved film (minutes) would do.

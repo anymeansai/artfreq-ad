@@ -241,6 +241,35 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
 - **Thrown out by the owner**: 3D pictures of the sound (`scene_h.py`, `h-*.txt`), the version with Audacity (`audacity`, `edit_h.py`'s own shots), and the three cuts in `ad1`, the last of which opened on orange text.
 - Build: `meta/v3/build.sh <ArtFreqAdReel> <song.wav> <2531.wav> <work dir>`, about 40 minutes on 4 cores.
 
+## Ad I: `ad-artfreq-meta-tiger.mp4` (the third paid ad for Meta, to EDM, slower, more features)
+
+1080 x 1920, 62.7 s at 124 BPM. The owner asked for "another one to some EDM music", "take your time showing the different features and knobs", "same style as those two, but a fresh one", chose the song and said yes to the tiger. Everything is in `meta/t`; it uses the tools of Ad H (`meta/v3`).
+
+| Beats | Words | Picture |
+| --- | --- | --- |
+| 0 - 8 | "We hid a tiger in this drop" | 3D ArtFreq FX, the drop with the tiger in it (Carve + Draw), from the tiger to the whole plug-in |
+| 8 - 20 | "ArtFreq adds images to your song" | the real window: the picture is carried in, dropped, pulled large |
+| 20 - 32 | "You can draw on it too" | the real window: brush, Size, three strokes drawn next to the tiger |
+| 32 - 40 | "Density" | 3D ArtFreq, still camera: the dial goes from 20 to 482 lines and the tiger appears |
+| 40 - 48 | "Contrast" | the real window: 12 to 62 dB |
+| 48 - 58 | "It does text too" | the real window: Clear, Add text, WAIT FOR IT typed and pulled large |
+| 58 - 64 | "Level" | 3D ArtFreq, still camera: -30 to -2.5 dB while the song builds up |
+| 64 - 72 | "ArtFreq FX cuts it out of the song" (from beat 68) | the big drop, 3D ArtFreq FX: three strokes cut out of it |
+| 72 - 84 | the same | the real window: the brush in Carve, stroke by stroke |
+| 84 - 100 | "Carve + Draw", "Stencil" | the real window: the modes are clicked with the tiger on the canvas |
+| 100 - 108 | "Depth" | 3D ArtFreq FX, still camera: 0 to -80 dB, DEEPER goes out of the song |
+| 108 - 114 | | 3D ArtFreq, AnyMeans' AM mark |
+| 114 - 129.5 | end card | as in Ad H: both 3D plug-ins land where the card's real windows are |
+
+- **One straight stretch of the song**, from its first drop (beat 32 of the song is beat 0 of the ad) to the end of its second. The takes run on the song's own clock (`start`, `until` in `t-*.txt`), so a script's beats are the ad's plus 32, and 4 more where the script says `song-bar.wav` (a two-bar pass that begins on an odd bar).
+- **ArtFreq FX shows the two bars it heard last.** For the shots on the first beat of a drop it has therefore heard the drop's two bars just before (`song-drop.wav`, `song.wav`): what it shows is what you hear.
+- **Stencil keeps only what is inside the picture**, so after the tiger there are two beats of silence before the song comes back. That is what the plug-in does, not an edit.
+- **The tiger** (`tiger.png`, made by `tiger.py`): "Sumatran Tiger", photo of the Smithsonian's National Zoo, NZP-20110523-039MM, CC0. Cut out, more contrast, whiskers taken away and nose, mouth and eyes made stronger, because below 500 Hz fine lines run together. About a thousand more animal photos there are CC0. What the plug-ins show of it is not retouched: density 400 or 320, contrast 45, from 190 or 230 Hz up.
+- **Added in the edit and to the sound**: as in Ad H. ArtFreq lies 4 to 8 dB lower than it comes out of the plug-in.
+- **If strokes of the brush join up in a take**, the machine was busy and the display's pointer came late: `DemoTakes.h` now waits before the button goes down. Look at every stroke anyway.
+- **Music**: "Rising Forest", Diego Nava, Mixkit 471. Keys: Mixkit 2531. Neither is in this repository.
+- Build: `meta/t/build.sh <ArtFreqAdReel> <471.mp3> <2531.wav> <work dir>`, about 40 minutes on 4 cores.
+
 ## How it is made
 
 ```

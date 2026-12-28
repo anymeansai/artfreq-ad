@@ -15,21 +15,21 @@ key v
 place 560,300
 until 103.6
 roll on
-until 104.6
-move tool-brush 0.9
+until 103.85
+move tool-brush 0.8
 click
-move @0.61,12000 1.0
-until 107.0
+move @0.61,12000 0.8
+until 105.75
 down
 path 0.7 0.61,12000 0.54,2700 0.40,300
 up
 move @0.86,12000 0.4
-until 108.2
+until 107.0
 down
 path 0.7 0.86,12000 0.79,2700 0.65,300
 up
 move @0.36,12000 0.6
-until 109.9
+until 109.2
 down
 path 0.7 0.36,12000 0.29,2700 0.15,300
 up

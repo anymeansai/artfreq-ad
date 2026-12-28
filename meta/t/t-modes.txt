@@ -1,4 +1,4 @@
-// ArtFreq FX with the tiger: Carve + Draw is clicked, then Stencil. On screen from beat 116 to 132. Runs on song-bar.wav, the song one bar later: every beat here is 4 more.
+// ArtFreq FX with the tiger: Carve + Draw is clicked, then Stencil just as the tiger begins, so that the song stops for two beats after it. On screen from beat 116 to 132. Runs on song-bar.wav, the song one bar later: every beat here is 4 more.
 plugin fx
 set length 3
 set repeat 1
@@ -21,10 +21,10 @@ move mode#1 0.55
 click
 until 121.6
 move 430,424 0.9
-until 126.9
+until 128.9
 move mode#2 0.8
-until 127.8
+until 129.75
 click
-until 128.6
+until 130.6
 move 430,424 0.9
 until 136.4

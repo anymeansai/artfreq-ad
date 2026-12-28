@@ -49,7 +49,7 @@ c = sc.camera; c.animation_data_clear(); c.data.animation_data_clear(); c.rotati
 
 def look(i):
     pos, to, lens, roll, stop = cam.cam(name, i); c.location = pos; rig.aim(c, to, roll)
-    if 'put' in S or 'still' in S: z = (Vector(pos) - Vector(to)).normalized(); x = Vector((0, 1, 0)).cross(z).normalized(); c.rotation_quaternion = Matrix((x, z.cross(x), z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), roll)          # rig.aim has no upright for a camera that looks straight at the window
+    if 'put' in S or 'still' in S or 'up' in S: z = (Vector(pos) - Vector(to)).normalized(); x = Vector((0, 1, 0)).cross(z).normalized(); c.rotation_quaternion = Matrix((x, z.cross(x), z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), roll)          # rig.aim has no upright for a camera that looks straight at the window, and rolls one that moves round it
     c.data.lens = lens; d = c.data.dof; d.use_dof = stop > 0 and what == 'base'; d.aperture_fstop = stop or 8; d.focus_distance = (Vector(to) - c.location).length
     t = .42 if 'still' in S else i / S['n']; sweep.location = (-7 + 14 * t, 3.4, 5.2); rig.aim(sweep, (-5 + 10 * t, .4, 0)); bpy.context.view_layer.update()          # a softbox carried across
 
