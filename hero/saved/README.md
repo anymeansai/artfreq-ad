@@ -52,5 +52,6 @@ not allow passing the files on: `fetch_sounds.sh` gets them.
 - `tag`: 0-66 ArtFreq FX with the beat and PROD BY YOU, 67-119 ArtFreq with the face, 120-172 ArtFreq FX with the letters cut out.
 - `face`: 0-66 ArtFreq FX with the beat and the face, 67-119 ArtFreq with PROD BY YOU.
 - `h3-3d-anymeans.mp4`: 0-53 ArtFreq with the AM mark, 54-103 ArtFreq FX with AnyMeans cut out, back to both plug-ins side by side.
+- `h3-3d-dials.mp4`: 0-52 ArtFreq's Density dial turned up under HEY, 53-105 ArtFreq FX's Depth turned to -80 dB. The camera stands still.
 
 Another text or picture on the same shots: film a new take, render the plates once with `meta/v3/plate.py` (about 15 minutes), then `meta/v3/film3d.py` lays any take on them in a minute.
