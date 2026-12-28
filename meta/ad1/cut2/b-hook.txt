@@ -1,0 +1,30 @@
+// The opening: a smiley, drawn before the film begins, played by itself for a bar and then over the beat (beats 12 to 20).
+plugin instrument
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+start 0
+set length 2
+set density 256
+set contrast 45
+set rangeLow 300
+brush 44 50 100
+place @0.38,12500
+until 2
+key b
+move @0.40,12000 0.4
+down
+path 0.4 0.40,4600
+up
+move @0.60,12000 0.4
+down
+path 0.4 0.60,4600
+up
+move @0.23,2700 0.4
+down
+trace 1.6 0.26,1750 0.32,1080 0.40,780 0.50,690 0.60,780 0.68,1080 0.74,1750 0.77,2700
+up
+move 1000,690 0.6
+until 11.5
+roll on
+until 20.6

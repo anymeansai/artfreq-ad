@@ -1,0 +1,15 @@
+// Ad 1's end card, from beat 40: the typed word playing.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set density 320
+set contrast 55
+set rangeLow 100
+text ANYMEANS 0.06 0.97 180 6500 0
+start 0
+place @0.985,130
+until 39.5
+roll on
+until 52

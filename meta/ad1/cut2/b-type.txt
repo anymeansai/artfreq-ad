@@ -1,0 +1,40 @@
+// Beats 20 to 33: the word is typed, Live is clicked, the word goes through the spectrogram.
+plugin instrument
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+start 0
+set length 3
+set density 320
+set contrast 55
+set rangeLow 100
+place 832,74
+until 3
+click
+until 4
+type X 0.2
+move box-tr 0.5
+down
+move @0.97,6500 0.6
+up
+move box-bl 0.7
+down
+move @0.06,180 0.6
+up
+until 10
+move 960,190 0.6
+click
+until 11.5
+empty
+until 19.5
+roll on
+until 19.8
+type A 0.2
+type NYMEANS 0.35
+expect ANYMEANS
+move view-switch#1 0.8
+until 24.1
+click
+until 24.8
+move 1090,300 1.0
+until 34

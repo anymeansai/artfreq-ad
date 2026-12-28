@@ -1,0 +1,15 @@
+// Ad 1's end card, from beat 40: ArtFreq FX with the same word cut out of the song (measured during the pass from beat 32).
+plugin fx
+set length 3
+set repeat 1
+set mode 0
+set depth -80
+set rangeLow 100
+set analyserFft 0
+set analyserCeiling -32
+text ANYMEANS 0.06 0.97 180 6500 0
+start 0
+place 1000,740
+until 31
+roll on
+until 52
