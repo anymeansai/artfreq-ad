@@ -23,7 +23,7 @@ def take(d, n, at, a, b, soft=.006):
 
 KEYS = [(6 + .28 * i, 0) for i in range(11)]                                # beat of the ad, dB: PROD BY, Enter, YOU
 CUTS = [((p + 3) * 3 / 40, -8) for p in (350, 353, 355, 358, 361, 364, 366, 369, 372, 375, 378)]          # the tag again, in ArtFreq FX (its pictures come 3 later, see edit_h.Film.FX); quieter, or they cover what is cut out
-HEY = [(b, -2) for b in (16.58, 16.80, 16.95)]
+HEY = [(p * 3 / 40, -2) for p in (228, 231, 235)]
 HITS = (4.17, 5.61, 8.20, .695, 1.175, 1.975, 3.175)                    # seconds of single keys in the recording
 
 

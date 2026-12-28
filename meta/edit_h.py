@@ -133,7 +133,7 @@ class Film:
 
     # Single pictures of a window that are not shown, and the one next to it that stands for them (with the true pointer): the plug-in swaps its quick preview for the measured
     # picture and back within two or three pictures, because filming is slower than real time. FX: ArtFreq FX draws its playhead three pictures ahead of what is heard.
-    HOLD = {'i-tag': {79: 78, 127: 126}}; FX = 3
+    HOLD = {'i-tag': {79: 78, 127: 126}, 'i-text': {269: 268}}; FX = 3
 
     CAM = {'i-tag': ((USE, 1, .5), (DROP, 1, .5), (DROP + 7, 1.42, .374)),
            'i-face': ((USE, 1, .5), (DROP, 1, .5), (DROP + 7, 1.36, .516)),
