@@ -1,0 +1,52 @@
+// The same project: Clear, Add text, the words typed over what it offers and pulled large. On screen from beat 80 to 90; they play from beat 88, up to the drop.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 200
+set rangeHigh 16000
+set density 400
+set contrast 45
+picture meta/t/tiger.png 0.03 0.53 230 15800 0
+start 840
+key b
+brush 36 40 100
+move @0.69,12500 0.3
+down
+path 0.6 0.69,12500 0.645,2900 0.57,430
+up
+move @0.82,12500 0.3
+down
+path 0.6 0.82,12500 0.775,2900 0.70,430
+up
+move @0.95,12500 0.3
+down
+path 0.6 0.95,12500 0.905,2900 0.83,430
+up
+key v
+place @0.55,700
+until 79.6
+roll on
+until 80.5
+move clear 0.8
+click
+until 81.9
+move inspector-add-text:0.84,0.45 0.6
+click
+until 83.0
+type WAIT 0.3
+type | 0.3
+type FOR_IT 0.3
+expect WAIT|FOR_IT
+move box-tr 0.4
+down
+move @0.97,12500 0.5
+up
+move box-br 0.45
+down
+move @0.97,300 0.5
+up
+move @0.985,215 0.3
+click
+until 90.4

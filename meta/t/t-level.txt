@@ -1,0 +1,21 @@
+// The words play while the song builds up: Level is turned up. On screen from beat 90 to 96, in 3D.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 200
+set rangeHigh 16000
+set density 400
+set contrast 45
+set level -30
+text "WAIT|FOR IT" 0.03 0.97 300 12500 0
+start 980
+place level:0.5,0.45
+until 87.6
+roll on
+until 90.5
+down
+move +0,-110 4.4
+up
+until 96.4

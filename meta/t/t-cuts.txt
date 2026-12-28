@@ -1,0 +1,37 @@
+// ArtFreq FX, Carve, nothing drawn yet: the brush is clicked and the strokes drawn into the song, ahead of the playhead. On screen from beat 104 to 116. Runs on song-drop.wav.
+plugin fx
+set length 3
+set repeat 1
+set analyserFft 0
+set depth -80
+set analyserCeiling -26
+set rangeLow 120
+set rangeHigh 14000
+set mode 0
+start 1230
+key b
+brush 44 40 100
+key v
+place 560,300
+until 103.6
+roll on
+until 104.6
+move tool-brush 0.9
+click
+move @0.61,12000 1.0
+until 107.0
+down
+path 0.7 0.61,12000 0.54,2700 0.40,300
+up
+move @0.86,12000 0.4
+until 108.2
+down
+path 0.7 0.86,12000 0.79,2700 0.65,300
+up
+move @0.36,12000 0.6
+until 109.9
+down
+path 0.7 0.36,12000 0.29,2700 0.15,300
+up
+move 430,424 0.9
+until 116.4

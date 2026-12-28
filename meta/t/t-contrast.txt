@@ -1,0 +1,35 @@
+// The same project: Contrast is turned up, the greys go and the stripes stand out. On screen from beat 72 to 80.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 200
+set rangeHigh 16000
+set density 400
+set contrast 12
+picture meta/t/tiger.png 0.03 0.53 230 15800 0
+start 720
+key b
+brush 36 40 100
+move @0.69,12500 0.3
+down
+path 0.6 0.69,12500 0.645,2900 0.57,430
+up
+move @0.82,12500 0.3
+down
+path 0.6 0.82,12500 0.775,2900 0.70,430
+up
+move @0.95,12500 0.3
+down
+path 0.6 0.95,12500 0.905,2900 0.83,430
+up
+key v
+place contrast:0.5,0.45
+until 71.6
+roll on
+until 73.3
+down
+move +0,-200 4.4
+up
+until 80.4

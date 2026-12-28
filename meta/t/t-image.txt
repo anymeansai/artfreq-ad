@@ -1,0 +1,28 @@
+// ArtFreq, an empty canvas: the picture is carried in from outside the window, dropped and pulled large by its corner; it plays. On screen from beat 40 to 52.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 200
+set rangeHigh 16000
+set density 400
+set contrast 45
+start 260
+place 1150,430
+until 38.6
+carry meta/t/tiger.png
+until 39.6
+roll on
+until 40.7
+move @0.235,2500 1.7
+drop
+until 43.1
+move box-tr 0.7
+until 44.0
+down
+move @0.53,15800 1.5
+up
+until 46.0
+move @0.86,900 1.0
+until 52.4

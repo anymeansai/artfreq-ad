@@ -1,0 +1,40 @@
+// The same project: the brush is clicked, made larger, and three strokes drawn next to the tiger, ahead of the playhead. On screen from beat 52 to 64.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 200
+set rangeHigh 16000
+set density 400
+set contrast 45
+picture meta/t/tiger.png 0.03 0.53 230 15800 0
+start 440
+place @0.86,900
+until 51.6
+roll on
+until 52.6
+move tool-brush 0.9
+click
+move 212,74 0.7
+until 54.5
+down
+move +16,0 0.8
+up
+move @0.69,12500 0.9
+until 56.95
+down
+path 0.6 0.69,12500 0.645,2900 0.57,430
+up
+move @0.82,12500 0.35
+until 57.95
+down
+path 0.6 0.82,12500 0.775,2900 0.70,430
+up
+move @0.95,12500 0.35
+until 58.95
+down
+path 0.6 0.95,12500 0.905,2900 0.83,430
+up
+move 1000,690 0.9
+until 64.4

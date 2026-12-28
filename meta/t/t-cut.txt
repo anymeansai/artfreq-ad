@@ -1,0 +1,30 @@
+// ArtFreq FX, Carve: the three strokes cut out of the drop. On screen from beat 96 to 104, in 3D. Runs on song-drop.wav.
+plugin fx
+set length 3
+set repeat 1
+set analyserFft 0
+set depth -80
+set analyserCeiling -26
+set rangeLow 120
+set rangeHigh 14000
+set mode 0
+start 1080
+key b
+brush 44 40 100
+move @0.36,12000 0.3
+down
+path 0.6 0.36,12000 0.29,2700 0.15,300
+up
+move @0.61,12000 0.3
+down
+path 0.6 0.61,12000 0.54,2700 0.40,300
+up
+move @0.86,12000 0.3
+down
+path 0.6 0.86,12000 0.79,2700 0.65,300
+up
+key v
+place 326,80
+until 95.6
+roll on
+until 104.4

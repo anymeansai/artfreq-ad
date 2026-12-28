@@ -1,0 +1,35 @@
+// The same project: Density is turned up from single lines until the tiger is solid. On screen from beat 64 to 72, in 3D.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 200
+set rangeHigh 16000
+set density 20
+set contrast 45
+picture meta/t/tiger.png 0.03 0.53 230 15800 0
+start 600
+key b
+brush 36 40 100
+move @0.69,12500 0.3
+down
+path 0.6 0.69,12500 0.645,2900 0.57,430
+up
+move @0.82,12500 0.3
+down
+path 0.6 0.82,12500 0.775,2900 0.70,430
+up
+move @0.95,12500 0.3
+down
+path 0.6 0.95,12500 0.905,2900 0.83,430
+up
+key v
+place density:0.5,0.45
+until 63.6
+roll on
+until 65.4
+down
+move +0,-150 4.4
+up
+until 72.4

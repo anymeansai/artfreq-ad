@@ -1,0 +1,21 @@
+// ArtFreq FX, Carve: Depth goes from 0 to -80 dB and the word goes out of the song. On screen from beat 132 to 140, in 3D. Runs on song-bar.wav: every beat here is 4 more.
+plugin fx
+set length 3
+set repeat 1
+set analyserFft 0
+set depth -80
+set analyserCeiling -26
+set rangeLow 120
+set rangeHigh 14000
+set mode 0
+set depth 0
+text DEEPER 0.03 0.97 260 9000 0
+start 1690
+place depth
+until 135.6
+roll on
+until 137.2
+down
+move +0,160 4.2
+up
+until 144.4

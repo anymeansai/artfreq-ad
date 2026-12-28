@@ -1,0 +1,20 @@
+// ArtFreq FX, Carve + Draw: the tiger in the drop. The first shot, in 3D.
+// Every script here runs on the song's clock at 124 BPM; the ad's first picture is beat 32.
+plugin fx
+set length 3
+set repeat 1
+set analyserFft 0
+set depth -80
+set analyserCeiling -26
+set rangeLow 120
+set rangeHigh 14000
+set mode 1
+set density 320
+set contrast 45
+set level -8
+picture meta/t/tiger.png 0.245 0.755 190 13800 0
+start 200
+place 326,80
+until 31.6
+roll on
+until 40.6
