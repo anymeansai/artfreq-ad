@@ -48,7 +48,7 @@ class Film(e.Film):
         if f < LOGO: a, b = s.take('j-play'), s.take('i-cut'); g = s.win(g, a, f, 66, 366, 690, False); return s.win(g, b, f - FX, 66, 900, 690, False)
         if f < NAME: return s.three('logo', 'e-logo', f)
         a, b = s.take('e-logo'), s.take('e-name'); k = float(np.clip((f - END + 5) / 9, 0, 1)); i = min(f - NAME, 53)                     # the 3D plug-ins stop where the real windows are, and become them
-        flat = s.win(s.win(g, a, f, 66, 762, 466, False), b, f - FX, 548, 762, 466, False) if k else 0
+        flat = s.win(s.win(g, s.take('e-card'), f, 66, 762, 466, False), b, f - FX, 548, 762, 466, False) if k else 0
         return flat if k == 1 else flat * k + (1 - k) * s.solid.pair(('endl', i, a.picture(f)[0]), ('endr', i, b.picture(f - FX)[0]), f)
 
 
