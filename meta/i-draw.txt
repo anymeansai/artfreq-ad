@@ -1,0 +1,40 @@
+// ArtFreq, an empty canvas: the brush is clicked, a smiley drawn, an image carried in and pulled large, each just ahead of the playhead.
+// The song's clock: beat 24 is the ad's first picture. The window is on screen from beat 40 to 48.
+plugin instrument
+set length 3
+set repeat 1
+set density 256
+set contrast 45
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 300
+start 160
+brush 28 50 100
+place @0.085,13500
+until 39.8
+roll on
+until 39.85
+move tool-brush 0.35
+click
+move @0.32,10500 0.3
+down
+path 0.22 0.32,5400
+up
+move @0.46,10500 0.22
+down
+path 0.22 0.46,5400
+up
+move @0.235,2500 0.3
+down
+trace 1.25 0.265,1350 0.32,790 0.39,630 0.46,790 0.515,1350 0.545,2500
+up
+move 604,752 0.5
+carry meta/face.png
+move @0.731,800 0.48
+drop
+move box-tr 0.35
+down
+move @0.975,16000 0.5
+up
+move 1088,602 0.95
+until 48.4

@@ -1,0 +1,46 @@
+// ArtFreq, an empty canvas: Add text is clicked, HEY typed over the offered word, its corner pulled to the left half and up; then the brush is clicked and a smiley drawn, ahead of the playhead.
+// The song's clock: beat 24 is the ad's first picture. On screen from beat 40 to 48; a pass begins at 40.
+plugin instrument
+set length 3
+set repeat 1
+set density 256
+set contrast 45
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 300
+start 160
+key b
+brush 26 50 100
+key v
+place 832,380            // where i-face.txt ends
+until 39.7
+roll on
+until 39.86
+move inspector-add-text 0.4
+until 40.2
+click
+until 40.59
+type HEY 0.2
+expect HEY
+move box-tr 0.45
+down
+move @0.49,16000 0.7
+up
+move tool-brush 0.53
+click
+move @0.727,9000 0.6
+down
+path 0.3 0.727,9000 0.727,4700
+up
+move @0.858,9000 0.3
+down
+path 0.3 0.858,9000 0.858,4700
+up
+move @0.64,2400 0.37
+down
+path 0.82 0.64,2400 0.69,1200 0.7925,760 0.895,1200 0.945,2400
+up
+move 960,572 0.8
+until 48.4
+roll off
+until 49.5

@@ -1,0 +1,14 @@
+// The finished face of i-face.txt, playing every two bars: what is heard while the spectrogram shows it in the beat.
+plugin instrument
+set length 3
+set repeat 1
+set density 256
+set contrast 45
+set rangeLow 900
+set analyserFft 0
+set analyserCeiling -20
+picture meta/face.png 0.522 0.862 900 18000
+start 160
+until 64
+roll on
+until 64.5

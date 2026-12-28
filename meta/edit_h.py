@@ -36,7 +36,7 @@ class Cuts(Take):
 
 class Screen:
     """A recording of another program's window (Audacity): picture k is k / 30 s after its playhead started at the left."""
-    def __init__(s, d, name): s.j = json.load(open(f'{d}/{name}.json')); s.w, s.h, s.scale = s.j['width'], s.j['height'], s.j['scale']; s.path = f'{d}/{name}.mkv'; s.pipe = None; s.at = -2
+    def __init__(s, d, name): s.j = json.load(open(f'{d}/{name}.json')); s.scale = s.j['scale']; s.w, s.h = s.j['width'] * s.scale, s.j['height'] * s.scale; s.path = f'{d}/{name}.mkv'; s.pipe = None; s.at = -2
 
     def picture(s, k):
         k = min(max(0, k), s.j['frames'] - 1)
@@ -85,9 +85,9 @@ class Film:
         return s.open_[n]
 
     # ---- windows -------------------------------------------------------------------------------------------------------------
-    def tile(s, a, take, f, crop, at, z, round_=14, light=True, cursor=True):
+    def tile(s, a, take, f, crop, at, z, round_=14, light=True, cursor=True, hand=None):
         """The part `crop` (x, y, w, h in the window's points) of a filmed window, z times, its corner at `at`."""
-        im, p = take.picture(f); x, y, w, h = crop; X0, Y0 = at; q = z / take.scale; pw, ph = w * z, h * z; x0, y0, x1, y1 = max(0, int(np.floor(X0))), max(0, int(np.floor(Y0))), min(W, int(np.ceil(X0 + pw))), min(H, int(np.ceil(Y0 + ph)))
+        im, p = take.picture(f); x, y, w, h = crop; p = take.p.get(hand + take.zero, p) if hand is not None else p; X0, Y0 = at; q = z / take.scale; pw, ph = w * z, h * z; x0, y0, x1, y1 = max(0, int(np.floor(X0))), max(0, int(np.floor(Y0))), min(W, int(np.ceil(X0 + pw))), min(H, int(np.ceil(Y0 + ph)))
         if x1 <= x0 or y1 <= y0: return a
         src = im
         if q < .75: src = cv2.GaussianBlur(im, (0, 0), .42 / q)                                 # sampled finer than the screen: no shimmer
@@ -99,8 +99,18 @@ class Film:
         rim = np.clip(cv2.GaussianBlur(m, (0, 0), 1.2) - m, 0, 1)[..., None]; a = a * (1 - m[..., None]) + win * m[..., None] + .10 * rim
         if cursor and p:
             px, py, down, kind = p; cx, cy = X0 + (px - x) * z, Y0 + (py - y) * z
-            if kind != 'none' and (X0 - 60 <= cx <= X0 + pw + 60 and Y0 - 4 <= cy <= Y0 + ph - 8): s.cursor(a, cx, cy, down, kind)
+            if kind != 'none' and (X0 - 60 <= cx <= X0 + pw + 60 and Y0 - 4 <= cy <= Y0 + ph + (110 if py > h or kind == 'file' else -8)):
+                n = (hand if hand is not None else f) + take.zero
+                for age in range(10):                                                            # a ring where the button went down, as screen recorders draw it
+                    q, r = take.p.get(n - age), take.p.get(n - age - 1)
+                    if q and r and q[2] and not r[2] and q[3] not in ('none', 'file'): s.ring(a, X0 + (q[0] - x) * z, Y0 + (q[1] - y) * z, age); break
+                s.cursor(a, cx, cy, down, kind)
         return a
+
+    @staticmethod
+    def ring(a, x, y, age):
+        k = 1 - (1 - age / 9) ** 2; R = 16 + 38 * k; b = int(R + 8); x0, y0 = max(0, int(x) - b), max(0, int(y) - b); yy, xx = np.mgrid[y0:min(H, int(y) + b), x0:min(W, int(x) + b)].astype(np.float32)
+        m = (np.clip(3.2 - np.abs(np.hypot(xx - x, yy - y) - R), 0, 1) * (1 - age / 10))[..., None]; p = a[y0:y0 + m.shape[0], x0:x0 + m.shape[1]]; p[:] = p * (1 - m) + np.float32([1., .76, .46]) * m
 
     def cursor(s, a, x, y, down, kind, size=1.9):
         s.press += ((1. if down else 0.) - s.press) * .55; key = round(size * (1 - .14 * s.press), 2)
@@ -109,35 +119,36 @@ class Film:
         if kind == 'file': h = s.thumb; e = np.full((h.shape[0] + 8, h.shape[1] + 8), .9, np.float32); put(None, a, (.92, .92, .94), e, x + 14, y + 14); put(None, a, h, np.full(h.shape[:2], .97, np.float32), x + 18, y + 18)
         sh = cv2.GaussianBlur(np.pad(o, 14), (0, 0), 5) * .55; put(None, a, (0, 0, 0), sh, x - off - 13, y - off - 9); put(None, a, (1, 1, 1), o, x - off, y - off); put(None, a, (.03, .03, .04), i, x - off, y - off)
 
-    def win(s, a, take, f, x=20, y=TOP, w=1040, cursor=True):
+    def win(s, a, take, f, x=20, y=TOP, w=1040, cursor=True, hand=None):
         """The whole window as it is on somebody's screen. Never cut parts out of it and put them together again: "FAKE parts instead of the real plug-in"."""
-        W0, H0 = take.w / take.scale, take.h / take.scale; return s.tile(a, take, f, (0, 0, W0, H0), (x, y), w / W0, 12 * w / 1040, light=w > 500, cursor=cursor)
+        W0, H0 = take.w / take.scale, take.h / take.scale; return s.tile(a, take, f, (0, 0, W0, H0), (x, y), w / W0, 12 * w / 1040, light=w > 500, cursor=cursor, hand=hand)
 
-    def view(s, a, take, f, cam, cursor=True):
+    def view(s, a, take, f, cam, shown):
         """The same window, and how close the eye is to it. cam: (picture, times larger than the whole window, the place across the window that is in the middle), ...
         It only moves towards what the hand is doing, or away from it, and rests in between. The window's top edge stays where it is."""
         z, x = cam[0][1:]
         for (f0, z0, x0), (f1, z1, x1) in zip(cam, cam[1:]):
             if f >= f0: k = 1 - (1 - min(1., max(0., (f - f0) / (f1 - f0)))) ** 3 if z1 > z0 and f1 - f0 < 9 else ss(f0, f1, f); z, x = z0 * (z1 / z0) ** k, x0 + (x1 - x0) * k
-        w = 1040 * z; X = 20 if z <= 1.0001 else min(20, max(1060 - w, 540 - x * w)); return s.win(a, take, f, X, TOP, w, cursor)
+        w = 1040 * z; X = 20 if z <= 1.0001 else min(20, max(1060 - w, 540 - x * w)); return s.win(a, take, shown, X, TOP, w, hand=f if shown != f else None)
 
-    # single pictures of a window that are not shown, and the one next to it that stands for them: a canvas that redraws or starts its next pass just before a cut looks like a stutter
-    HOLD = {}
+    # Single pictures of a window that are not shown, and the one next to it that stands for them (with the true pointer): the plug-in swaps its quick preview for the measured
+    # picture and back within two or three pictures, because filming is slower than real time. FX: ArtFreq FX draws its playhead three pictures ahead of what is heard.
+    HOLD = {'i-draw': {234: 233, 235: 233, 264: 263, 265: 263}, 'i-text': {268: 267, 269: 267, 276: 275, 277: 275, 278: 275}}; FX = 3
 
-    CAM = {'i-tag': ((USE, 1.62, .80), (84, 1.62, .80), (100, 1, .5), (DROP, 1, .5), (DROP + 7, 1.44, .368)),
-           'i-face': ((USE, 1, .5), (DROP, 1, .5), (DROP + 7, 1.62, .49)),
-           'i-draw': ((PICS, 1.5, .30), (258, 1.5, .30), (272, 1, .5)),
-           'i-text': ((PICS, 1.62, .80), (226, 1.62, .80), (242, 1, .5)),
-           'i-cut': ((CUT, 1, .5), (424, 1, .5), (433, 1.44, .325))}
+    CAM = {'i-tag': ((USE, 1.62, .80), (84, 1.62, .80), (100, 1, .5), (DROP, 1, .5), (DROP + 7, 1.42, .3875)),
+           'i-face': ((USE, 1, .5), (DROP, 1, .5), (DROP + 7, 1.36, .516)),
+           'i-draw': ((PICS, 1.5, .30), (246, 1.5, .30), (260, 1, .5)),
+           'i-text': ((PICS, 1.62, .80), (222, 1.62, .80), (238, 1, .5)),
+           'i-cut': ((CUT, 1, .5), (DROP * 3, 1, .5))}
 
     def shot(s, f):
-        g = s.ground.copy(); tag = s.ad == 'tag'; held = lambda n: s.HOLD.get(n, {}).get(f, f); see = lambda n: s.view(g, s.take(n), held(n), s.CAM[n])
+        g = s.ground.copy(); tag = s.ad == 'tag'; held = lambda n: s.HOLD.get(n, {}).get(f, f); see = lambda n, late=0: s.view(g, s.take(n), f - late, s.CAM[n], held(n) - late)
         if f < USE: return s.win(g, s.take('aud-open-' + s.ad), f)
         if f < PICS: return see('i-tag' if tag else 'i-face')
         if f < CUT: return see('i-draw' if tag else 'i-text')
-        if f < SPEC: return see('i-cut')
+        if f < SPEC: return see('i-cut', s.FX)
         if f < END: return s.win(g, s.take('aud-end-' + s.ad), round(f - 32 * BEAT))
-        a = s.win(g, s.take('h-tag'), f, 66, 762, 466, False); return s.win(a, s.take('i-cut'), held('i-cut'), 548, 762, 466, False)
+        a = s.win(g, s.take('i-play-tag'), f, 66, 762, 466, False); return s.win(a, s.take('i-cut'), f - s.FX, 548, 762, 466, False)
 
     def frame(s, f):
         a = np.clip(s.shot(f), 0, 1)

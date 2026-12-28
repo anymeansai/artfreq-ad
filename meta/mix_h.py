@@ -7,7 +7,8 @@ import numpy as np, soundfile as sf
 SR, B, FR = 48000, 60 / 135, 1600
 N = 640 * FR; AT = 24                                                   # the ad starts 24 beats into the prepared song
 START = 160 * FR                                                        # "start" in the takes' scripts: where their -ad.wav begins on the song's clock
-TAG, TYPE, FACE, PICS = 5., -3., 8., 0.                                    # dB over what ArtFreq puts out at its default level; TYPE: the big half-typed letters, or they are louder than the drop after them
+TAG, TYPE, FACE, PICS = 1., -5., 4., -1.                                   # dB over what ArtFreq puts out at its default level; TYPE: the big half-typed letters, or they are louder than the drop after them
+EARLY = 3                                                               # the face stands in the second half of ArtFreq's two bars; in the first shot they begin 3 beats earlier, so that it is heard at once
 
 
 def beats(b): return round(b * B * SR)
@@ -20,8 +21,9 @@ def take(d, n, at, a, b, soft=.006):
     e[-f:] = np.linspace(1, 0, f) if b < 48 else 1; out[i:i + m] = q * e[:, None]; return out
 
 
-KEYS = [(7 + .375 * i, 0) for i in range(4)] + [(8.5 + .25 * i, 0) for i in range(3)] + [(10, 0), (10.25, 0), (10.75, 0), (11.25, 0)]          # beat of the ad, dB: PROD BY, Enter, YOU
-LATER = [(16 + .33 * i, -2) for i in range(3)] + [(26 + .25 * i, -2) for i in range(8)] + [(28 + .33 * i, -2) for i in range(3)]             # HEY, and the tag in ArtFreq FX
+KEYS = [(6 + .28 * i, 0) for i in range(11)]                                # beat of the ad, dB: PROD BY, Enter, YOU
+CUTS = [((p + 3) * 3 / 40, -2) for p in (350, 353, 355, 358, 361, 364, 366, 369, 372, 375, 378)]          # the tag again, in ArtFreq FX (its pictures come 3 later, see edit_h.Film.FX)
+HEY = [(b, -2) for b in (16.58, 16.80, 16.95)]
 HITS = (4.17, 5.61, 8.20, .695, 1.175, 1.975, 3.175)                    # seconds of single keys in the recording
 
 
@@ -55,17 +57,17 @@ def layers(song, d):
     g = lambda v: 10 ** (v / 20); y = sf.read(song, dtype='float32')[0][beats(AT):beats(AT) + N]; t = (np.arange(N) / SR / B)[:, None]
     k = np.clip((t - 24) / .012 + .5, 0, 1) * np.clip((34 - t) / .012 + .5, 0, 1); base = y * (1 - k) + take(d, 'i-cut', 24, 0, 40) * k
     rise = g(TYPE + (TAG - TYPE) * np.clip((t - 11.9) / .1, 0, 1))                                                            # the tag at its full level from the drop on
-    end = take(d, 'h-tag', 24, 34, 48) * g(TAG)
-    tag = take(d, 'h-tag', 24, 0, 5) * g(TAG) + take(d, 'i-tag', 24, 5, 16) * rise + take(d, 'i-draw', 24, 16, 24) * g(PICS) + end
-    face = take(d, 'h-face-play', 24, 0, 5) * g(FACE) + take(d, 'i-face', 24, 5, 16) * g(FACE) + take(d, 'i-text', 24, 16, 24) * g(PICS) + take(d, 'h-face-play', -8, 34, 40) * g(FACE) + take(d, 'h-tag', 24, 40, 48) * g(TAG)
+    end = take(d, 'i-play-tag', 24, 34, 48) * g(TAG)
+    tag = take(d, 'i-play-tag', 24, 0, 5) * g(TAG) + take(d, 'i-tag', 24, 5, 16) * rise + take(d, 'i-draw', 24, 16, 24) * g(PICS) + end
+    face = take(d, 'i-play-face', 24 + EARLY, 0, 5) * g(FACE) + take(d, 'i-face', 24, 5, 16) * g(FACE) + take(d, 'i-text', 24, 16, 24) * g(PICS) + take(d, 'i-play-face', 24, 34, 40) * g(FACE) + take(d, 'i-play-tag', 24, 40, 48) * g(TAG)
     return {'tag': (base, tag), 'face': (base, face)}
 
 
 def finished(song, d, out):
     """two bars each, as they sound in the ad: the beat with the tag, with the face, and with the tag cut out"""
     g = lambda v: 10 ** (v / 20); y = sf.read(song, dtype='float32')[0]; n = beats(8); bars = lambda b: y[beats(b):beats(b) + n]; part = lambda name, b: take(d, name, b, 0, 8)[:n]
-    for name, x in {'open-tag': bars(24) + part('h-tag', 24) * g(TAG), 'open-face': bars(24) + part('h-face-play', 24) * g(FACE), 'end-tag': bars(56) + part('h-tag', 56) * g(TAG),
-                    'end-face': bars(56) + part('h-face-play', 24) * g(FACE), 'end-cut': part('i-cut', 56)}.items(): sf.write(f'{out}/{name}.wav', shelf(x, 100, -3) * g(-4), SR, subtype='PCM_24')
+    for name, x in {'open-tag': bars(24) + part('i-play-tag', 24) * g(TAG), 'open-face': bars(24) + part('i-play-face', 24 + EARLY) * g(FACE), 'end-tag': bars(56) + part('i-play-tag', 56) * g(TAG),
+                    'end-face': bars(56) + part('i-play-face', 56) * g(FACE), 'end-cut': part('i-cut', 56)}.items(): sf.write(f'{out}/{name}.wav', shelf(x, 100, -3) * g(-4), SR, subtype='PCM_24')
 
 
 if __name__ == '__main__':
@@ -74,7 +76,7 @@ if __name__ == '__main__':
     song, d, out = sys.argv[1:4]; db = lambda v: round(10 * np.log10((v ** 2).mean() + 1e-12), 1); s = lambda a, b: slice(beats(a), beats(b))
     for name, (base, art) in layers(song, d).items():
         print(name, 'song / ArtFreq, dB, every 4 beats:', ' '.join(f'{db(base[s(b, b + 4)])}/{db(art[s(b, b + 4)])}' for b in range(0, 48, 4))); x = base + art
-        if len(sys.argv) > 4: x = x + keys(sys.argv[4], -31, (KEYS if name == 'tag' else []) + LATER)
+        if len(sys.argv) > 4: x = x + keys(sys.argv[4], -31, (KEYS if name == 'tag' else HEY) + CUTS)
         x = shelf(x, 100, -3)
         for _ in range(3): x = limiter(x * 10 ** ((-14 - pl.Meter(SR).integrated_loudness(x)) / 20), 10 ** (-2.5 / 20))
         x[:96] *= np.linspace(0, 1, 96)[:, None]; print('LUFS', round(pl.Meter(SR).integrated_loudness(x), 2), 'peak', round(20 * np.log10(abs(x).max()), 2)); sf.write(f'{out}/mix-{name}.wav', x, SR, subtype='PCM_24')

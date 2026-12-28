@@ -1,0 +1,31 @@
+// ArtFreq: an image of a face is carried in from outside the window, dropped on the empty canvas and pulled large by its corner.
+// The song's clock: beat 24 is the ad's first picture, beat 36 the drop. On screen from beat 29 to 40; the playhead is in the face from 36.2 to 38.9.
+plugin instrument
+set length 3
+set repeat 1
+set density 256
+set contrast 45
+set rangeLow 900
+set analyserFft 0
+set analyserCeiling -20
+start 160
+place 960,800
+until 28.6
+carry meta/face.png
+until 28.9
+roll on
+until 29.0
+move @0.595,2600 1.05
+until 30.1
+drop
+until 30.35
+move box-tr 0.5
+until 30.9
+down
+move @0.862,18000 1.0
+up
+until 32.05
+move 832,380 0.8        // beside the canvas, where i-text.txt starts
+until 40.2
+roll off
+until 41.5

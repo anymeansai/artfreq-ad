@@ -3,3 +3,4 @@ node_modules/
 tools/adreel/build/
 __pycache__/
 *.pyc
+meta/audacity/work/
