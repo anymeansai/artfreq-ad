@@ -29,22 +29,22 @@ class Words(e.Words):
 
 class Film(e.Film):
     # how close the eye is to a window: (picture, times larger than the whole window, the place across it that stays in the middle), ...
-    CAM = {'i-tag': ((USE, 1, .43), (USE + 60, 1.17, .43)), 'i-face': ((USE, 1, .43), (USE + 60, 1.17, .43)), 'j-pics': ((PICS, 1.17, .43), (CUT, 1.17, .43)), 'i-cut': ((CUT, 1, .5), (END, 1, .5))}
+    CAM = {'i-tag': ((USE, 1, .5), (124, 1, .5), (142, 1.2, .43)), 'j-face': ((USE, 1, .5), (124, 1, .5), (142, 1.2, .43)), 'j-pics': ((PICS, 1, .5), (238, 1, .5), (256, 1.2, .43)), 'i-cut': ((CUT, 1, .5), (END, 1, .5))}
 
     def __init__(s, takes, plates, ad, words=True):
         super().__init__(takes, ad, False); s.words = Words(ad) if words else None; s.solid = Three(plates)
 
-    def three(s, shot, take, f, late=0): i = f - {'open': 0, 'drop': DROP, 'holes': HOLES}[shot.rstrip('2')]; return s.solid.frame(shot, i, s.take(take).picture(f - late)[0], f)
+    def three(s, shot, take, f, late=0): i = f - {'open': 0, 'drop': DROP, 'dropt': DROP, 'holes': HOLES}[shot]; return s.solid.frame(shot, i, s.take(take).picture(f - late)[0], f)
 
     def shot(s, f):
         g = s.ground.copy(); tag = s.ad == 'tag'; held = lambda n: s.HOLD.get(n, {}).get(f, f); see = lambda n, late=0: s.view(g, s.take(n), f - late, s.CAM[n], held(n) - late)
-        if f < USE: return s.three('open', 'o-tag', f, FX) if tag else s.three('open2', 'o-face', f, FX)
-        if f < DROP: return see('i-tag' if tag else 'i-face')
-        if f < PICS: return s.three('drop', 'd-face', f) if tag else s.three('drop2', 'd-tag', f)
+        if f < USE: return s.three('open', 'o-tag', f, FX) if tag else s.three('open', 'o-face', f, FX)
+        if f < DROP: return see('i-tag' if tag else 'j-face')
+        if f < PICS: return s.three('drop', 'd-face', f) if tag else s.three('dropt', 'd-tag', f)
         if f < CUT: return see('j-pics')
         if f < HOLES: return see('i-cut', FX)
         if f < BOTH: return s.three('holes', 'c-tag', f, FX)
-        a, b = s.take('i-play-tag'), s.take('i-cut')
+        a, b = s.take('j-play'), s.take('i-cut')
         if f < END: g = s.win(g, a, f, 66, 366, 690, False); return s.win(g, b, f - FX, 66, 900, 690, False)
         g = s.win(g, a, f, 66, 762, 466, False); return s.win(g, b, f - FX, 548, 762, 466, False)
 

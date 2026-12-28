@@ -1,0 +1,15 @@
+// The finished tag, playing every two bars: beats 60 to 72, the shot with both windows and the end card.
+plugin instrument
+set length 3
+set repeat 1
+set density 320
+set contrast 55
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 100
+text "PROD BY|YOU" 0.04 0.97 170 5000 0
+start 160
+place @0.985,130
+until 59.4
+roll on
+until 72.6

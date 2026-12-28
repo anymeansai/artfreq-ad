@@ -56,7 +56,7 @@ class Three:
         if any(q is not None for q in v):                              # half a picture's exposure, along the way every point moves
             A, B = (s.read('cam', d, q) if q is not None else M for q in v); n = sum(q is not None for q in v); X0, Y0, _ = s.see(A, u1, size); X1, Y1, _ = s.see(B, u1, size); dx, dy = (np.where(solid, g, 0).astype(np.float32) / n * .5 for g in (X1 - X0, Y1 - Y0))
             if max(np.percentile(np.abs(dx), 99), np.percentile(np.abs(dy), 99)) > .8:
-                yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); T = np.linspace(-.45, .45, 9); a = sum(cv2.remap(a.astype(np.float32), xx + dx * t, yy + dy * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for t in T) / len(T)
+                yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); T = np.linspace(-.45, .45, 9, dtype=np.float32); a = a.astype(np.float32); a = sum(cv2.remap(a, xx + dx * t, yy + dy * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for t in T) / len(T)
         return np.clip(grade(a, seed, bloom_amount=.06, vignette=.12, ca=0, grain=.008), 0, 1).astype(np.float32)
 
 

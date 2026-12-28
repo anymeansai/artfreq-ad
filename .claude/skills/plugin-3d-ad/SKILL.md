@@ -87,14 +87,18 @@ What went wrong: a pointer left on a control covers it (park it on empty canvas,
 
 ## A paid ad (Meta)
 
-What Ad H taught. Start from `meta/`: the plug-ins and Audacity, filmed; about 25 minutes of machine time, 5 for new words or a new cut. No 3D in a paid ad: "nobody gives a single fuck about seeing a 3D render of a sound wave".
+What Ad H taught. Start from `meta/v3` (`build.sh`): the plug-ins filmed while they are used, and the same recordings on the screens of the 3D plug-ins.
 
+- **What the owner asked for after five other tries**: three short 3D shots of the plug-in itself, macro to whole, and between them the real window being used. Not 3D sound waves ("nobody gives a single fuck"), not a film that is all 3D, not one with none, not a flat screenshot tilted in space
+  ("looks like shit"), not a line of orange text as the opening ("looks fucking horrible").
+- **Text and pictures belong on the plug-in's own screen**, in 3D too, never as 3D letters beside it.
+- **When they name an earlier version, rebuild that one**: its song, words and timing to the picture. Change only what they named.
 - **Sketch first.** One picture, eight simple panels with their words, five minutes, then wait for the owner's OK. Three stories were thrown away on Ad H; each would have cost a render.
 - **Know the two products**: ArtFreq adds sound (text, drawings, images). ArtFreq FX does the same drawing but takes sound out of the song. Never let one look like the only one that can do something. The same word
   added by one and cut out by the other shows it without a lesson.
 - **No stories with invented people** ("Sam's copy", "Kyle's copy": "fucking terrible").
 - **The first picture has everything in it, and nothing that is not true**: the word whole and readable at picture 0, the beat already moving. "In this beat" over ArtFreq's own window was false advertising to the owner, because its canvas shows only
-  ArtFreq: "if the beat was playing at the same time, you'd see it". So the finished beat is shown in a real spectrogram program, really playing (`meta/audacity`). The file it plays is the sound of the ad (`mix_h.py --beats`), written again and filmed again whenever a level changes.
+  ArtFreq: "if the beat was playing at the same time, you'd see it". So the ad opens on ArtFreq FX in Carve + Draw, whose canvas shows the beat and the drawing together. No other program's window, and no made-up one.
 - **The window whole, then closer.** Start on the whole window, go closer when it plays. A close start cut the big letters off ("ext", half an H) in the first look at the product, and a test viewer scrolled on there.
 - **Show somebody using it in both windows**: click, type, draw, drop, for most of the film. Every window is one real picture of it, whole or closer. **Never cut parts out of a window and arrange them again**: "FAKE parts instead of the real plug-in ... NO FALSE ADVERTISING".
 - **Give the hand time**: about 10 pictures between a cut and the first click, a ring round the pointer that stays with it in a drag, a file carried in from the edge of the frame for a second.
