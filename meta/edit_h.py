@@ -57,13 +57,13 @@ class Words:
         comp.T = t; s.card = s.end()
 
     @staticmethod
-    def end():
+    def end(low=1164):
         def p(d, im):
             e = Image.open(f'{comp.A}/img/artfreq-emblem.png').convert('RGBA'); h = 140; e = e.resize((round(e.width * h / e.height), h), Image.LANCZOS); im.alpha_composite(e, (62, 286)); small = dict(fill=(255, 255, 255, 200), track=-.005)
             comp.text(d, (238, 397), 'ArtFreq', comp.font(120), track=-.03); comp.text(d, (66, 502), 'VST3 • AU', comp.font(54, 'Medium'), track=-.01); x = 66
             for n, h in (('apple', 50), ('windows', 42), ('linux', 50)):
                 k = Image.open(f'{comp.A}/img/os-{n}.png').convert('RGBA'); k = k.crop(k.getbbox()); k = k.resize((round(k.width * h / k.height), h), Image.LANCZOS); im.alpha_composite(k, (x, round((547 if n != 'apple' else 545) - h / 2))); x += k.width + 34
-            comp.text(d, (64, 654), 'anymeansaudio.com', comp.font(76), track=-.015); comp.text(d, (66, 710), 'No subscription', comp.font(38, 'Medium'), **small); comp.text(d, (66, 1164), 'ArtFreq is included with ArtFreq FX', comp.font(53), track=-.015)
+            comp.text(d, (64, 654), 'anymeansaudio.com', comp.font(76), track=-.015); comp.text(d, (66, 710), 'No subscription', comp.font(38, 'Medium'), **small); comp.text(d, (66, low), 'ArtFreq is included with ArtFreq FX', comp.font(53), track=-.015)
         return comp.layer(p)
 
     def over(s, a, f):

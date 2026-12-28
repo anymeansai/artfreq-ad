@@ -13,7 +13,7 @@ if win == 'af':
     for o in list(D.objects):
         if o.name == 'density-value' or o.name.startswith(('key-i-', 'key-k', 'key-smooth')): o.hide_render = True          # this page of the inspector has other buttons than the model's: the real picture lies on the bare plate there
     i = D.images['sockets']; W, H = i.size; a = np.empty(W * H * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(H, W, 4); a[int(H * (1 - 600 / 720)):int(H * (1 - 100 / 720)), int(W * 845 / 1120):] = 0; i.pixels.foreach_set(a.ravel()); i.update()
-    for n, v in zip(('density', 'contrast', 'level'), map(float, sys.argv[7:10])):
+    for n, v in zip(('density', 'contrast', 'level'), (float(v) if not v.endswith('.json') else json.load(open(v))[0] for v in sys.argv[7:10])):
         c = D.objects[f'knob-{n}-cap']; still(c); c.rotation_euler.z = -(math.pi * 1.25 + v * math.pi * 1.5)
         for i in range(13): m = D.materials[f'knob-{n}-led{i}'].node_tree; m.animation_data_clear(); m.nodes['power'].outputs[0].default_value = float(i / 12 <= v + 1e-6)
     m = D.images.load(os.path.abspath(sys.argv[6])); m.colorspace_settings.name = 'Non-Color'
@@ -49,9 +49,9 @@ c = sc.camera; c.animation_data_clear(); c.data.animation_data_clear(); c.rotati
 
 def look(i):
     pos, to, lens, roll, stop = cam.cam(name, i); c.location = pos; rig.aim(c, to, roll)
-    if 'put' in S: z = (Vector(pos) - Vector(to)).normalized(); x = Vector((0, 1, 0)).cross(z).normalized(); c.rotation_quaternion = Matrix((x, z.cross(x), z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), roll)          # rig.aim has no upright for a camera that looks straight at the window
+    if 'put' in S or 'still' in S: z = (Vector(pos) - Vector(to)).normalized(); x = Vector((0, 1, 0)).cross(z).normalized(); c.rotation_quaternion = Matrix((x, z.cross(x), z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), roll)          # rig.aim has no upright for a camera that looks straight at the window
     c.data.lens = lens; d = c.data.dof; d.use_dof = stop > 0 and what == 'base'; d.aperture_fstop = stop or 8; d.focus_distance = (Vector(to) - c.location).length
-    t = i / S['n']; sweep.location = (-7 + 14 * t, 3.4, 5.2); rig.aim(sweep, (-5 + 10 * t, .4, 0)); bpy.context.view_layer.update()          # a softbox carried across
+    t = .42 if 'still' in S else i / S['n']; sweep.location = (-7 + 14 * t, 3.4, 5.2); rig.aim(sweep, (-5 + 10 * t, .4, 0)); bpy.context.view_layer.update()          # a softbox carried across
 
 
 # the map: every material says where on the window it is: x and y (0 to 1), and 10 = plate, 5 = an empty socket in it, 20 = screen, 30 = anything else, plus its height
@@ -69,9 +69,21 @@ uv = what == 'map'; y = sc.cycles; y.samples = 1 if uv else spp; y.adaptive_min_
 r.resolution_percentage = round(scale * (200 if uv else 100)); r.image_settings.color_depth = '32' if uv else '16'; r.image_settings.exr_codec = 'ZIP'; b.inputs[1].default_value = 0 if uv else .10
 for n in panes + extra: D.objects[n].hide_render = D.objects[n].hide_render or uv or n not in panes
 spill.hide_render = uv
+if 'still' in S and win == 'af' and not uv:                              # a dial that is turned while the camera stands still: only the dial is rendered again, picture by picture (film3d.py lays it over picture 0)
+    n = next(i for i in (7, 8, 9) if sys.argv[i].endswith('.json')); turn = json.load(open(sys.argv[n])); dial = ('density', 'contrast', 'level')[n - 7]
 os.makedirs(out + '/' + name, exist_ok=True)
 for i in frames:
     p = f'{out}/{name}/{i:04d}-{"uv" if uv else "base"}.exr'
     if os.path.exists(p): continue
     look(i); r.filepath = p[:-4] + '.part.exr'; bpy.ops.render.render(write_still=True); os.replace(p[:-4] + '.part.exr', p)
     d = c.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=1080, y=1920) @ c.matrix_world.inverted(); json.dump([list(v) for v in d], open(f'{out}/{name}/{i:04d}.json', 'w')); print('PLATE', p, flush=True)
+if 'still' in S and win == 'af' and not uv:
+    from bpy_extras.object_utils import world_to_camera_view as see
+    x, y = ({'density': 62, 'contrast': 142, 'level': 222}[dial] / 1120 - .5) * WW, (.5 - 661.5 / 720) * HH; q = [see(sc, c, Vector((x + a, y + b, z))) for a in (-.33, .33) for b in (-.33, .33) for z in (0, .3)]
+    r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (f(v[i] for v in q) for i in (0, 1) for f in (min, max)); cap = D.objects[f'knob-{dial}-cap']
+    for i, v in enumerate(turn):
+        p = f'{out}/{name}/{i:04d}-dial.exr'
+        if i and abs(v - turn[i - 1]) < 1e-4 or os.path.exists(p): continue
+        cap.rotation_euler.z = -(math.pi * 1.25 + v * math.pi * 1.5)
+        for j in range(13): D.materials[f'knob-{dial}-led{j}'].node_tree.nodes['power'].outputs[0].default_value = float(j / 12 <= v + 1e-6)
+        r.filepath = p[:-4] + '.part.exr'; bpy.ops.render.render(write_still=True); os.replace(p[:-4] + '.part.exr', p); print('DIAL', i, round(v, 3), flush=True)

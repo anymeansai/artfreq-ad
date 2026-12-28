@@ -1,0 +1,19 @@
+// ArtFreq with the face: Contrast is turned up while the playhead goes through the face. On screen from beat 44 to 48 (the section with the dials repeats beats 44 to 60 of the song).
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 300
+set density 320
+set contrast 12
+picture meta/face.png 0.55 0.91 310 19500
+start 160
+place 163,666
+until 43.6
+roll on
+until 44.5
+down
+move +0,-120 2.2
+up
+until 48.4

@@ -207,7 +207,7 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
 
 ## Ad H: `ad-artfreq-meta-tag.mp4` and `ad-artfreq-meta-face.mp4` (paid ads for Meta: Reels, Stories, feed)
 
-1080 x 1920, 24.9 s (14 bars at 135 BPM), two ads to test against each other. The owner asked for exactly this: the timing, song, words and end card of the first version (commit 7927ab2), with the plug-ins really being used and the plug-ins as 3D objects in place of 3D sound waves. Everything is in `meta/v3`.
+1080 x 1920, 32 s (18 bars at 135 BPM), two ads to test against each other. The owner asked for exactly this: the timing, song, words and end card of the first version (commit 7927ab2), with the plug-ins really being used and the plug-ins as 3D objects in place of 3D sound waves. Everything is in `meta/v3`.
 
 | Pictures | `tag` | `face` | Picture |
 | --- | --- | --- | --- |
@@ -217,14 +217,18 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
 | 213 - 319 | "It adds drawings and images too": HEY typed, a smiley drawn, the image dropped in | "It adds text and drawings too", the same | the real window |
 | 320 - 426 | "ArtFreq FX cuts it out of the beat": Carve clicked, + Text clicked, the tag typed | the same | the real window |
 | 427 - 479 | the letters cut out of the beat | the same | 3D ArtFreq FX |
+| dials, 7.1 s | "Contrast", "Density", "Level", "Depth": each is turned up for one bar | the same | Contrast and Level by hand in the real window, Density and Depth on the 3D plug-ins |
 | 480 - 532 | "Add with ArtFreq", "Cut out with ArtFreq FX" | the same | both real windows, playing |
 | 533 - 586 | AnyMeans' AM mark, from the A to the whole | the same | 3D ArtFreq |
 | 587 - 639 | "AnyMeans" cut out of the beat; the camera goes back until both plug-ins stand side by side, the mark on the left, the name on the right | the same | 3D ArtFreq FX and ArtFreq |
 | 640 - 746 | the end card: the 3D plug-ins have stopped exactly where its two windows are and become the real ones | the same | both real windows, playing |
 
-- **Real**: each window is one recording of the plug-in (`i-tag`, `i-cut`, `j-*`: one script a take), whole or closer, never cut up and put together again. What is on the 3D plug-ins' screens is also a recording of the plug-in (`o-*`, `d-*`, `c-tag`, `e-logo`, `e-name`), playing the sound you hear.
+- **Real**: each window is one recording of the plug-in (`i-tag`, `i-cut`, `j-*`: one script a take), whole or closer, never cut up and put together again. What is on the 3D plug-ins' screens is also a recording of the plug-in (`o-*`, `d-*`, `c-tag`, `e-logo`, `e-name`, `k-*`), playing the sound you hear.
 - **Styling**: the plug-ins' metal, knobs and glass in 3D. The plug-ins have no 3D view.
 - **Why ArtFreq FX opens the ads**: its canvas shows the beat and the drawing together (Carve + Draw). ArtFreq's shows only what ArtFreq plays, and "in this beat" over it was false advertising, in the owner's words.
+- **The dials are a section of their own** between pictures 479 and 480: `edit.py --dials`, pictures 267 to 479 of the song's own count, because beats 44 to 60 of the song play once more (bar 60 sounds like bar 44). So nothing after them had to be made again; in the finished film everything from picture 480 on is 213 later. Takes `k-*`. What turns and what it does are one recording: `turn.py` reads the way of the pointer, the 3D dial is rendered at the same values. The camera stands still, so one plate is enough and only the dial is rendered again (`plate.py`, `STILL` in `cam.py`).
+- **A take of ArtFreq without a licence must be shorter than about 18 s**, or its "Activate" box is in the picture. The takes start as late as they can (`start`).
+- **The end card has the plug-ins' own names over the windows** (cut out of their headers), as the first version had: the owner missed them.
 - **The name is cut over 4 bars, not 2**: eight letters in 2 bars are too narrow and get lost between the kicks.
 - **How the 3D shots are made**: `plate.py` renders the unlit plug-in on a few pictures and, for every picture, where each point of the window is; `film3d.py` lays the recording on it, with the lens and motion blur that belong to it. Another recording on the same shot takes a minute, not hours.
 - **Added in the edit** (`edit.py`, `../edit_h.py`): the pointer where the real one was, a ring when it clicks, the thumbnail of the file being carried, how close the view is, words, end card. ArtFreq FX is shown 3 pictures late: its playhead runs ahead of what is heard.

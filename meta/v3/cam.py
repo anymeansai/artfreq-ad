@@ -11,6 +11,10 @@ SHOTS = {  # name: window, pictures, first picture in the ad, camera: from, to, 
     # both plug-ins side by side, two plates of one picture: from the name in ArtFreq FX back to where the end card has the two windows
     'endl':  dict(win='af',   n=54, at=587, move=50, ease='land', put=(-5.792, 1.158, 1.)),
     'endr':  dict(win='fx-a', n=54, at=587, move=50, ease='land', put=(5.792, 1.336, 11.2 / 9.72))}
+STILL = {  # the dials: the camera stands still while something is turned
+    'dens':  dict(win='af',   n=53, at=320, a=((-3.75, -8.4, 5.6), (-3.6, -1.7, 0), 38, 0, 0)),
+    'depth': dict(win='fx-a', n=53, at=427, a=((2.1, 6.2, 6.6), (1.65, .2, 0), 30, 0, 0))}
+SHOTS.update({k: {**v, 'b': v['a'], 'move': 1, 'ease': 'line', 'still': True} for k, v in STILL.items()})
 LAND = dict(a=((2.32, -8.33, 21.2), (6.05, 1.55, 0), 46, -.15, 0), b=((0, 0, 58.96), (0, 0, 0), 46, 0, 0))          # at 58.96 a window 11.2 wide is 466 pixels of the frame: edit.py's end card
 
 
@@ -28,4 +32,6 @@ def cam(name, i):
 
 def keys(name):
     """the pictures whose metal is rendered; between them it is moved along (film3d.py)"""
-    s = SHOTS[name]; n = s['n']; return sorted({*range(0, n, 6), n - 1}) if s['ease'] != 'out' else sorted({0, 1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 22, 26, 30, 35, 40, 46, n - 1})
+    s = SHOTS[name]; n = s['n']
+    if 'still' in s: return [0]
+    return sorted({*range(0, n, 6), n - 1}) if s['ease'] != 'out' else sorted({0, 1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 22, 26, 30, 35, 40, 46, n - 1})

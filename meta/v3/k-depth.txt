@@ -1,0 +1,20 @@
+// ArtFreq FX with a word under the dial: Depth goes from 0 to -80 dB and the word is cut out of the beat. On screen from beat 56 to 60.
+plugin fx
+set length 3
+set repeat 1
+set analyserFft 0
+set mode 0
+set depth 0
+set analyserCeiling -32
+set rangeLow 100
+set rangeHigh 8000
+text "HEY" 0.37 0.97 150 6000 0
+start 160
+place depth
+until 55.6
+roll on
+until 56.2
+down
+move +0,160 1.5
+up
+until 60.4

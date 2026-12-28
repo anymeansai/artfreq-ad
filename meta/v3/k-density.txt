@@ -1,0 +1,19 @@
+// ArtFreq with a word on the left, over the dial: Density is turned up, from single lines to solid letters. On screen from beat 48 to 52.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set rangeLow 300
+set density 20
+set contrast 45
+text "HEY" 0.03 0.50 330 17000 0
+start 200
+place density:0.5,0.45
+until 47.6
+roll on
+until 48.5
+down
+move +0,-150 2.2
+up
+until 52.4

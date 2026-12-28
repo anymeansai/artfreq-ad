@@ -30,6 +30,10 @@ class Three:
 
     def metal(s, d, f, u, size):
         """the metal of picture f: rendered, or put together from the rendered pictures before and after it, every point moved to where it is now"""
+        if 'still' in C.SHOTS[d]:                                      # one plate, and the dial that is turned
+            im = s.read('base', d, 0); K = [int(n[:4]) for n in os.listdir(f'{s.plates}/{d}') if n.endswith('-dial.exr') and int(n[:4]) <= f]
+            if K: v = read_exr(f'{s.plates}/{d}/{max(K):04d}-dial.exr'); im = np.where(v.max(2, keepdims=True) > 0, v, im)
+            x, y, _ = s.see(s.read('cam', d, 0), u, size); q = im.shape[0] / H; return cv2.remap(im, (x + .5) * q - .5, (y + .5) * q - .5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * (u[..., 2] > 1)[..., None]
         K = sorted(int(n[:4]) for n in os.listdir(f'{s.plates}/{d}') if n.endswith('-base.exr')); a, b = max([k for k in K if k <= f] or K[:1]), min([k for k in K if k >= f] or K[-1:]); out = 0; tot = max(1, b - a)
         for k, w in ((a, (b - f) / tot), (b, (f - a) / tot)) if a != b else ((a, 1.),):
             if w <= 0: continue
@@ -46,7 +50,7 @@ class Three:
     def finish(a, seed): return np.clip(grade(a, seed, bloom_amount=.06, vignette=.12, ca=0, grain=.008), 0, 1).astype(np.float32)
 
     def lay(s, d, f, im, ground=True):
-        shot = C.SHOTS[d]; size = C.SIZE[shot['win']]; af = shot['win'] == 'af'; u = s.read('map', d, f); M = s.read('cam', d, f); h0, w0 = im.shape[:2]
+        shot = C.SHOTS[d]; size = C.SIZE[shot['win']]; af = shot['win'] == 'af'; still = 'still' in shot; u = s.read('map', d, 0 if still else f); M = s.read('cam', d, 0 if still else f); h0, w0 = im.shape[:2]
         rows = np.flatnonzero(u[:, ::8, 2].max(1) > 1)
         if not len(rows): return np.zeros((H, W, 4), np.float32)          # not in the picture yet
         r0, r1 = rows[0] // 2 * 2, rows[-1] // 2 * 2 + 2; u = u[r0:r1]; k = u[..., 2]          # only the rows the window is in
@@ -64,7 +68,7 @@ class Three:
             light = out
         there = small((k > 1).astype(np.float32))[..., None]; a = small(s.metal(d, f, u, size)) + light; a = a + s.ground * (1 - there) if ground else np.concatenate([a, there], 2).astype(np.float32)
         v = [q if os.path.exists(f'{s.plates}/{d}/{q:04d}.json') else None for q in (f - 1, f + 1)]
-        if any(q is not None for q in v):                              # half a picture's exposure, along the way every point moves
+        if not still and any(q is not None for q in v):                              # half a picture's exposure, along the way every point moves
             A, B = (s.read('cam', d, q) if q is not None else M for q in v); n = sum(q is not None for q in v); X0, Y0, _ = s.see(A, u1, size); X1, Y1, _ = s.see(B, u1, size); dx, dy = (np.where(solid, g, 0).astype(np.float32) / n * .5 for g in (X1 - X0, Y1 - Y0))
             if max(np.percentile(np.abs(dx), 99), np.percentile(np.abs(dy), 99)) > .8:
                 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); T = np.linspace(-.45, .45, 9, dtype=np.float32); a = a.astype(np.float32); a = sum(cv2.remap(a, xx + dx * t, yy + dy * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for t in T) / len(T)

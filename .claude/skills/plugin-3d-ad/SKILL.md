@@ -93,6 +93,8 @@ What Ad H taught. Start from `meta/v3` (`build.sh`): the plug-ins filmed while t
   ("looks like shit"), not a line of orange text as the opening ("looks fucking horrible").
 - **Text and pictures belong on the plug-in's own screen**, in 3D too, never as 3D letters beside it.
 - **The ending**: AnyMeans' own mark on ArtFreq (left), "AnyMeans" cut out on ArtFreq FX (right), both in 3D, and the camera goes back until they stand where the end card's windows are. The end card shows the brand, not the example text.
+- **Showing what a dial does**: one dial a bar, turned up, the camera still, its name as the only word. Something must be on the canvas that this dial changes a lot (Contrast: a face; Density: big letters; Level: a full canvas; Depth: a word in the song), and the playhead must be on it while the dial turns, or nobody hears it.
+- **To make a film longer, repeat bars of the song** that sound the same (compare them first) and put the new shots there: nothing else has to be rendered again.
 - **When they name an earlier version, rebuild that one**: its song, words and timing to the picture. Change only what they named.
 - **Sketch first.** One picture, eight simple panels with their words, five minutes, then wait for the owner's OK. Three stories were thrown away on Ad H; each would have cost a render.
 - **Know the two products**: ArtFreq adds sound (text, drawings, images). ArtFreq FX does the same drawing but takes sound out of the song. Never let one look like the only one that can do something. The same word
