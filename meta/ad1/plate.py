@@ -4,7 +4,7 @@ The film puts the plug-in's real pictures there (film.py), so a shot whose camer
     python3 plate.py <out dir> <base|map> <page> <mat.png> <density> <contrast> <level> <spp> <frames>      page: text | layers | image; the three knobs 0 to 1"""
 import json, math, os, sys, bpy, numpy as np
 from mathutils import Matrix, Vector
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE + '/../../hero/scene', HERE]
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [*filter(None, [os.environ.get('CAMS')]), HERE + '/../../hero/scene', HERE]          # CAMS: the folder of another cut's cam.py
 import rig
 from cam import CAM, keys
 what = sys.argv.pop(2); out, page, mat = sys.argv[1:4]; knobs = dict(zip(('density', 'contrast', 'level'), map(float, sys.argv[4:7]))); spp = int(sys.argv[7]); scale = float(os.environ.get('SCALE', 1)); frames = []
@@ -19,6 +19,10 @@ for o in list(D.objects):
 
 def lamp(name, loc, to, size, power, color=(1, 1, 1)): o = rig.strip(name, loc, to, size, power, color); return o
 lamp('front', (-3.5, 10.5, 13), (-1, 1.2, 0), (13, 2.2), 1500, (.90, .94, 1)); lamp('low', (4, -9.5, 7), (1, -2.6, 0), (9, 1.2), 420, (1, .80, .62)); sweep = lamp('sweep', (0, 2, 5), (0, 0, 0), (.9, 9), 260, (1, .93, .86))
+if os.environ.get('TABLE'):                                   # the window lies on a sheet of coloured paper
+    me = D.meshes.new('table'); me.from_pydata([(-90, -90, -.62), (90, -90, -.62), (90, 90, -.62), (-90, 90, -.62)], [], [(0, 1, 2, 3)]); t = D.objects.new('table', me); sc.collection.objects.link(t); m = D.materials.new('table'); m.use_nodes = True; me.materials.append(m)
+    g = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); rgb = tuple(map(float, os.environ['TABLE'].split(','))) + (1,); g.inputs['Base Color'].default_value = rgb; g.inputs['Roughness'].default_value = .75; g.inputs['Specular IOR Level'].default_value = .15; g.inputs['Emission Color'].default_value = rgb; g.inputs['Emission Strength'].default_value = .36
+    b.inputs[0].default_value = tuple(.35 + .65 * v for v in rgb[:3]) + (1,)
 dark = D.collections.new('no lamp in the glass'); [dark.objects.link(D.objects[n]) for n in ('pane', 'screen')]
 for l in D.objects:
     if l.type == 'LIGHT' and l.name in ('front', 'low', 'sweep'):
@@ -57,7 +61,7 @@ for m in D.materials:
 def passes(uv):
     for t, o, a, e in swap: t.links.new(e if uv else a, o.inputs[0])
     y = sc.cycles; y.samples = 1 if uv else spp; y.adaptive_min_samples = 0 if uv else min(9, spp); y.use_denoising = not uv; y.use_adaptive_sampling = not uv; y.pixel_filter_type = 'BOX' if uv else 'BLACKMAN_HARRIS'; y.filter_width = .01 if uv else 1.5
-    r.resolution_percentage = round(scale * (200 if uv else 100)); r.image_settings.color_depth = '32' if uv else '16'; r.image_settings.exr_codec = 'ZIP'; w.node_tree.nodes['Background'].inputs[1].default_value = 0 if uv else .10
+    r.resolution_percentage = round(scale * (200 if uv else 100)); r.image_settings.color_depth = '32' if uv else '16'; r.image_settings.exr_codec = 'ZIP'; w.node_tree.nodes['Background'].inputs[1].default_value = 0 if uv else (.22 if os.environ.get('TABLE') else .10)
     for n in ('pane', 'pane-edge', 'screen-edge', 'picture-edge'): D.objects[n].hide_render = uv or n != 'pane'
     r.use_motion_blur = False
 

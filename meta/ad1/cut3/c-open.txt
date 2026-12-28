@@ -1,0 +1,21 @@
+// The opening, beats 16 to 24 (one pass, 2 bars): three words' boxes on one canvas, played left to right.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set analyserCeiling -20
+set density 512
+set contrast 55
+set rangeLow 100
+text THIS 0.0 0.25 860 4300 0
+text TEXT 0.0 0.25 185 900 0
+text IS 0.25 0.5 860 4300 0
+text THE 0.25 0.5 185 900 0
+text SYNTH 0.505 0.995 185 4300 0
+start 0
+place 1000,740
+until 2
+key b
+until 15.4
+roll on
+until 24.6
