@@ -92,6 +92,7 @@ What Ad H taught. Start from `meta/v3` (`build.sh`): the plug-ins filmed while t
 - **What the owner asked for after five other tries**: three short 3D shots of the plug-in itself, macro to whole, and between them the real window being used. Not 3D sound waves ("nobody gives a single fuck"), not a film that is all 3D, not one with none, not a flat screenshot tilted in space
   ("looks like shit"), not a line of orange text as the opening ("looks fucking horrible").
 - **Text and pictures belong on the plug-in's own screen**, in 3D too, never as 3D letters beside it.
+- **The ending**: AnyMeans' own mark on ArtFreq (left), "AnyMeans" cut out on ArtFreq FX (right), both in 3D, and the camera goes back until they stand where the end card's windows are. The end card shows the brand, not the example text.
 - **When they name an earlier version, rebuild that one**: its song, words and timing to the picture. Change only what they named.
 - **Sketch first.** One picture, eight simple panels with their words, five minutes, then wait for the owner's OK. Three stories were thrown away on Ad H; each would have cost a render.
 - **Know the two products**: ArtFreq adds sound (text, drawings, images). ArtFreq FX does the same drawing but takes sound out of the song. Never let one look like the only one that can do something. The same word

@@ -207,7 +207,7 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
 
 ## Ad H: `ad-artfreq-meta-tag.mp4` and `ad-artfreq-meta-face.mp4` (paid ads for Meta: Reels, Stories, feed)
 
-1080 x 1920, 21.3 s (12 bars at 135 BPM), two ads to test against each other. The owner asked for exactly this: the timing, song, words and end card of the first version (commit 7927ab2), with the plug-ins really being used and the plug-ins as 3D objects in place of 3D sound waves. Everything is in `meta/v3`.
+1080 x 1920, 24.9 s (14 bars at 135 BPM), two ads to test against each other. The owner asked for exactly this: the timing, song, words and end card of the first version (commit 7927ab2), with the plug-ins really being used and the plug-ins as 3D objects in place of 3D sound waves. Everything is in `meta/v3`.
 
 | Pictures | `tag` | `face` | Picture |
 | --- | --- | --- | --- |
@@ -217,11 +217,15 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
 | 213 - 319 | "It adds drawings and images too": HEY typed, a smiley drawn, the image dropped in | "It adds text and drawings too", the same | the real window |
 | 320 - 426 | "ArtFreq FX cuts it out of the beat": Carve clicked, + Text clicked, the tag typed | the same | the real window |
 | 427 - 479 | the letters cut out of the beat | the same | 3D ArtFreq FX |
-| 480 - 639 | "Add with ArtFreq", "Cut out with ArtFreq FX", then the end card | the same | both real windows, playing |
+| 480 - 532 | "Add with ArtFreq", "Cut out with ArtFreq FX" | the same | both real windows, playing |
+| 533 - 586 | AnyMeans' AM mark, from the A to the whole | the same | 3D ArtFreq |
+| 587 - 639 | "AnyMeans" cut out of the beat; the camera goes back until both plug-ins stand side by side, the mark on the left, the name on the right | the same | 3D ArtFreq FX and ArtFreq |
+| 640 - 746 | the end card: the 3D plug-ins have stopped exactly where its two windows are and become the real ones | the same | both real windows, playing |
 
-- **Real**: each window is one recording of the plug-in (`i-tag`, `i-cut`, `j-*`: one script a take), whole or closer, never cut up and put together again. What is on the 3D plug-ins' screens is also a recording of the plug-in (`o-*`, `d-*`, `c-tag`), playing the sound you hear.
+- **Real**: each window is one recording of the plug-in (`i-tag`, `i-cut`, `j-*`: one script a take), whole or closer, never cut up and put together again. What is on the 3D plug-ins' screens is also a recording of the plug-in (`o-*`, `d-*`, `c-tag`, `e-logo`, `e-name`), playing the sound you hear.
 - **Styling**: the plug-ins' metal, knobs and glass in 3D. The plug-ins have no 3D view.
 - **Why ArtFreq FX opens the ads**: its canvas shows the beat and the drawing together (Carve + Draw). ArtFreq's shows only what ArtFreq plays, and "in this beat" over it was false advertising, in the owner's words.
+- **The name is cut over 4 bars, not 2**: eight letters in 2 bars are too narrow and get lost between the kicks.
 - **How the 3D shots are made**: `plate.py` renders the unlit plug-in on a few pictures and, for every picture, where each point of the window is; `film3d.py` lays the recording on it, with the lens and motion blur that belong to it. Another recording on the same shot takes a minute, not hours.
 - **Added in the edit** (`edit.py`, `../edit_h.py`): the pointer where the real one was, a ring when it clicks, the thumbnail of the file being carried, how close the view is, words, end card. ArtFreq FX is shown 3 pictures late: its playhead runs ahead of what is heard.
 - **Added to the sound** (`mix.py`): a laptop key under each typed letter, 3 dB less bass for phones, a limiter, ArtFreq's level against the song. -14 LUFS.
@@ -231,7 +235,7 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
 - **The face**: MakeHuman's head with its eyes open (CC0), `face_open.py`. **Emblems**: Simple Icons (the files are CC0; the marks belong to Apple, Microsoft and Linux's Tux to Larry Ewing).
 - **Music**: "21", Arulo, Mixkit 445 (free licence: online ads are allowed; not TV, radio or games). Keys: Mixkit 2531. Neither is in this repository.
 - **Thrown out by the owner**: 3D pictures of the sound (`scene_h.py`, `h-*.txt`), the version with Audacity (`audacity`, `edit_h.py`'s own shots), and the three cuts in `ad1`, the last of which opened on orange text.
-- Build: `meta/v3/build.sh <ArtFreqAdReel> <song.wav> <2531.wav> <work dir>`, about 25 minutes on 4 cores.
+- Build: `meta/v3/build.sh <ArtFreqAdReel> <song.wav> <2531.wav> <work dir>`, about 40 minutes on 4 cores.
 
 ## How it is made
 

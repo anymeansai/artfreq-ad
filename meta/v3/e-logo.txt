@@ -1,0 +1,17 @@
+// ArtFreq with AnyMeans' own mark on its canvas: the last 3D shot and the end card.
+// The song's clock: beat 24 is the ad's first picture. On screen from beat 64 to 80.
+plugin instrument
+set length 3
+set repeat 1
+set analyserFft 0
+set density 320
+set contrast 45
+set analyserCeiling -20
+set rangeLow 300
+set rangeHigh 20000
+picture hero/assets/img/anymeans-mark.png .16 .84 330 18500
+start 160
+place @0.985,130
+until 63.2
+roll on
+until 80.7

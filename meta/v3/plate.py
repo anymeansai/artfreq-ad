@@ -1,7 +1,7 @@
 """The 3D windows of ArtFreq and ArtFreq FX with nothing lit on them, and maps of which point of the window every pixel shows.
 film3d.py lays the plug-in's real pictures there.   python3 plate.py <out dir> <shot of cam.py> <base|map> <samples> [pictures 0,6,12-20] [mat.png density contrast level: ArtFreq's lit parts and knobs]"""
 import json, math, os, sys, bpy, numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/../../hero/scene']
 import rig, cam
 out, name, what, spp = sys.argv[1:4] + [int(sys.argv[4])]; S = cam.SHOTS[name]; win = S['win']; WW, HH = cam.SIZE[win]; scale = float(os.environ.get('SCALE', 1)); D = bpy.data; frames = []
@@ -48,7 +48,9 @@ c = sc.camera; c.animation_data_clear(); c.data.animation_data_clear(); c.rotati
 
 
 def look(i):
-    pos, to, lens, roll, stop = cam.cam(name, i); c.location = pos; rig.aim(c, to, roll); c.data.lens = lens; d = c.data.dof; d.use_dof = stop > 0 and what == 'base'; d.aperture_fstop = stop or 8; d.focus_distance = (Vector(to) - c.location).length
+    pos, to, lens, roll, stop = cam.cam(name, i); c.location = pos; rig.aim(c, to, roll)
+    if 'put' in S: z = (Vector(pos) - Vector(to)).normalized(); x = Vector((0, 1, 0)).cross(z).normalized(); c.rotation_quaternion = Matrix((x, z.cross(x), z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), roll)          # rig.aim has no upright for a camera that looks straight at the window
+    c.data.lens = lens; d = c.data.dof; d.use_dof = stop > 0 and what == 'base'; d.aperture_fstop = stop or 8; d.focus_distance = (Vector(to) - c.location).length
     t = i / S['n']; sweep.location = (-7 + 14 * t, 3.4, 5.2); rig.aim(sweep, (-5 + 10 * t, .4, 0)); bpy.context.view_layer.update()          # a softbox carried across
 
 

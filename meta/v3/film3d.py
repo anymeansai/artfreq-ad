@@ -36,9 +36,20 @@ class Three:
             x, y, _ = s.see(s.read('cam', d, k), u, size); im = s.read('base', d, k); q = im.shape[0] / H; out = out + min(1., w) * cv2.remap(im, (x + .5) * q - .5, (y + .5) * q - .5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         return out * (u[..., 2] > 1)[..., None]
 
-    def frame(s, d, f, im, seed=0):
+    def frame(s, d, f, im, seed=0): return s.finish(s.lay(d, f, im), seed)
+
+    def pair(s, a, b, seed=0):
+        """two windows that stand side by side, seen by one camera: (shot, picture, recorded picture) each"""
+        A, B = (s.lay(*v, ground=False) for v in (a, b)); return s.finish(A[..., :3] + B[..., :3] + s.ground * np.clip(1 - A[..., 3:] - B[..., 3:], 0, 1), seed)
+
+    @staticmethod
+    def finish(a, seed): return np.clip(grade(a, seed, bloom_amount=.06, vignette=.12, ca=0, grain=.008), 0, 1).astype(np.float32)
+
+    def lay(s, d, f, im, ground=True):
         shot = C.SHOTS[d]; size = C.SIZE[shot['win']]; af = shot['win'] == 'af'; u = s.read('map', d, f); M = s.read('cam', d, f); h0, w0 = im.shape[:2]
-        rows = np.flatnonzero(u[:, ::8, 2].max(1) > 1); r0, r1 = rows[0] // 2 * 2, rows[-1] // 2 * 2 + 2; u = u[r0:r1]; k = u[..., 2]          # only the rows the window is in
+        rows = np.flatnonzero(u[:, ::8, 2].max(1) > 1)
+        if not len(rows): return np.zeros((H, W, 4), np.float32)          # not in the picture yet
+        r0, r1 = rows[0] // 2 * 2, rows[-1] // 2 * 2 + 2; u = u[r0:r1]; k = u[..., 2]          # only the rows the window is in
         lin = cv2.LUT(im, TO_LIN); on = TABLE[im.max(2), im.min(2)]
         if af:
             for cx in (62, 142, 222): cv2.circle(on, (round(cx * w0 / 1120), round(661.5 * w0 / 1120)), round(25.5 * w0 / 1120), 0, -1)          # the knobs are Blender's
@@ -51,13 +62,13 @@ class Three:
             levels = [0, 1.5, 3, 6, 12]; stack = [light] + [cv2.GaussianBlur(light, (0, 0), v / 1.9) for v in levels[1:]]; out = np.zeros_like(light); i = np.interp(r, levels, range(5))
             for j, v in enumerate(stack): out += v * np.clip(1 - np.abs(i - j), 0, 1)[..., None].astype(np.float32)
             light = out
-        a = small(s.metal(d, f, u, size)) + light + s.ground * (1 - small((k > 1).astype(np.float32)))[..., None]
+        there = small((k > 1).astype(np.float32))[..., None]; a = small(s.metal(d, f, u, size)) + light; a = a + s.ground * (1 - there) if ground else np.concatenate([a, there], 2).astype(np.float32)
         v = [q if os.path.exists(f'{s.plates}/{d}/{q:04d}.json') else None for q in (f - 1, f + 1)]
         if any(q is not None for q in v):                              # half a picture's exposure, along the way every point moves
             A, B = (s.read('cam', d, q) if q is not None else M for q in v); n = sum(q is not None for q in v); X0, Y0, _ = s.see(A, u1, size); X1, Y1, _ = s.see(B, u1, size); dx, dy = (np.where(solid, g, 0).astype(np.float32) / n * .5 for g in (X1 - X0, Y1 - Y0))
             if max(np.percentile(np.abs(dx), 99), np.percentile(np.abs(dy), 99)) > .8:
                 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); T = np.linspace(-.45, .45, 9, dtype=np.float32); a = a.astype(np.float32); a = sum(cv2.remap(a, xx + dx * t, yy + dy * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for t in T) / len(T)
-        return np.clip(grade(a, seed, bloom_amount=.06, vignette=.12, ca=0, grain=.008), 0, 1).astype(np.float32)
+        return a
 
 
 if __name__ == '__main__':                                             # python3 film3d.py <takes> <plates> <out dir> <shot> <take> <late> <pictures 0,20,40>
