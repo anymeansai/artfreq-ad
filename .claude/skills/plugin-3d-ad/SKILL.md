@@ -87,24 +87,26 @@ What went wrong: a pointer left on a control covers it (park it on empty canvas,
 
 ## A paid ad (Meta)
 
-What Ad H taught. Start from `meta/`: it is the fastest way to a mixed film (real window and 3D), about 50 minutes of machine time.
+What Ad H taught. Start from `meta/`: the plug-ins and Audacity, filmed; about 25 minutes of machine time, 5 for new words or a new cut. No 3D in a paid ad: "nobody gives a single fuck about seeing a 3D render of a sound wave".
 
 - **Sketch first.** One picture, eight simple panels with their words, five minutes, then wait for the owner's OK. Three stories were thrown away on Ad H; each would have cost a render.
 - **Know the two products**: ArtFreq adds sound (text, drawings, images). ArtFreq FX does the same drawing but takes sound out of the song. Never let one look like the only one that can do something. The same word
   added by one and cut out by the other shows it without a lesson.
 - **No stories with invented people** ("Sam's copy", "Kyle's copy": "fucking terrible").
-- **The first picture has everything in it**: the word whole and readable at picture 0, the beat already moving.
-- **Micro, then macro**: start inside one letter or on one eye, then pull back to the whole. One move a shot.
-- **Show somebody using it in both windows**: click, type, draw, drop. Parts of the window under each other, each as wide as the words: title bar, text box, canvas (`edit_h.Film.rows`).
+- **The first picture has everything in it, and nothing that is not true**: the word whole and readable at picture 0, the beat already moving. "In this beat" over ArtFreq's own window was false advertising to the owner, because its canvas shows only
+  ArtFreq: "if the beat was playing at the same time, you'd see it". So the finished beat is shown in a real spectrogram program, really playing (`meta/audacity`). The file it plays is the sound of the ad (`mix_h.py --beats`), written again and filmed again whenever a level changes.
+- **The window whole, then closer.** Start on the whole window, go closer when it plays. A close start cut the big letters off ("ext", half an H) in the first look at the product, and a test viewer scrolled on there.
+- **Show somebody using it in both windows**: click, type, draw, drop, for most of the film. Every window is one real picture of it, whole or closer. **Never cut parts out of a window and arrange them again**: "FAKE parts instead of the real plug-in ... NO FALSE ADVERTISING".
+- **Give the hand time**: about 10 pictures between a cut and the first click, a ring round the pointer that stays with it in a drag, a file carried in from the edge of the frame for a second.
+- **The same word, font and picture in every shot**: the letters cut out were once in another font than the letters added, and the face in the spectrogram was not the one dragged in.
 - **The safe area of a paid Reel is much smaller: x 66-1014, y 285-1248.** Meta's own words and button cover the rest. Draw the two lines into every contact sheet.
-- **Letters cut into a song** are only readable when they are wide and low: the word over two full bars, 170 to 5000 Hz, Depth -80. In 3D: look down steeply (66 to 74 degrees), close the song's own small gaps, and take the shape of
-  the cut from steady noise through the same take.
-- **Letters that stand up hide themselves.** Up over the top on the beat, then settle; what stands beside them half as high; seven units deep for a wide word, so that it fills a tall screen.
-- **3D and window must be the same picture at the cut**: `scene_h.Open` ends looking straight down at a plain exactly where the next window has its canvas.
+- **Letters cut into a song** are only readable when they are wide and low: the word over two full bars, 170 to 5000 Hz, Depth -80.
+- **"Cuts it out of the beat" was read as "removes a producer tag"**, which ArtFreq FX does not do. Name what is cut: "cuts letters out of the beat". Try a doubtful caption on fresh readers who see only the pictures.
+- **Two tracks in Audacity: solo the one that is heard**, or both play. Film it, and the plug-ins, with nothing else running: a busy machine once drew a stray stroke across a smiley. Look at every picture of a drawing take.
 - **The drop has to get louder**, also above 500 Hz: big half-typed letters just before it are loud (-5 dB for that take).
 - **Look at the three pictures before and after every cut**: a canvas that starts its next pass or redraws there looks like a stutter (`Film.HOLD`). Half letters of a repeating tag at the edge read as a typo.
-- **Mix for phones**: 3 dB less bass under the limiter, the limiter at -2.5 dB (AAC adds a decibel).
-- **What moves in a window must be heard.** A playhead crossing a face with no sound is a false picture.
+- **Mix for phones**: 3 dB less bass under the limiter, the limiter at -2.5 dB (AAC adds a decibel). The picture's own sound may be 2 to 5 dB over the song between 400 Hz and 10 kHz; at 8 the face was the loudest thing in the ad. Typing sounds stay under a cut, or nobody hears it.
+- **What moves in a window must be heard.** A playhead crossing a face with no sound is a false picture. It goes for the small windows on the end card too.
 - **The end card they approved**: emblem and name; VST3 • AU; under it, on a line of its own, the emblems of the three systems (words on the same line: "sloppy as fuck"); the site; small under it "No subscription"; the two windows
   side by side; "ArtFreq is included with ArtFreq FX" ("ArtFreq Pro comes with both" was not liked).
 - **Never promise** that something is inaudible, survives an upload, or protects a beat. Prices never, even in a paid ad.

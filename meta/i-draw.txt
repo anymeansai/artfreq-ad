@@ -1,4 +1,5 @@
-// ArtFreq, an empty canvas: the brush is clicked, a smiley drawn, an image carried in and pulled large, each just ahead of the playhead.
+// ArtFreq, an empty canvas: the brush is clicked, a smiley drawn, an image carried in from outside the window and pulled large, each just ahead of the playhead.
+// The hand rests for a moment after the cut, so that the eye has found it before it clicks.
 // The song's clock: beat 24 is the ad's first picture. The window is on screen from beat 40 to 48.
 plugin instrument
 set length 3
@@ -11,30 +12,30 @@ set rangeLow 300
 start 160
 brush 28 50 100
 place @0.085,13500
-until 39.8
+until 39.9
 roll on
-until 39.85
-move tool-brush 0.35
+until 40.25
+move tool-brush 0.5
 click
-move @0.32,10500 0.3
+move @0.36,10500 0.3
 down
-path 0.22 0.32,5400
+path 0.2 0.36,5400
 up
-move @0.46,10500 0.22
+move @0.50,10500 0.2
 down
-path 0.22 0.46,5400
+path 0.2 0.50,5400
 up
-move @0.235,2500 0.3
+move @0.275,2500 0.28
 down
-trace 1.25 0.265,1350 0.32,790 0.39,630 0.46,790 0.515,1350 0.545,2500
+trace 1.0 0.305,1350 0.36,790 0.43,630 0.50,790 0.555,1350 0.585,2500
 up
-move 604,752 0.5
+move 1150,430 0.42          // out of the picture, where the file is
 carry meta/face.png
-move @0.731,800 0.48
+move @0.741,800 0.95
 drop
-move box-tr 0.35
+move box-tr 0.3
 down
-move @0.975,16000 0.5
+move @0.985,16000 0.45
 up
 move 1088,602 0.95
 until 48.4

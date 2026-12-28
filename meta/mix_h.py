@@ -1,13 +1,13 @@
 """The sound of the two Meta ads.   python3 mix_h.py <song.wav> <takes dir> <out dir> [keys.wav]
 Writes mix-tag.wav and mix-face.wav, and with --beats the finished beat that the spectrogram program opens and plays in the first shot and near the end.
-ArtFreq is an instrument, so its sound is simply added to the song; from beat 24 to 34 the song goes through ArtFreq FX.
+ArtFreq is an instrument, so its sound is simply added to the song; from beat 24 to 34 and from 40 on (the end card, where its window runs) the song goes through ArtFreq FX.
 Nothing is done to what the plug-ins put out but level; over the sum lie 3 dB less bass and one limiter."""
 import sys
 import numpy as np, soundfile as sf
 SR, B, FR = 48000, 60 / 135, 1600
 N = 640 * FR; AT = 24                                                   # the ad starts 24 beats into the prepared song
 START = 160 * FR                                                        # "start" in the takes' scripts: where their -ad.wav begins on the song's clock
-TAG, TYPE, FACE, PICS = 1., -5., 4., -1.                                   # dB over what ArtFreq puts out at its default level; TYPE: the big half-typed letters, or they are louder than the drop after them
+TAG, TYPE, FACE, PICS = 1., -5., 1., -1.                                   # dB over what ArtFreq puts out at its default level; TYPE: the big half-typed letters, or they are louder than the drop after them
 EARLY = 3                                                               # the face stands in the second half of ArtFreq's two bars; in the first shot they begin 3 beats earlier, so that it is heard at once
 
 
@@ -22,7 +22,7 @@ def take(d, n, at, a, b, soft=.006):
 
 
 KEYS = [(6 + .28 * i, 0) for i in range(11)]                                # beat of the ad, dB: PROD BY, Enter, YOU
-CUTS = [((p + 3) * 3 / 40, -2) for p in (350, 353, 355, 358, 361, 364, 366, 369, 372, 375, 378)]          # the tag again, in ArtFreq FX (its pictures come 3 later, see edit_h.Film.FX)
+CUTS = [((p + 3) * 3 / 40, -8) for p in (350, 353, 355, 358, 361, 364, 366, 369, 372, 375, 378)]          # the tag again, in ArtFreq FX (its pictures come 3 later, see edit_h.Film.FX); quieter, or they cover what is cut out
 HEY = [(b, -2) for b in (16.58, 16.80, 16.95)]
 HITS = (4.17, 5.61, 8.20, .695, 1.175, 1.975, 3.175)                    # seconds of single keys in the recording
 
@@ -55,7 +55,7 @@ def limiter(x, top):
 def layers(song, d):
     """the ad's two versions, before the limiter: {name: (song or ArtFreq FX, ArtFreq)}"""
     g = lambda v: 10 ** (v / 20); y = sf.read(song, dtype='float32')[0][beats(AT):beats(AT) + N]; t = (np.arange(N) / SR / B)[:, None]
-    k = np.clip((t - 24) / .012 + .5, 0, 1) * np.clip((34 - t) / .012 + .5, 0, 1); base = y * (1 - k) + take(d, 'i-cut', 24, 0, 40) * k
+    k = np.clip((t - 24) / .012 + .5, 0, 1) * np.clip((34 - t) / .012 + .5, 0, 1) + np.clip((t - 40) / .012 + .5, 0, 1); base = y * (1 - k) + take(d, 'i-cut', 24, 0, 48) * k
     rise = g(TYPE + (TAG - TYPE) * np.clip((t - 11.9) / .1, 0, 1))                                                            # the tag at its full level from the drop on
     end = take(d, 'i-play-tag', 24, 34, 48) * g(TAG)
     tag = take(d, 'i-play-tag', 24, 0, 5) * g(TAG) + take(d, 'i-tag', 24, 5, 16) * rise + take(d, 'i-draw', 24, 16, 24) * g(PICS) + end

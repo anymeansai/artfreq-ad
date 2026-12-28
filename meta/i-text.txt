@@ -13,32 +13,31 @@ key b
 brush 26 50 100
 key v
 place 832,380            // where i-face.txt ends
-until 39.7
+until 39.9
 roll on
-until 39.86
-move inspector-add-text 0.4
-until 40.2
+until 40.25
+move inspector-add-text 0.5
 click
-until 40.59
-type HEY 0.2
+until 41.1
+type HEY 0.26
 expect HEY
-move box-tr 0.45
+move box-tr 0.3
 down
-move @0.49,16000 0.7
+move @0.49,16000 0.5
 up
-move tool-brush 0.53
+move tool-brush 0.47
 click
-move @0.727,9000 0.6
+move @0.727,9000 0.42
 down
-path 0.3 0.727,9000 0.727,4700
+path 0.24 0.727,9000 0.727,4700
 up
-move @0.858,9000 0.3
+move @0.858,9000 0.24
 down
-path 0.3 0.858,9000 0.858,4700
+path 0.24 0.858,9000 0.858,4700
 up
-move @0.64,2400 0.37
+move @0.64,2400 0.3
 down
-path 0.82 0.64,2400 0.69,1200 0.7925,760 0.895,1200 0.945,2400
+path 0.88 0.64,2400 0.69,1200 0.7925,760 0.895,1200 0.945,2400
 up
 move 960,572 0.8
 until 48.4

@@ -52,7 +52,7 @@ class Words:
     def __init__(s, ad):
         t = comp.T; comp.T = 288; w = lambda rows, k=94, d=104: comp.words(rows, k, d); l = lambda rows, k=88, d=98: comp.lit(rows, k, d); tag = ad == 'tag'
         s.all = [(0, USE - 1, w(('We hid a producer tag', 'in this beat'), 86, 98) if tag else w(('We hid a face', 'in this beat')), 'cut'), (USE, PICS - 1, l(('ArtFreq adds it', 'to the beat')), 'play'),
-                 (PICS + 3, CUT - 1, l(('It adds drawings', 'and images too') if tag else ('It adds text', 'and drawings too')), 'play'), (CUT + 3, SPEC - 1, l(('ArtFreq FX cuts it', 'out of the beat')), 'play'),
+                 (PICS + 3, CUT - 1, l(('It adds drawings', 'and images too') if tag else ('It adds text', 'and drawings too')), 'play'), (CUT + 3, SPEC - 1, l(('ArtFreq FX cuts letters', 'out of the beat'), 86, 98), 'play'),
                  (SPEC, END - 1, w(('You can see it', 'in a spectrogram')), 'cut')]
         comp.T = t; s.card = s.end()
 
@@ -101,9 +101,9 @@ class Film:
             px, py, down, kind = p; cx, cy = X0 + (px - x) * z, Y0 + (py - y) * z
             if kind != 'none' and (X0 - 60 <= cx <= X0 + pw + 60 and Y0 - 4 <= cy <= Y0 + ph + (110 if py > h or kind == 'file' else -8)):
                 n = (hand if hand is not None else f) + take.zero
-                for age in range(10):                                                            # a ring where the button went down, as screen recorders draw it
+                for age in range(10):                                                            # a ring round the pointer when the button goes down, as screen recorders draw it; it stays with the pointer in a drag
                     q, r = take.p.get(n - age), take.p.get(n - age - 1)
-                    if q and r and q[2] and not r[2] and q[3] not in ('none', 'file'): s.ring(a, X0 + (q[0] - x) * z, Y0 + (q[1] - y) * z, age); break
+                    if q and r and q[2] and not r[2] and q[3] not in ('none', 'file'): s.ring(a, cx, cy, age); break
                 s.cursor(a, cx, cy, down, kind)
         return a
 
@@ -133,12 +133,12 @@ class Film:
 
     # Single pictures of a window that are not shown, and the one next to it that stands for them (with the true pointer): the plug-in swaps its quick preview for the measured
     # picture and back within two or three pictures, because filming is slower than real time. FX: ArtFreq FX draws its playhead three pictures ahead of what is heard.
-    HOLD = {'i-draw': {234: 233, 235: 233, 264: 263, 265: 263}, 'i-text': {268: 267, 269: 267, 276: 275, 277: 275, 278: 275}}; FX = 3
+    HOLD = {'i-tag': {79: 78, 127: 126}}; FX = 3
 
-    CAM = {'i-tag': ((USE, 1.62, .80), (84, 1.62, .80), (100, 1, .5), (DROP, 1, .5), (DROP + 7, 1.42, .3875)),
+    CAM = {'i-tag': ((USE, 1, .5), (DROP, 1, .5), (DROP + 7, 1.42, .374)),
            'i-face': ((USE, 1, .5), (DROP, 1, .5), (DROP + 7, 1.36, .516)),
-           'i-draw': ((PICS, 1.5, .30), (246, 1.5, .30), (260, 1, .5)),
-           'i-text': ((PICS, 1.62, .80), (222, 1.62, .80), (238, 1, .5)),
+           'i-draw': ((PICS, 1.5, .30), (245, 1.5, .30), (257, 1, .5)),
+           'i-text': ((PICS, 1, .5), (CUT, 1, .5)),
            'i-cut': ((CUT, 1, .5), (DROP * 3, 1, .5))}
 
     def shot(s, f):
@@ -147,7 +147,7 @@ class Film:
         if f < PICS: return see('i-tag' if tag else 'i-face')
         if f < CUT: return see('i-draw' if tag else 'i-text')
         if f < SPEC: return see('i-cut', s.FX)
-        if f < END: return s.win(g, s.take('aud-end-' + s.ad), round(f - 32 * BEAT))
+        if f < END: return s.win(g, s.take('aud-end-' + s.ad), round(f - 32 * BEAT), *((56, TOP, 968) if tag else ()))          # two tracks are taller: a little smaller, or Meta's buttons lie over the lower YOU
         a = s.win(g, s.take('i-play-tag'), f, 66, 762, 466, False); return s.win(a, s.take('i-cut'), f - s.FX, 548, 762, 466, False)
 
     def frame(s, f):

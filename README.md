@@ -214,19 +214,20 @@ without words, the recordings) is in `hero/saved/`. How to make the next one: `.
 | 0 - 66 | "We hid a producer tag in this beat": the finished beat, open in Audacity's spectrogram and playing | "We hid a face in this beat": the same with the face | that beat |
 | 67 - 212 | "ArtFreq adds it to the beat": Add Text clicked, PROD BY YOU typed, two corners pulled; on the drop (160) the view moves in and it plays | the same words: the image carried in, dropped, pulled large | the song, and ArtFreq playing what you see |
 | 213 - 319 | "It adds drawings and images too": the brush clicked, a smiley drawn, the image dropped in | "It adds text and drawings too": Add Text, HEY, the brush, a smiley | the same |
-| 320 - 453 | "ArtFreq FX cuts it out of the beat": Carve clicked, + Text clicked, the tag typed, the beat dark where the letters are | the same | the song through ArtFreq FX |
+| 320 - 453 | "ArtFreq FX cuts letters out of the beat": Carve clicked, + Text clicked, the tag typed, the beat dark where the letters are | the same | the song through ArtFreq FX |
 | 454 - 532 | "You can see it in a spectrogram": both finished beats in Audacity, the tag added and the tag cut out; the first one is soloed and heard | the beat with the face | the soloed track |
-| 533 - 639 | ArtFreq, VST3 • AU, the emblems of macOS, Windows and Linux, anymeansaudio.com, No subscription, both whole windows, "ArtFreq is included with ArtFreq FX" | the same | the song and ArtFreq playing the tag |
+| 533 - 639 | ArtFreq, VST3 • AU, the emblems of macOS, Windows and Linux, anymeansaudio.com, No subscription, both whole windows, "ArtFreq is included with ArtFreq FX" | the same | the song through ArtFreq FX, and ArtFreq playing the tag: what both windows show |
 
 - **Real**: every window is shown as it is on a screen, whole or closer, never cut up. The plug-ins are filmed while they are used (`i-tag`, `i-draw`, `i-face`, `i-text`, `i-cut`: one script a take), on the real song.
   The spectrogram is Audacity 3.4.2 (`meta/audacity`), really playing the very sound of the ad: `mix_h.py --beats` writes the files it opens. Its settings are ones anybody can choose (logarithmic, 80 Hz to 16 kHz, window 4096, range 52 or 60, gain 29 or 33).
 - **Why a spectrogram opens the ads**: ArtFreq's own canvas shows only what ArtFreq plays. "In this beat" over that window was false advertising, in the owner's words, because the beat is not in the picture.
 - **In the face's first shot** ArtFreq's two bars begin 3 beats earlier than in the shot where it is made, so that the face is heard at once.
-- **Added in the edit** (`edit_h.py`): the pointer (a window never contains it) where the real one was, a ring where it clicks, the thumbnail of the file being carried, how close the view is, words, end card.
+- **Added in the edit** (`edit_h.py`): the pointer (a window never contains it) where the real one was, a ring round it when it clicks, the thumbnail of the file being carried, how close the view is, words, end card.
   A few single pictures of a canvas are replaced by the one next to them (`Film.HOLD`), where it swaps its quick preview and its measured picture back and forth only because filming is slower than real time. ArtFreq FX is shown 3 pictures late: its playhead runs ahead of what is heard.
-- **Added to the sound**: a laptop key under each typed letter, 3 dB less bass for phones, a limiter. -14 LUFS.
+- **Added to the sound**: a laptop key under each typed letter, 3 dB less bass for phones, a limiter, and ArtFreq's level against the song, as with a track's fader (letters while they are typed -5 dB, tag and face +1, drawings -1). -14 LUFS.
 - **True, and checked in the product**: ArtFreq Pro is the edition with ArtFreq FX and it contains ArtFreq, which is why the end card may say "included"; one-time purchase; VST3 on all three systems, AU on macOS. ArtFreq FX can add too (Carve + Draw, Draw); the ads do not say so.
-- **Not claimed, and not to be claimed**: that nobody can hear it, that it survives MP3 or an upload, that it protects a beat.
+- **"Cuts it out of the beat"** was the first wording. In a blind test (AI readers, not people) one of two took it for a tool that removes a producer tag, which ArtFreq FX is not; with "cuts letters out of the beat" none did.
+- **Not claimed, and not to be claimed**: that ArtFreq FX takes a tag out of somebody's beat, that nobody can hear it, that it survives MP3 or an upload, that it protects a beat.
 - **Everything that matters is inside x 66-1014, y 285-1248**: Meta puts its own words and buttons over the rest of a paid Reel.
 - **The face**: MakeHuman's head with its eyes open (CC0), `face_open.py`. **Emblems**: Simple Icons (the files are CC0; the marks belong to Apple, Microsoft and Linux's Tux to Larry Ewing).
 - **Music**: "21", Arulo, Mixkit 445 (free licence: online ads are allowed; not TV, radio or games). Keys: Mixkit 2531. Neither is in this repository.
