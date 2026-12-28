@@ -1,4 +1,4 @@
-// Ad 1, pictures 222-318 (beat 32 to 39): a smiley, drawn ahead of the playhead, which then crosses it.
+// Ad 1, pictures 236-318 (beat 33 to 39): a smiley, drawn ahead of the playhead, which then crosses it.
 plugin instrument
 set length 3
 set repeat 1

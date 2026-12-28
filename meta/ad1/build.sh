@@ -9,7 +9,7 @@ ffmpeg -v error -y -ss 7.327 -t 42 -i "$M" -af "volume=-3dB,aresample=48000" -ar
 for t in a-type:3 a-smile:2 a-logo:2 a-end:1.5 a-cut:1.5; do n=${t%:*}
   xvfb-run -a -s "-screen 0 5000x3400x24" "$R" "$W/v" --takes demo --bpm 130 --scale ${t#*:} --song "$W/song.wav" --demo $A/$n.txt | grep -q "All checks passed" || { echo "$n failed"; exit 1; }; done
 metal() { k=$(python3 $A/prep.py "$W/v" a-$1 $3 "$W/$1-mat.png") || exit 1; for w in base map; do python3 $A/plate.py "$W/p/$1" $w $2 "$W/$1-mat.png" $k 14 $4 || exit 1; done; }       # base: the metal, every sixth picture; map: where on the window every pixel is, every picture
-metal type text 80 0-221; metal smile layers 300 222-341; metal logo image 400 329-442          # the mark is let go at picture 335
+metal type text 80 0-235; metal smile layers 300 236-341; metal logo image 400 329-442          # the mark is let go at picture 335
 python3 $A/mix.py "$W/song.wav" "$W/v" "$K" "$W/mix.wav" || exit 1
 for p in 0-150 151-300 301-450 451-580; do python3 $A/film.py "$W/v" "$W/p" "$W/part-$p.mkv" --frames $p & J+=($!); [ ${#J[@]} = 2 ] && { wait ${J[0]} || exit 1; J=("${J[@]:1}"); }; done; for j in ${J[@]}; do wait $j || exit 1; done
 printf "file '%s'\n" "$W"/part-{0-150,151-300,301-450,451-580}.mkv > "$W/parts.txt"

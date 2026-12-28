@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/..')
 import mix_h as h
 SR = 48000; B = 60 / 130; N = 581 * 1600; T0 = 221 * 1600; AT = 16; b = lambda v: round(v * B * SR); ab = lambda v: max(0, b(AT + v) - T0); g = lambda v: 10 ** (v / 20)                  # b, ab: a beat's sample in the song, in the ad
 TYPED = (.4, .9, 1.4, 1.8, 2.2, 2.6, 3.0)                              # beats of the ad
-PARTS = (('a-type', -1, 16, 0), ('a-smile', 16, 23, 0), ('a-logo', 23, 32, -1), ('a-end', 32, 43, -1))      # take, from and to which beat of the ad, dB
+PARTS = (('a-type', -1, 17, 0), ('a-smile', 17, 23, 0), ('a-logo', 23, 32, -1), ('a-end', 32, 43, -1))      # take, from and to which beat of the ad, dB
 
 
 def part(d, n, a, z, fade=.006):

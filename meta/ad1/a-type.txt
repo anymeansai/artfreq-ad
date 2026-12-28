@@ -1,4 +1,4 @@
-// Ad 1, pictures 0-221. The song's clock, 130 BPM: beat 16 is the ad's first picture and the drop; a pass is 8 beats, 3.7 s.
+// Ad 1, pictures 0-235. The song's clock, 130 BPM: beat 16 is the ad's first picture and the drop; a pass is 8 beats, 3.7 s.
 // Before the ad begins: Add text is clicked, its box pulled large, the offered word taken out. Then the word is typed, plays, and Live is clicked.
 plugin instrument
 set length 3
@@ -41,4 +41,4 @@ until 24.5
 click
 until 25.2
 move 1090,300 1.2
-until 32.8
+until 34
