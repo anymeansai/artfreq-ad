@@ -1,4 +1,4 @@
-// ArtFreq, an empty canvas: the picture is carried in from outside the window, dropped and pulled large by its corner; it plays. On screen from beat 40 to 52.
+// ArtFreq, an empty canvas: the picture is carried in from outside the window, dropped and pulled large by two corners; it plays. Then its modes are clicked: Outline, Negative, Original. On screen from beat 40 to 52.
 plugin instrument
 set length 3
 set repeat 1
@@ -14,15 +14,28 @@ until 38.6
 carry meta/t/tiger.png
 until 39.6
 roll on
-until 40.7
-move @0.235,2500 1.7
+until 40.3
+move @0.235,2500 1.5
 drop
-until 43.1
-move box-tr 0.7
-until 44.0
+until 42.4
+move box-tr 0.5
 down
-move @0.53,15800 1.5
+move @0.53,15800 1.1
 up
-until 46.0
-move @0.86,900 1.0
+move box-bl 0.7
+down
+move @0.03,230 0.9
+up
+until 46.1
+move inspector-mode#3 0.8
+click
+until 48.0
+move inspector-mode#2 0.4
+click
+until 49.6
+move inspector-mode#1 0.4
+click
+until 50.6
+move @0.86,900 0.8
+click
 until 52.4

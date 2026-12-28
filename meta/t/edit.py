@@ -13,14 +13,14 @@ USE, CLAWS, DENS, CONT, TEXT, LEVEL, CUT, CUTS, MODES, DEPTH, LOGO, NAME = (P(b)
 ROW, FX = v3.ROW, v3.FX
 THREE = {'x-open': (0, 't-open', FX), 'x-dens': (DENS, 't-density', 0), 'x-level': (LEVEL, 't-level', 0), 'x-cut': (CUT, 't-cut', FX), 'x-depth': (DEPTH, 't-depth', FX), 'x-logo': (LOGO, 't-logo', 0)}
 LATER = {'t-modes': 58, 't-depth': 58}                                 # filmed on the song one bar later (song-bar.wav): four beats are 58.06 pictures
-DRAW, STENCIL = 1235, P(130 - 36)                            # where the modes are clicked
+DRAW, STENCIL = 1250, P(130 - 36)                            # where the modes are clicked
 
 
 class Words(v3.Words):
     def __init__(s):
         t = comp.T; comp.T = 288; w = lambda rows, k=94, d=104: comp.words(rows, k, d); l = lambda rows, k=88, d=98: comp.lit(rows, k, d)
-        s.all = [(0, USE - 1, w(('We hid a tiger', 'in this drop')), 'cut'), (USE, CLAWS - 1, l(('ArtFreq adds images', 'to your song')), 'play'), (CLAWS + 3, DENS - 1, l(('You can draw', 'on it too')), 'play'), (DENS, CONT - 1, l(('Density',)), 'play'),
-                 (CONT, TEXT - 1, l(('Contrast',)), 'play'), (TEXT, LEVEL - 1, l(('It does text too',)), 'play'), (LEVEL, CUT - 1, l(('Level',)), 'play'), (P(68), MODES - 1, l(('ArtFreq FX cuts it', 'out of the song')), 'play'),
+        s.all = [(0, USE - 1, w(('We hid a tiger', 'in this drop')), 'cut'), (USE, CLAWS - 1, l(('ArtFreq adds images', 'to your song')), 'play'), (CLAWS + 3, DENS - 1, l(('You can also draw',)), 'play'), (DENS, CONT - 1, l(('Density',)), 'play'),
+                 (CONT, TEXT - 1, l(('Contrast',)), 'play'), (TEXT, LEVEL - 1, l(('It does text too',)), 'play'), (LEVEL, CUT - 1, l(('Level',)), 'play'), (P(66), MODES - 1, l(('ArtFreq FX cuts it', 'out of the song')), 'play'), (MODES, DRAW - 1, l(('Carve',)), 'play'),
                  (DRAW, STENCIL - 1, l(('Carve + Draw',)), 'play'), (STENCIL, DEPTH - 1, l(('Stencil',)), 'play'), (DEPTH, LOGO - 1, l(('Depth',)), 'play')]
         comp.T = t; s.card = s.end(1226)
 
@@ -31,8 +31,8 @@ class Words(v3.Words):
 
 class Film(e.Film):
     # how close the eye is to a window: (picture, times larger than the whole window, the place across it that stays in the middle), ...
-    CAM = {'t-image': ((USE, 1, .5), (P(14.2), 1, .5), (P(15.6), 1.3, .36)), 't-claws': ((CLAWS, 1.3, .36), (DENS, 1.3, .36)),
-           't-text': ((TEXT, 1, .5), (P(56), 1, .5), (P(57.2), 1.3, .36)), 't-cuts': ((CUTS, 1, .5), (MODES, 1, .5)), 't-modes': ((MODES, 1, .5), (DEPTH, 1, .5))}
+    CAM = {'t-image': ((USE, 1, .5), (P(18.7), 1, .5), (P(19.8), 1.3, .36)), 't-claws': ((CLAWS, 1.3, .36), (DENS, 1.3, .36)),
+           't-contrast': ((CONT, 1.16, .36), (TEXT, 1.16, .36)), 't-text': ((TEXT, 1.16, .36), (P(48.2), 1.16, .36), (P(49.2), 1, .5), (P(56), 1, .5), (P(57.2), 1.3, .36)), 't-cuts': ((CUTS, 1, .5), (MODES, 1, .5)), 't-modes': ((MODES, 1, .5), (DEPTH, 1, .5))}
 
     def __init__(s, takes, plates, words=True):
         super().__init__(takes, 'tag', False); s.words = Words() if words else None; s.solid = Three(plates)
@@ -51,7 +51,7 @@ class Film(e.Film):
         g = s.ground.copy(); see = lambda n, late=0: s.view(g, s.take(n), f - late, s.CAM[n], f - late)
         three = lambda d: (lambda at, take, late: s.solid.frame(d, f - at, s.take(take).picture(f - late)[0], f))(*THREE[d])
         for end, d in ((USE, 'x-open'), (CLAWS, 't-image'), (DENS, 't-claws'), (CONT, 'x-dens'), (TEXT, 't-contrast'), (LEVEL, 't-text'), (CUT, 'x-level'), (CUTS, 'x-cut'), (MODES, 't-cuts'), (DEPTH, 't-modes'), (LOGO, 'x-depth'), (NAME, 'x-logo')):
-            if f < end: return three(d) if d[0] == 'x' else s.win(g, s.take(d), f, 20, 430, 1270) if d == 't-contrast' else see(d, FX if d in ('t-cuts', 't-modes') else 0)
+            if f < end: return three(d) if d[0] == 'x' else see(d, FX if d in ('t-cuts', 't-modes') else 0)
         a, b = s.take('t-logo'), s.take('t-name'); k = float(np.clip((f - END + 5) / 9, 0, 1)); i = min(f - NAME, 53)                    # the 3D plug-ins stop where the real windows are, and become them
         flat = s.win(s.win(g, s.take('t-card'), f, 66, ROW, 466, False), b, f - FX, 548, ROW, 466, False) if k else 0
         if k == 1: return flat

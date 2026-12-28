@@ -16,10 +16,10 @@ start 1460
 place 326,80
 until 119.6
 roll on
-until 120.3
+until 121.3
 move mode#1 0.55
 click
-until 121.6
+until 122.8
 move 430,424 0.9
 until 128.9
 move mode#2 0.8

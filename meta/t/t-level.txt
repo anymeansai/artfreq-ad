@@ -6,8 +6,8 @@ set analyserFft 0
 set analyserCeiling -20
 set rangeLow 200
 set rangeHigh 16000
-set density 400
-set contrast 45
+set density 482
+set contrast 62
 set level -30
 text "WAIT|FOR IT" 0.03 0.97 300 12500 0
 start 980

@@ -1,6 +1,6 @@
 ---
 name: plugin-3d-ad
-description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plug-in, in the style of iZotope Ozone ads, with the plug-in's real window, real sound and licensed music. Use when asked for a new ad, a cutdown, new words or a new scene for ArtFreq, ArtFreq FX, LufsMaxx, Creme or Vocalyst, or when changing Ad E (the hand), Ad F (the face in the song), Ad G (the demo: no 3D, a pointer using the real window) or Ad H (the two paid ads for Meta: a producer tag or a face, added by ArtFreq and cut out by ArtFreq FX).
+description: Make a 3D product video (Reels, TikTok, Shorts) for an AnyMeans plug-in, in the style of iZotope Ozone ads, with the plug-in's real window, real sound and licensed music. Use when asked for a new ad, a cutdown, new words or a new scene for ArtFreq, ArtFreq FX, LufsMaxx, Creme or Vocalyst, or when changing Ad E (the hand), Ad F (the face in the song), Ad G (the demo: no 3D, a pointer using the real window) Ad H (the two paid ads for Meta: a producer tag or a face, added by ArtFreq and cut out by ArtFreq FX) or Ad I (the third one: a tiger in an EDM drop, feature by feature).
 ---
 
 # 3D plug-in ads
@@ -117,6 +117,14 @@ What Ad H taught. Start from `meta/v3` (`build.sh`): the plug-ins filmed while t
 - **The end card they approved**: emblem and name; VST3 • AU; under it, on a line of its own, the emblems of the three systems (words on the same line: "sloppy as fuck"); the site; small under it "No subscription"; the two windows
   side by side; "ArtFreq is included with ArtFreq FX" ("ArtFreq Pro comes with both" was not liked).
 - **Never promise** that something is inaudible, survives an upload, or protects a beat. Prices never, even in a paid ad.
+
+What Ad I taught (`meta/t`, 62.7 s: one feature a shot, 8 to 12 beats each):
+
+- **Ask about the picture first**, in one line and with a real frame of it in the plug-in: searching for animal pictures without a word looked like wasted time to the owner.
+- **A camera that moves round a 3D window needs `up=True`** in `cam.py`, or the window rolls and the sketch does not show it. Look at three rendered pictures of a move before rendering all of it.
+- **No four seconds without something new**, also in a slow ad: when the picture sits on the canvas, click through what else can be done with it.
+- **Read the number under a knob in the finished take.** A pointer that misses the knob films a perfect shot of nothing.
+- **Two takes after each other start as the last one ended**: same dials, same picture, same distance, or it looks like a glitch.
 
 **The film tool**: `expect <text>` in a script fails the take if the text box does not say that. Film with it. Take a window at scale 2 (letters turn purple at 4), and only a close look at a text box at 4.
 

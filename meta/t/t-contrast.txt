@@ -1,4 +1,4 @@
-// The same project: Contrast is turned up, the greys go and the stripes stand out. On screen from beat 72 to 80.
+// The same project: Contrast is turned down, the greys fill the stripes, and up, and they are gone. On screen from beat 72 to 80.
 plugin instrument
 set length 3
 set repeat 1
@@ -6,8 +6,8 @@ set analyserFft 0
 set analyserCeiling -20
 set rangeLow 200
 set rangeHigh 16000
-set density 400
-set contrast 12
+set density 482
+set contrast 45
 picture meta/t/tiger.png 0.03 0.53 230 15800 0
 start 720
 key b
@@ -25,11 +25,14 @@ down
 path 0.6 0.95,12500 0.905,2900 0.83,430
 up
 key v
-place contrast:0.5,0.45
+place contrast:0.64,0.5
 until 71.6
 roll on
-until 73.3
+until 72.6
 down
-move +0,-200 4.4
+move +0,132 1.7
+until 74.7
+move +0,-200 3.4
 up
+move @0.60,230 0.6
 until 80.4

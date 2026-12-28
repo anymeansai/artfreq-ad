@@ -6,8 +6,8 @@ set analyserFft 0
 set analyserCeiling -20
 set rangeLow 200
 set rangeHigh 16000
-set density 400
-set contrast 45
+set density 482
+set contrast 62
 picture meta/t/tiger.png 0.03 0.53 230 15800 0
 start 840
 key b
@@ -25,7 +25,7 @@ down
 path 0.6 0.95,12500 0.905,2900 0.83,430
 up
 key v
-place @0.55,700
+place @0.60,230
 until 79.6
 roll on
 until 80.5

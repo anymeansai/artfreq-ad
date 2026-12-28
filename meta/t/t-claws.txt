@@ -13,26 +13,26 @@ start 440
 place @0.86,900
 until 51.6
 roll on
-until 52.6
-move tool-brush 0.9
+until 52.4
+move tool-brush 0.7
 click
-move 212,74 0.7
-until 54.5
+move 212,74 0.5
 down
-move +16,0 0.8
+move +16,0 0.6
 up
-move @0.69,12500 0.9
-until 56.95
+until 54.4
+move @0.69,12500 0.6
+until 55.0
 down
 path 0.6 0.69,12500 0.645,2900 0.57,430
 up
-move @0.82,12500 0.35
-until 57.95
+move @0.82,12500 0.4
+until 56.2
 down
 path 0.6 0.82,12500 0.775,2900 0.70,430
 up
-move @0.95,12500 0.35
-until 58.95
+move @0.95,12500 0.4
+until 57.4
 down
 path 0.6 0.95,12500 0.905,2900 0.83,430
 up
