@@ -1,14 +1,15 @@
 """The 3D ArtFreq window without anything lit on it, and a map of which point of the window every pixel shows.
 The film puts the plug-in's real pictures there (film.py), so a shot whose camera stands still needs one render, not one a frame.
 
-    python3 plate.py <out dir> <page> <mat.png> <density> <contrast> <level> <spp> <frames>      page: text | layers | image; the three knobs 0 to 1"""
+    python3 plate.py <out dir> <base|map> <page> <mat.png> <density> <contrast> <level> <spp> <frames>      page: text | layers | image; the three knobs 0 to 1"""
 import json, math, os, sys, bpy, numpy as np
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE + '/../../hero/scene', HERE]
 import rig
-from cam import CAM
-out, page, mat = sys.argv[1:4]; knobs = dict(zip(('density', 'contrast', 'level'), map(float, sys.argv[4:7]))); spp = int(sys.argv[7]); scale = float(os.environ.get('SCALE', 1)); frames = []
-for p in sys.argv[8].split(','): a, _, b = p.partition('-'); b, _, st = b.partition(':'); frames += range(int(a), int(b or a) + 1, int(st or 1))
+from cam import CAM, keys
+what = sys.argv.pop(2); out, page, mat = sys.argv[1:4]; knobs = dict(zip(('density', 'contrast', 'level'), map(float, sys.argv[4:7]))); spp = int(sys.argv[7]); scale = float(os.environ.get('SCALE', 1)); frames = []
+for p in (sys.argv[8].split(',')): a, _, b = p.partition('-'); frames += range(int(a), int(b or a) + 1)
+if what == 'base': frames = [f for f in frames if f in keys()]
 bpy.ops.wm.open_mainfile(filepath=HERE + '/../../hero/saved/models/artfreq-window.blend'); sc = bpy.context.scene; D = bpy.data
 w = D.worlds.new('dark'); w.use_nodes = True; b = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); b.inputs[0].default_value = (.055, .055, .06, 1); b.inputs[1].default_value = .10; sc.world = w
 for o in list(D.objects):
@@ -17,10 +18,10 @@ for o in list(D.objects):
     if o.name == 'density-value' or (page != 'layers' and o.name.startswith(('key-i-', 'key-k', 'key-smooth'))) : o.hide_render = True
 
 def lamp(name, loc, to, size, power, color=(1, 1, 1)): o = rig.strip(name, loc, to, size, power, color); return o
-lamp('front', (-3.5, 10.5, 13), (-1, 1.2, 0), (13, 2.2), 1500, (.90, .94, 1)); lamp('low', (4, -9.5, 7), (1, -2.6, 0), (9, 1.2), 420, (1, .80, .62))
+lamp('front', (-3.5, 10.5, 13), (-1, 1.2, 0), (13, 2.2), 1500, (.90, .94, 1)); lamp('low', (4, -9.5, 7), (1, -2.6, 0), (9, 1.2), 420, (1, .80, .62)); sweep = lamp('sweep', (0, 2, 5), (0, 0, 0), (.9, 9), 260, (1, .93, .86))
 dark = D.collections.new('no lamp in the glass'); [dark.objects.link(D.objects[n]) for n in ('pane', 'screen')]
 for l in D.objects:
-    if l.type == 'LIGHT' and l.name in ('front', 'low'):
+    if l.type == 'LIGHT' and l.name in ('front', 'low', 'sweep'):
         l.light_linking.receiver_collection = dark
         for o in dark.collection_objects: o.light_linking.link_state = 'EXCLUDE'
 #    # two long softboxes that the brushed metal shows when it is seen straight on
@@ -37,19 +38,21 @@ r = sc.render; r.resolution_x, r.resolution_y = 1080, 1920; r.engine = 'CYCLES';
 c = sc.camera; c.animation_data_clear(); c.data.animation_data_clear(); c.rotation_mode = 'QUATERNION'; c.data.dof.focus_object = None; c.data.dof.use_dof = False; c.data.sensor_fit = 'VERTICAL'; c.data.sensor_height = 36
 
 def look(f):
-    pos, to, lens, roll = CAM(f); c.location = pos; rig.aim(c, to, roll); c.data.lens = lens; bpy.context.view_layer.update()
+    pos, to, lens, roll, stop, t = CAM(f); c.location = pos; rig.aim(c, to, roll); c.data.lens = lens; d = c.data.dof; d.use_dof = stop > 0 and what == 'base'; d.aperture_fstop = stop or 8; d.focus_distance = (Vector(to) - c.location).length
+    side = 1 if to[0] >= pos[0] else -1; D.objects['front'].data.energy = 1500 if stop == 0 else 260; sweep.location = (to[0] - side * 5 + side * 10 * t, to[1] + 3.2, 4.6); rig.aim(sweep, (to[0] - side * 3 + side * 6 * t, to[1], 0))      # a softbox that is carried along the window
+    bpy.context.view_layer.update()
 
-# the second pass: every material says where on the window it is: u, v, and 100 = plate, 200 = screen, 300 = anything else, less how much of it is an empty socket
+# the map: every material says where on the window it is: x and y (0 to 1), and 10 = plate, 5 = an empty socket in it, 20 = screen, 30 = anything else, plus its height
 swap = []
 for m in D.materials:
     if not m.node_tree or not m.users: continue
     t = m.node_tree; o = next((n for n in t.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output), None)
     if not o or not o.inputs[0].links: continue
-    kind = {'panel': 100, 'plate': 100, 'screen': 200}.get(m.name, 300); e = t.nodes.new('ShaderNodeEmission'); u = t.nodes.new('ShaderNodeUVMap'); u.uv_map = 'UVMap'; s = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(u.outputs[0], s.inputs[0])
-    k = t.nodes.new('ShaderNodeCombineXYZ'); t.links.new(s.outputs[0], k.inputs[0]); t.links.new(s.outputs[1], k.inputs[1]); k.inputs[2].default_value = kind; t.links.new(k.outputs[0], e.inputs[0])
-    if m.name == 'plate':
-        so = next(n for n in t.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name == 'sockets'); q = t.nodes.new('ShaderNodeMath'); q.operation = 'MULTIPLY_ADD'; t.links.new(so.outputs[0], q.inputs[0]); q.inputs[1].default_value = -50; q.inputs[2].default_value = 100; t.links.new(q.outputs[0], k.inputs[2])
-    swap.append((t, o, o.inputs[0].links[0].from_socket, e.outputs[0]))
+    n = lambda k: t.nodes.new('ShaderNode' + k); link = t.links.new; e = n('Emission'); g = n('NewGeometry'); s = n('SeparateXYZ'); link(g.outputs['Position'], s.inputs[0]); k = n('CombineXYZ')
+    for i, (mul, add) in enumerate(((1 / 11.2, .5), (1 / 7.2, .5), (1, {'panel': 10, 'plate': 10, 'screen': 20}.get(m.name, 30)))):
+        q = n('Math'); q.operation = 'MULTIPLY_ADD'; link(s.outputs[i], q.inputs[0]); q.inputs[1].default_value = mul; q.inputs[2].default_value = add; link(q.outputs[0], k.inputs[i])
+        if i == 2 and m.name == 'plate': so = next(v for v in t.nodes if v.type == 'TEX_IMAGE' and v.image and v.image.name == 'sockets'); w2 = n('Math'); w2.operation = 'MULTIPLY_ADD'; link(so.outputs[0], w2.inputs[0]); w2.inputs[1].default_value = -5; link(q.outputs[0], w2.inputs[2]); link(w2.outputs[0], k.inputs[2])
+    link(k.outputs[0], e.inputs[0]); swap.append((t, o, o.inputs[0].links[0].from_socket, e.outputs[0]))
 
 def passes(uv):
     for t, o, a, e in swap: t.links.new(e if uv else a, o.inputs[0])
@@ -59,7 +62,7 @@ def passes(uv):
     r.use_motion_blur = False
 
 os.makedirs(out, exist_ok=True)
-for uv in (False, True):
+for uv in (what == 'map',):
     passes(uv)
     for f in frames:
         p = f'{out}/{f:04d}-{"uv" if uv else "base"}.exr'

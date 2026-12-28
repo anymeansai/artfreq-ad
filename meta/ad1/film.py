@@ -9,10 +9,10 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE + '/..', HERE + '/../../demo', HERE + '/../../hero/tools', HERE]
 import comp, edit_h as e
 from look import read_exr, grade
-from cam import PULL
-W, H = 1080, 1920; FRAMES, SMILE, LOGO, END = 581, 222, 319, 443; ZERO = 221          # picture 221 of the prepared song (130 BPM) is the ad's first, half a picture before beat 16
+from cam import CAM, keys, shot
+W, H = 1080, 1920; FRAMES, SMILE, LOGO, MARK, END = 581, 222, 319, 360, 443; ZERO = 221          # picture 221 of the prepared song (130 BPM) is the ad's first, half a picture before beat 16
 POWER = 1.45                                                       # how bright the canvas is
-WORDS = [(111, 221, ('you can see it', 'in a spectrogram')), (LOGO + 34, END - 1, ('text, drawings,', 'images.'))]
+WORDS = [(111, 221, ('you can see it', 'in a spectrogram')), (MARK, END - 1, ('text, drawings,', 'images.'))]
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
 
@@ -36,32 +36,54 @@ class Film:
 
     def take(s, n): return s.t.setdefault(n, None) or s.t.__setitem__(n, Cuts(s.takes, n)) or s.t[n]
 
-    def plate(s, d, f):
-        if (d, f) not in s.pl:
-            if len(s.pl) > 5: s.pl.clear()
-            b = read_exr(f'{s.plates}/{d}/{f:04d}-base.exr'); u = read_exr(f'{s.plates}/{d}/{f:04d}-uv.exr'); b = b if b.shape[0] == H else cv2.resize(b, (W, H), interpolation=cv2.INTER_CUBIC); u = u if u.shape[0] == 2 * H else cv2.resize(u, (2 * W, 2 * H), interpolation=cv2.INTER_NEAREST)
-            s.pl[d, f] = b, u, np.array(json.load(open(f'{s.plates}/{d}/{f:04d}.json')))
-        return s.pl[d, f]
+    def read(s, kind, d, f):
+        if (kind, d, f) not in s.pl:
+            for old in [k for k in s.pl if k[0] == kind][:-4]: del s.pl[old]
+            p = f'{s.plates}/{d}/{f:04d}'; s.pl[kind, d, f] = np.array(json.load(open(p + '.json'))) if kind == 'cam' else read_exr(f'{p}-{"uv" if kind == "map" else "base"}.exr')
+            if kind == 'map' and s.pl[kind, d, f].shape[0] != 2 * H: s.pl[kind, d, f] = cv2.resize(s.pl[kind, d, f], (2 * W, 2 * H), interpolation=cv2.INTER_NEAREST)      # a small trial render
+        return s.pl[kind, d, f]
 
     def shot(s, f):
-        """take, plates, the plate's picture"""
-        if f < SMILE: return 'a-type', 'type', f if PULL[0] < f < PULL[1] else PULL[f >= PULL[1]]
-        if f < LOGO: return 'a-smile', 'smile', 230
-        k = s.take('a-logo'); return 'a-logo', 'logo' if f >= s.drop() else 'smile', 230
+        """take, plates"""
+        if f < SMILE: return 'a-type', 'type'
+        return ('a-smile', 'smile') if f < LOGO else ('a-logo', 'logo' if f >= s.drop() else 'smile')
+
+    @staticmethod
+    def see(M, u, w=W, h=H):
+        """where the points of the map u are in the picture of camera M, and how far away"""
+        x, y, z = u[..., 0] * 11.2 - 5.6, u[..., 1] * 7.2 - 3.6, u[..., 2] - np.round(u[..., 2] / 5) * 5; v = [(M[i, 0] * x + M[i, 1] * y + M[i, 2] * z + M[i, 3]).astype(np.float32) for i in (0, 1, 3)]
+        return (v[0] / v[2] * .5 + .5) * w - .5, (.5 - v[1] / v[2] * .5) * h - .5, v[2]
+
+    def metal(s, d, f, u):
+        """The metal of picture f: rendered, or put together from the rendered pictures before and after it, every point moved to where it is now."""
+        K = [k for k in keys() if shot(k)[0] == shot(f)[0] and os.path.exists(f'{s.plates}/{d}/{k:04d}-base.exr')]; a, b = max([k for k in K if k <= f] or K[:1]), min([k for k in K if k >= f] or K[-1:]); out = 0; tot = max(1, b - a)
+        for k, w in ((a, (b - f) / tot), (b, (f - a) / tot)) if a != b else ((a, 1.),):
+            if w <= 0: continue
+            x, y, _ = s.see(s.read('cam', d, k), u); im = s.read('base', d, k); q = im.shape[0] / H; out = out + min(1., w) * cv2.remap(im, (x + .5) * q - .5, (y + .5) * q - .5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        return out * (u[..., 2] > 1)[..., None]
 
     def drop(s):
         p = s.take('a-logo').p; return min(n for n in p if p[n][3] != 'file' and n - 1 in p and p[n - 1][3] == 'file') - ZERO
 
     def frame(s, f):
         if f >= END: return s.over(s.end(f), f)
-        n, d, k = s.shot(f); im, p = s.take(n).picture(f); base, u, M = s.plate(d, k); p = s.take(n).p.get(f + ZERO, p); S = im.shape[1] / 1120; S0 = np.linalg.norm(M[:3, 0]); f_, on = lit(im)
-        screen = u[..., 2] > 150; screen &= u[..., 2] < 250; panel = (u[..., 2] > 10) & (u[..., 2] < 150); gl = np.where(panel, (u[..., 2] - 50) / 50, 0)
-        # the model's textures: the whole window on the metal, the canvas's rectangle on the screen
-        x = np.where(screen, 4 + u[..., 0] * 824, u[..., 0] * 1120) * S - .5; y = np.where(screen, 108 + (1 - u[..., 1]) * 496, (1 - u[..., 1]) * 720) * S - .5
-        lin = f_ ** 2.2; m = cv2.remap(lin * on[..., None], x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR) * gl[..., None].astype(np.float32); q = cv2.remap(lin, x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR) * (screen * POWER)[..., None].astype(np.float32)
-        a = base + cv2.resize(m + q, (W, H), interpolation=cv2.INTER_AREA) + s.ground * cv2.resize((u[..., 2] < 1).astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)[..., None]
+        n, d = s.shot(f); im, p = s.take(n).picture(116 if n == 'a-type' and 117 <= f <= 121 else f); p = s.take(n).p.get(f + ZERO, p)          # for five pictures Live is still empty
+        u = s.read('map', d, f); M = s.read('cam', d, f); S = im.shape[1] / 1120; f_, on = lit(im); k = u[..., 2]; screen = (k > 17) & (k < 23); panel = (k > 2) & (k < 13); gl = np.where(panel, np.clip((k - 5.3) / 4.4, 0, 1), 0).astype(np.float32)
+        x, y = (u[..., 0] * 1120 * S - .5).astype(np.float32), ((1 - u[..., 1]) * 720 * S - .5).astype(np.float32); lin = f_ ** 2.2; m = cv2.remap(lin * on[..., None], x, y, cv2.INTER_LINEAR) * gl[..., None]; q = cv2.remap(lin, x, y, cv2.INTER_LINEAR) * (screen * np.float32(POWER))[..., None]
+        size = (W, H); small = lambda v: cv2.resize(v, size, interpolation=cv2.INTER_AREA); light = small(m + q); stop = shot(f)[10]; u1 = u[::2, ::2]; px, py, far = s.see(M, u1); solid = u1[..., 2] > 1; far = np.where(solid, far, 0)
+        if stop:                                                       # the same lens as the render's: what is nearer or farther than its focus goes soft
+            c0, c1 = np.array(CAM(f)[0]), np.array(CAM(f)[1]); near = float(np.linalg.norm(c1 - c0)); mm = CAM(f)[2] / 1000; r = mm * mm / stop * np.abs(far - near) / np.maximum(far * (near - mm), .1) / .036 * H / 2 * solid; r = cv2.GaussianBlur(r.astype(np.float32), (0, 0), 6)
+            levels = [0, 1.5, 3, 6, 12]; stack = [light] + [cv2.GaussianBlur(light, (0, 0), v / 1.9) for v in levels[1:]]; out = np.zeros_like(light); i = np.interp(r, levels, range(5))
+            for j, v in enumerate(stack): out += v * np.clip(1 - np.abs(i - j), 0, 1)[..., None].astype(np.float32)
+            light = out
+        a = small(s.metal(d, f, u)) + light + s.ground * small((k < 1).astype(np.float32))[..., None]
+        v = [s.plates + f'/{d}/{q:04d}.json' for q in (f - 1, f + 1)]; v = [q if os.path.exists(q) and shot(j)[0] == shot(f)[0] else None for q, j in zip(v, (f - 1, f + 1))]
+        if any(v):                                                     # half a picture's exposure, along the way every point moves
+            A, B = (np.array(json.load(open(q))) if q else M for q in v); n_ = sum(q is not None for q in v); X0, Y0, _ = s.see(A, u1); X1, Y1, _ = s.see(B, u1); dx, dy = (np.where(solid, g, 0).astype(np.float32) / n_ * .5 for g in (X1 - X0, Y1 - Y0))
+            if max(np.percentile(np.abs(dx), 99), np.percentile(np.abs(dy), 99)) > .8:
+                yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); a = sum(cv2.remap(a.astype(np.float32), xx + dx * t, yy + dy * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for t in (-.4, -.2, 0, .2, .4)) / 5
         a = grade(a, f, bloom_amount=.05, vignette=.12, ca=0, grain=.008).astype(np.float32)
-        if p and f > 70: s.pointer(a, M, p, f, s.take(n))
+        if p and f > 110: s.pointer(a, M, p, f, s.take(n))
         return s.over(a, f)
 
     def at(s, M, x, y): v = M @ np.array([(x - 560) / 100, (360 - y) / 100, 0, 1]); return (v[0] / v[3] * .5 + .5) * W, (.5 - v[1] / v[3] * .5) * H
